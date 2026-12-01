@@ -7,8 +7,10 @@ import { domMax, LazyMotion, MotionConfig } from "framer-motion"
 import { ConnectionBanner } from "@/components/game/room/connection-banner"
 import { EndScreen } from "@/components/game/room/end-screen"
 import { LobbyScreen } from "@/components/game/room/lobby-screen"
+import { usePauseNotice } from "@/components/game/room/use-pause-notice"
 import { GameScreen } from "@/components/game/table/game-screen"
 import { useWaiting } from "@/components/game/table/turn-timer"
+import { Toaster } from "@/components/ui/sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useGame } from "@/hooks/use-game"
@@ -166,6 +168,7 @@ export default function RoomScreens() {
   const settling = useWaiting(room?.pausedUntil ?? null)
   const status =
     room?.status === "finished" && settling ? "playing" : (room?.status ?? null)
+  usePauseNotice(room)
 
   useEffect(() => {
     if (!gameId) return
@@ -193,6 +196,27 @@ export default function RoomScreens() {
       <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>
         <TooltipProvider delayDuration={300}>
           <ConnectionBanner />
+          <Toaster
+            position="top-center"
+            offset={{ top: 72 }}
+            mobileOffset={{ top: 64, left: 12, right: 12 }}
+            style={
+              {
+                "--normal-bg": "var(--felt-abyss)",
+                "--normal-text": "var(--felt-foreground)",
+                "--normal-border":
+                  "color-mix(in oklch, var(--gold) 45%, transparent)",
+                "--border-radius": "1rem",
+              } as React.CSSProperties
+            }
+            toastOptions={{
+              classNames: {
+                toast: "font-sans shadow-lift",
+                title: "font-heading text-base font-semibold",
+                description: "!text-felt-muted text-sm",
+              },
+            }}
+          />
           <div key={status} className="animate-in duration-200 fade-in">
             <CurrentScreen status={status} />
           </div>

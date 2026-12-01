@@ -26,7 +26,17 @@ A tela inicial importa só o núcleo do GSAP com ScrollTrigger e SplitText (`lib
 
 A carta do topo da tela inicial é um modelo procedural em Three.js (`lib/three/hero-card-scene.ts` e `lib/three/card-art.ts`): geometria extrudada com borda dourada e faces desenhadas em canvas. O pacote `three` só é baixado por import dinâmico quando o navegador tem WebGL, não pediu economia de dados e tem mais de 2 núcleos; nos outros casos fica a carta estática em HTML. A cena só renderiza enquanto está visível e para quando a aba fica em segundo plano.
 
-Todas as animações respeitam `prefers-reduced-motion` e a opção de animações reduzidas do painel de preferências.
+Todas as animações respeitam `prefers-reduced-motion` e a opção de animações reduzidas do painel de preferências. O GSAP lê as duas pelo mesmo `prefersReducedMotion()` de `lib/animation/reduced-motion.ts`.
+
+A tela final dos 6 jogos usa a mesma casca (`components/game/room/match-end.tsx`): pódio de cartas para os 3 primeiros, contagem da pontuação e confete de naipes quando você vence, numa única timeline em `use-victory-show.ts`. Cada jogo só monta as entradas do pódio e a própria classificação.
+
+## Avisos
+
+Os avisos de pausa e retomada usam o `sonner` (`components/ui/sonner.tsx`). O `Toaster` fica em `room-screens.tsx`, então o pacote só chega com as telas da sala, não na tela inicial.
+
+## Escolha do jogo
+
+O menu de jogos (`components/game/game-selector.tsx`) mostra o jogo atual e abre a lista completa num diálogo no computador e num painel inferior no celular. A lista é vertical e vem do catálogo (`lib/game/domain/catalog.ts`), então um jogo novo entra sem mexer no layout. No saguão, os jogos que não aceitam o número de pessoas na mesa aparecem num grupo separado.
 
 ## Verificação
 

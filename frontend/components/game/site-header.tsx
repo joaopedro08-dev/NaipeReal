@@ -94,7 +94,7 @@ function MobileMenu({
         </nav>
         <div className="mt-auto flex flex-col gap-2 p-4">
           <SheetClose asChild>
-            <GameButton asChild tone="gold" className="h-12 text-base">
+            <GameButton asChild tone="gold" className="min-h-12 text-base">
               <Link href={cta.href}>{cta.label}</Link>
             </GameButton>
           </SheetClose>
@@ -148,7 +148,11 @@ export function SiteHeader({
             <span className="sr-only">GitHub (abre em nova aba)</span>
           </a>
         </GameButton>
-        <GameButton asChild tone="gold" className="ml-1 px-3 sm:px-4">
+        <GameButton
+          asChild
+          tone="gold"
+          className="ml-1 shrink-0 px-3 whitespace-nowrap sm:px-4"
+        >
           <Link href={cta.href}>{cta.label}</Link>
         </GameButton>
         <MobileMenu links={links} cta={cta} />

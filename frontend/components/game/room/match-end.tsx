@@ -1,110 +1,128 @@
 "use client"
 
-import { m } from "framer-motion"
-import { RotateCcw, Trophy } from "lucide-react"
+import { RotateCcw } from "lucide-react"
 
 import { GameButton } from "@/components/game/game-button"
-import { GamePicker } from "@/components/game/game-picker"
+import { GameSelector } from "@/components/game/game-selector"
 import { RefusalMessage } from "@/components/game/refusal-message"
 import { HintsSetting } from "@/components/game/room/hints-setting"
 import { InviteLink } from "@/components/game/room/invite-link"
 import { LeaveRoomButton } from "@/components/game/room/leave-button"
+import { PlayerAvatar } from "@/components/game/room/player-avatar"
+import { ResultPodium } from "@/components/game/room/result-podium"
 import { useRoomCommands } from "@/components/game/room/use-room-commands"
 import { useVictoryShow } from "@/components/game/room/use-victory-show"
 import { Card, CardContent } from "@/components/ui/card"
 import { describeStartProblem } from "@/lib/game/domain/catalog"
+import type { PodiumEntry, ScoreUnit } from "@/lib/game/domain/podium"
 import type { RoomState } from "@/lib/game/domain/types"
 import { useGame } from "@/hooks/use-game"
 import { cn } from "@/lib/utils"
 
 type RoomCommands = ReturnType<typeof useRoomCommands>
 
+function RoomWins({ room }: { room: RoomState }) {
+  const ranked = room.players
+    .map((player) => ({ ...player, wins: room.matchWins?.[player.id] ?? 0 }))
+    .filter((player) => player.wins > 0)
+    .sort((first, second) => second.wins - first.wins)
+  if (ranked.length === 0) return null
+  return (
+    <section aria-labelledby="placar-sala" className="flex flex-col gap-2">
+      <h2 id="placar-sala" className="font-heading text-lg font-semibold">
+        Vitórias nesta sala
+      </h2>
+      <ol className="flex flex-wrap gap-2">
+        {ranked.map((player) => (
+          <li
+            key={player.id}
+            className={cn(
+              "flex min-w-0 items-center gap-2 rounded-full bg-muted py-1 pr-3 pl-1 text-sm",
+              player.id === room.viewerId && "ring-2 ring-gold"
+            )}
+          >
+            <PlayerAvatar
+              playerId={player.id}
+              nickname={player.nickname}
+              size="sm"
+            />
+            <span className="max-w-[9rem] truncate font-medium">
+              {player.id === room.viewerId ? "Você" : player.nickname}
+            </span>
+            <span className="font-heading font-bold tabular-nums">
+              {player.wins}
+            </span>
+            <span className="sr-only">
+              {player.wins === 1 ? "vitória" : "vitórias"}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 export function MatchEnd({
   won,
   title,
   subtitle,
-  children,
+  podium,
+  unit,
+  standings,
+  controls,
 }: {
   won: boolean
   title: string
   subtitle: string | null
-  children: React.ReactNode
+  podium: readonly PodiumEntry[]
+  unit: ScoreUnit
+  standings: React.ReactNode
+  controls: React.ReactNode
 }) {
   const { stage, title: titleRef } = useVictoryShow(won)
   const { room } = useGame()
-  const roomWins = room
-    ? room.players
-        .map((player) => ({
-          ...player,
-          wins: room.matchWins?.[player.id] ?? 0,
-        }))
-        .filter((player) => player.wins > 0)
-        .sort((first, second) => second.wins - first.wins)
-    : []
+
   return (
     <div ref={stage} className="relative overflow-hidden">
-      <main className="relative mx-auto flex min-h-svh w-full max-w-lg flex-col justify-center gap-6 px-4 py-8">
-        <header className="flex flex-col items-center gap-2 text-center">
-          <m.span
-            initial={{ scale: 0, rotate: -30 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 260, damping: 12 }}
-            className={cn(
-              "grid size-20 place-items-center rounded-full ring-1",
-              won
-                ? "bg-gold text-gold-foreground shadow-[0_0_48px_-6px_var(--gold)] ring-gold"
-                : "bg-felt-deep text-gold ring-gold/40"
-            )}
-          >
-            <Trophy aria-hidden className="size-9" />
-          </m.span>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(55%_60%_at_50%_0%,color-mix(in_oklch,var(--gold)_24%,transparent),transparent_72%)]"
+      />
+      <main className="relative mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:gap-10 sm:py-12">
+        <header className="flex flex-col items-center gap-3 text-center">
           <h1
             ref={titleRef}
-            className="font-heading text-[clamp(2rem,7vw,2.75rem)] leading-[1.05] font-semibold [font-variation-settings:'SOFT'_50]"
+            className={cn(
+              "max-w-3xl font-heading text-[clamp(2.25rem,8vw,4.25rem)] leading-[1.02] font-semibold text-balance [font-variation-settings:'SOFT'_50]",
+              won
+                ? "text-gold drop-shadow-[0_2px_24px_color-mix(in_oklch,var(--gold)_45%,transparent)]"
+                : "text-felt-foreground"
+            )}
           >
             {title}
           </h1>
-          {subtitle && <p className="max-w-sm text-felt-muted">{subtitle}</p>}
+          {subtitle && (
+            <p data-reveal className="max-w-md text-balance text-felt-muted">
+              {subtitle}
+            </p>
+          )}
         </header>
 
-        <Card className="shadow-lift">
-          <CardContent className="flex flex-col gap-4">
-            {roomWins.length > 0 && (
-              <section aria-labelledby="placar-sala">
-                <h2
-                  id="placar-sala"
-                  className="font-heading text-xl font-semibold"
-                >
-                  Placar da sala
-                </h2>
-                <ol className="divide-y divide-border/60">
-                  {roomWins.map((player) => {
-                    const isViewer = player.id === room?.viewerId
-                    return (
-                      <li
-                        key={player.id}
-                        className={cn(
-                          "flex items-center justify-between py-2 text-sm",
-                          isViewer && "font-semibold"
-                        )}
-                      >
-                        <span className="truncate">
-                          {player.nickname}
-                          {isViewer && " (você)"}
-                        </span>
-                        <span className="font-semibold tabular-nums">
-                          {player.wins}{" "}
-                          {player.wins === 1 ? "vitória" : "vitórias"}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ol>
-              </section>
-            )}
-            {children}
-          </CardContent>
-        </Card>
+        <ResultPodium entries={podium} unit={unit} />
+
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
+          <Card data-reveal className="shadow-lift">
+            <CardContent className="flex flex-col gap-4">
+              {standings}
+            </CardContent>
+          </Card>
+          <Card data-reveal className="shadow-lift lg:sticky lg:top-6">
+            <CardContent className="flex flex-col gap-5">
+              {room && <RoomWins room={room} />}
+              {controls}
+            </CardContent>
+          </Card>
+        </div>
       </main>
     </div>
   )
@@ -128,13 +146,47 @@ export function RematchControls({
 
   return (
     <>
+      {viewerIsHost ? (
+        <div className="flex flex-col gap-2">
+          <GameButton
+            tone="gold"
+            disabled={!room.canStart || busy}
+            onClick={startMatch}
+            className="min-h-12 w-full text-base"
+          >
+            <RotateCcw aria-hidden />
+            Jogar de novo
+          </GameButton>
+          {problem && (
+            <p className="text-center text-sm text-muted-foreground">
+              {problem}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p
+          role="status"
+          className="rounded-xl bg-muted px-3 py-3 text-center text-sm text-muted-foreground"
+        >
+          Aguardando {host?.nickname ?? "o anfitrião"} começar outra partida.
+        </p>
+      )}
+
+      {refusal && <RefusalMessage>{refusal}</RefusalMessage>}
+
       {viewerIsHost && (
-        <GamePicker
-          value={room.gameId}
-          onChange={commands.chooseGame}
-          disabled={busy}
-          label="Jogo da próxima partida"
-        />
+        <section aria-labelledby="proximo-jogo" className="flex flex-col gap-2">
+          <h2 id="proximo-jogo" className="font-heading text-lg font-semibold">
+            Próxima partida
+          </h2>
+          <GameSelector
+            value={room.gameId}
+            onChange={commands.chooseGame}
+            disabled={busy}
+            playerCount={room.players.length}
+            label="Jogo da próxima partida"
+          />
+        </section>
       )}
 
       <HintsSetting
@@ -151,31 +203,6 @@ export function RematchControls({
           <p className="text-sm font-medium">Chame alguém para jogar de novo</p>
           <InviteLink url={inviteUrl} />
         </div>
-      )}
-
-      {refusal && <RefusalMessage>{refusal}</RefusalMessage>}
-
-      {viewerIsHost ? (
-        <div className="flex flex-col gap-2">
-          <GameButton
-            tone="gold"
-            disabled={!room.canStart || busy}
-            onClick={startMatch}
-            className="w-full"
-          >
-            <RotateCcw aria-hidden />
-            Jogar de novo
-          </GameButton>
-          {problem && (
-            <p className="text-center text-sm text-muted-foreground">
-              {problem}
-            </p>
-          )}
-        </div>
-      ) : (
-        <p role="status" className="text-center text-sm text-muted-foreground">
-          Aguardando {host?.nickname ?? "o anfitrião"} começar outra partida.
-        </p>
       )}
 
       <LeaveRoomButton className="w-full" />

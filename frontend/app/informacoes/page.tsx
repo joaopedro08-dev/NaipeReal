@@ -418,7 +418,7 @@ export default function InformationPage() {
                 <p className="max-w-md text-felt-muted">
                   Crie uma sala em segundos e mande o link no grupo.
                 </p>
-                <GameButton asChild tone="gold" className="h-12 px-6 text-base">
+                <GameButton asChild tone="gold" className="min-h-12 px-6 text-base">
                   <Link href="/#entrar">
                     <Plus aria-hidden />
                     Criar uma sala

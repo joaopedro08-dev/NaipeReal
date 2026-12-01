@@ -88,7 +88,7 @@ export function HandDock({
       <ul
         aria-label="Sua mão"
         data-anchor={HAND_ANCHOR}
-        className="flex min-h-[4.75rem] max-w-full flex-wrap items-end justify-center gap-1.5 overflow-x-auto px-1 pt-1 sm:gap-2"
+        className="flex min-h-[5.5rem] max-w-full flex-wrap items-end justify-center gap-x-1.5 gap-y-3 px-1 pt-3 sm:gap-x-2"
       >
         {cards.map((card, position) => (
           <m.li key={card} layout="position">

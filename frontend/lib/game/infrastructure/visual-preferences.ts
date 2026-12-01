@@ -3,11 +3,14 @@
 import { useSyncExternalStore } from "react"
 
 import {
+  prefersReducedMotion,
+  REDUCED_MOTION_QUERY,
+} from "@/lib/animation/reduced-motion"
+
+import {
   loadPlayerPreferences,
   subscribeToPreferences,
 } from "./player-preferences"
-
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
 
 const subscribeToMotion = (listener: () => void): (() => void) => {
   const query = window.matchMedia(REDUCED_MOTION_QUERY)
@@ -18,10 +21,6 @@ const subscribeToMotion = (listener: () => void): (() => void) => {
     query.removeEventListener("change", listener)
   }
 }
-
-const prefersReducedMotion = (): boolean =>
-  loadPlayerPreferences().reducedMotion ||
-  window.matchMedia(REDUCED_MOTION_QUERY).matches
 
 const prefersLargeCards = (): boolean =>
   loadPlayerPreferences().cardSize === "large"

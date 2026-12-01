@@ -146,12 +146,12 @@ export function ClosingCall({
           <GameButton
             tone="gold"
             onClick={onCreate}
-            className="h-12 px-6 text-base"
+            className="min-h-12 px-6 text-base"
           >
             <Plus aria-hidden />
             Criar uma sala
           </GameButton>
-          <GameButton onClick={onJoin} className="h-12 px-6 text-base">
+          <GameButton onClick={onJoin} className="min-h-12 px-6 text-base">
             <DoorOpen aria-hidden />
             Tenho um código
           </GameButton>
