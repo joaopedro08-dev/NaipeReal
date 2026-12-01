@@ -42,14 +42,25 @@ function MenuSection({
 
 function CardCounter({ hints }: { hints: Hints }) {
   return (
-    <ul className="grid grid-cols-7 gap-1 text-center text-xs">
-      {hints.cardCounts.map(({ rank, missing }) => (
-        <li key={rank} className="rounded-md bg-muted py-1">
-          <span className="block font-heading text-sm font-bold">{rank}</span>
-          <span className="text-muted-foreground">faltam {missing}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-1.5">
+      <p className="text-xs text-muted-foreground">
+        Cartas de cada valor que ainda não apareceram
+      </p>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 text-center">
+        {hints.cardCounts.map(({ rank, missing }) => (
+          <li
+            key={rank}
+            aria-label={`${rank}: faltam ${missing}`}
+            className="flex flex-col rounded-md bg-muted py-1"
+          >
+            <span className="font-heading text-sm font-bold">{rank}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {missing}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

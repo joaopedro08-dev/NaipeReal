@@ -68,12 +68,12 @@ function GameStage({
           <GameButton
             tone="gold"
             onClick={() => onPick(game.id)}
-            className="h-12 flex-1 text-base sm:flex-none sm:px-6"
+            className="min-h-12 flex-1 text-base sm:flex-none sm:px-6"
           >
             <Play aria-hidden />
             Criar sala de {short}
           </GameButton>
-          <GameButton asChild className="h-12">
+          <GameButton asChild className="min-h-12">
             <Link href={`/informacoes#${game.rulesAnchor}`}>
               <BookOpen aria-hidden />
               Ler as regras
@@ -107,7 +107,7 @@ export function GameShowcase({ onPick }: { onPick: (gameId: GameId) => void }) {
       >
         <TabsList
           aria-label="Jogos disponíveis"
-          className="-mx-4 flex h-auto snap-x snap-mandatory [scrollbar-width:none] gap-1 overflow-x-auto bg-transparent px-4 py-1 group-data-vertical/tabs:h-auto lg:mx-0 lg:flex-col lg:items-stretch lg:overflow-visible lg:px-0"
+          className="grid h-auto grid-cols-2 gap-1.5 bg-transparent py-1 group-data-vertical/tabs:h-auto sm:grid-cols-3 lg:flex lg:flex-col lg:items-stretch lg:gap-1"
         >
           {GAMES.map((game) => {
             const { suit } = GAME_IDENTITY[game.id]
@@ -115,7 +115,7 @@ export function GameShowcase({ onPick }: { onPick: (gameId: GameId) => void }) {
               <TabsTrigger
                 key={game.id}
                 value={game.id}
-                className="group/row relative h-auto min-h-12 w-auto shrink-0 snap-start justify-start gap-3 rounded-xl border-0 px-3 py-2 text-left whitespace-nowrap text-felt-muted ring-1 ring-felt-line/50 transition-colors duration-200 hover:text-felt-foreground lg:min-h-0 lg:w-full lg:rounded-none lg:border-b lg:border-felt-line/40 lg:bg-transparent lg:px-1 lg:py-4 lg:ring-0 dark:text-felt-muted data-active:bg-playing-card data-active:text-suit-black data-active:shadow-card data-active:ring-transparent lg:data-active:bg-transparent lg:data-active:text-felt-foreground lg:data-active:shadow-none dark:data-active:bg-playing-card dark:data-active:text-suit-black lg:dark:data-active:bg-transparent lg:dark:data-active:text-felt-foreground"
+                className="group/row relative h-auto min-h-12 w-full min-w-0 justify-start gap-3 rounded-xl border-0 px-3 py-2 text-left whitespace-normal text-felt-muted ring-1 ring-felt-line/50 transition-colors duration-200 hover:text-felt-foreground lg:min-h-0 lg:w-full lg:rounded-none lg:border-b lg:border-felt-line/40 lg:bg-transparent lg:px-1 lg:py-4 lg:ring-0 dark:text-felt-muted data-active:bg-playing-card data-active:text-suit-black data-active:shadow-card data-active:ring-transparent lg:data-active:bg-transparent lg:data-active:text-felt-foreground lg:data-active:shadow-none dark:data-active:bg-playing-card dark:data-active:text-suit-black lg:dark:data-active:bg-transparent lg:dark:data-active:text-felt-foreground"
               >
                 <span
                   aria-hidden

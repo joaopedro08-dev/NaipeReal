@@ -15,8 +15,26 @@ import {
   standingsOf,
 } from "@/lib/game/domain/cacheta/guide"
 import type { CachetaState } from "@/lib/game/domain/cacheta/types"
+import type { PodiumEntry } from "@/lib/game/domain/podium"
 import type { RoomState } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
+
+const UNIT = { one: "ponto", many: "pontos" } as const
+
+const podiumOf = (
+  game: CachetaState,
+  viewerId: string
+): readonly PodiumEntry[] =>
+  standingsOf(game).map((player, position) => ({
+    id: player.id,
+    name: player.nickname,
+    score: player.points,
+    place: position + 1,
+    winner: player.id === game.winnerId,
+    mine: player.id === viewerId,
+    avatar: { playerId: player.id, nickname: player.nickname },
+    note: player.points > 0 ? null : "eliminado",
+  }))
 
 export function CachetaEndScreen({
   room,
@@ -35,66 +53,73 @@ export function CachetaEndScreen({
       won={game.winnerId === room.viewerId}
       title={describeResult(game, room.viewerId)}
       subtitle={explainEnd(game)}
-    >
-      <section aria-labelledby="titulo-classificacao">
-        <h2
-          id="titulo-classificacao"
-          className="font-heading text-lg font-semibold"
-        >
-          Ordem de eliminação
-        </h2>
-        <ol>
-          {standings.map((player, position) => {
-            const winner = player.id === game.winnerId
-            const status = describeStatus(player)
-            return (
-              <m.li
-                key={player.id}
-                data-score={player.nickname}
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.25 + position * 0.12 }}
-                className="flex min-w-0 items-center gap-2 border-b py-2.5 last:border-b-0"
-              >
-                <span
-                  className={cn(
-                    "w-6 shrink-0 text-center font-heading text-base font-bold tabular-nums",
-                    winner ? "text-gold" : "text-muted-foreground"
-                  )}
+      podium={podiumOf(game, room.viewerId)}
+      unit={UNIT}
+      standings={
+        <section aria-labelledby="titulo-classificacao">
+          <h2
+            id="titulo-classificacao"
+            className="font-heading text-lg font-semibold"
+          >
+            Ordem de eliminação
+          </h2>
+          <ol>
+            {standings.map((player, position) => {
+              const winner = player.id === game.winnerId
+              const status = describeStatus(player)
+              return (
+                <m.li
+                  key={player.id}
+                  data-score={player.nickname}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.25 + position * 0.12 }}
+                  className="flex min-w-0 items-center gap-2 border-b py-2.5 last:border-b-0"
                 >
-                  {position + 1}º
-                </span>
-                <PlayerAvatar playerId={player.id} nickname={player.nickname} />
-                <span className="min-w-0 truncate text-base font-semibold">
-                  {player.nickname}
-                  {player.id === room.viewerId && " (você)"}
-                </span>
-                {winner && (
-                  <Trophy
-                    aria-label="Vencedor"
-                    className="size-4 shrink-0 text-gold fill-gold/30"
+                  <span
+                    className={cn(
+                      "w-6 shrink-0 text-center font-heading text-base font-bold tabular-nums",
+                      winner ? "text-gold" : "text-muted-foreground"
+                    )}
+                  >
+                    {position + 1}º
+                  </span>
+                  <PlayerAvatar
+                    playerId={player.id}
+                    nickname={player.nickname}
                   />
-                )}
-                <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
-                  <PointsMeter points={player.points} />
-                  {status && (
-                    <span className="text-xs text-muted-foreground">
-                      {status}
-                    </span>
+                  <span className="min-w-0 truncate text-base font-semibold">
+                    {player.nickname}
+                    {player.id === room.viewerId && " (você)"}
+                  </span>
+                  {winner && (
+                    <Trophy
+                      aria-label="Vencedor"
+                      className="size-4 shrink-0 fill-gold/30 text-gold"
+                    />
                   )}
-                </span>
-              </m.li>
-            )
-          })}
-        </ol>
-      </section>
-
-      <RematchControls
-        room={room}
-        inviteUrl={inviteUrl}
-        commands={commands}
-        roster={<SeatList room={room} onKick={commands.kickPlayer} />}
-      />
-    </MatchEnd>
+                  <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
+                    <PointsMeter points={player.points} />
+                    {status && (
+                      <span className="text-xs text-muted-foreground">
+                        {status}
+                      </span>
+                    )}
+                  </span>
+                </m.li>
+              )
+            })}
+          </ol>
+        </section>
+      }
+      controls={
+        <RematchControls
+          room={room}
+          inviteUrl={inviteUrl}
+          commands={commands}
+          roster={<SeatList room={room} onKick={commands.kickPlayer} />}
+        />
+      }
+    />
   )
 }

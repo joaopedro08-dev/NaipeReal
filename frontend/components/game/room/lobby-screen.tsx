@@ -12,7 +12,7 @@ import {
 import { SuitIcon } from "@/components/game/cards/card-face"
 import { GAME_IDENTITY } from "@/components/game/game-identity"
 import { GameButton } from "@/components/game/game-button"
-import { GamePicker } from "@/components/game/game-picker"
+import { GameSelector } from "@/components/game/game-selector"
 import { RefusalMessage } from "@/components/game/refusal-message"
 import { HintsSetting } from "@/components/game/room/hints-setting"
 import { LeaveRoomButton } from "@/components/game/room/leave-button"
@@ -29,6 +29,7 @@ import { Spinner } from "@/components/ui/spinner"
 import {
   describePlayerCounts,
   describeStartProblem,
+  drawProblem,
   gameInfo,
 } from "@/lib/game/domain/catalog"
 import { minimumPlayers, readiness } from "@/lib/game/domain/lobby"
@@ -76,6 +77,7 @@ function GameSection({
 }) {
   const game = gameInfo(room.gameId)
   const { suit } = GAME_IDENTITY[room.gameId]
+  const cannotDraw = drawProblem(room.players.length)
   return (
     <section aria-labelledby="titulo-jogo" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
@@ -95,21 +97,32 @@ function GameSection({
       </div>
       {editable ? (
         <>
-          <GamePicker
+          <GameSelector
             value={room.gameId}
             onChange={onChoose}
             disabled={busy}
-            label="Jogo da sala"
+            playerCount={room.players.length}
           />
-          <GameButton
-            variant="outline"
-            disabled={busy}
-            onClick={onRandom}
-            className="min-h-11 w-full"
-          >
-            <Dices aria-hidden />
-            Sortear jogo
-          </GameButton>
+          <div className="flex flex-col gap-1.5">
+            <GameButton
+              variant="outline"
+              disabled={busy || cannotDraw !== null}
+              onClick={onRandom}
+              aria-describedby={cannotDraw ? "sorteio-bloqueado" : undefined}
+              className="w-full"
+            >
+              <Dices aria-hidden />
+              Sortear jogo
+            </GameButton>
+            {cannotDraw && (
+              <p
+                id="sorteio-bloqueado"
+                className="text-center text-sm text-muted-foreground"
+              >
+                {cannotDraw}
+              </p>
+            )}
+          </div>
         </>
       ) : (
         <div className="felt-surface flex items-center gap-3 rounded-xl p-3 text-felt-foreground">
@@ -175,7 +188,7 @@ function StartDock({
           tone="gold"
           disabled={!ready || busy}
           onClick={onStart}
-          className="h-12 w-full text-base"
+          className="min-h-12 w-full text-base"
         >
           {busy ? <Spinner aria-hidden /> : <Play aria-hidden />}
           Iniciar {game.name}
@@ -206,53 +219,57 @@ export function LobbyScreen({
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pt-4 pb-6 sm:pt-6">
         <LobbyHeader />
 
-        <div className="grid grid-cols-1 gap-5 [grid-template-areas:'ticket'_'table'_'settings'_'dock'] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-x-8 lg:[grid-template-areas:'table_ticket'_'dock_settings']">
-          <div className="[grid-area:ticket]">
-            <RoomTicket code={room.code} inviteUrl={inviteUrl} />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-x-8">
+          <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-5">
+            <div className="order-1">
+              <RoomTicket code={room.code} inviteUrl={inviteUrl} />
+            </div>
+            <Card className="order-3 shadow-lift">
+              <CardContent className="flex flex-col gap-5">
+                <GameSection
+                  room={room}
+                  editable={viewerIsHost}
+                  busy={busy}
+                  onChoose={commands.chooseGame}
+                  onRandom={commands.randomGame}
+                />
+                <Separator />
+                <HintsSetting
+                  allowed={room.hintsAllowed}
+                  editable={viewerIsHost}
+                  busy={busy}
+                  onChange={commands.allowHints}
+                />
+                <Separator />
+                <TurnDurationSetting
+                  chosen={room.turnDurationSeconds}
+                  durationMs={room.turnDurationMs}
+                  editable={viewerIsHost}
+                  busy={busy}
+                  onChange={commands.setTurnDuration}
+                />
+                {room.teams && (
+                  <>
+                    <Separator />
+                    <TeamBoard
+                      room={room}
+                      busy={busy}
+                      onMove={commands.moveToTeam}
+                      onDraw={commands.drawTeams}
+                    />
+                  </>
+                )}
+                {refusal && <RefusalMessage>{refusal}</RefusalMessage>}
+              </CardContent>
+            </Card>
           </div>
-          <div className="felt-surface rounded-[2rem] p-4 ring-1 ring-felt-line/60 [grid-area:table] sm:p-6">
-            <LobbyTable room={room} onKick={kickPlayer} />
-          </div>
-          <Card className="shadow-lift [grid-area:settings]">
-            <CardContent className="flex flex-col gap-5">
-              <GameSection
-                room={room}
-                editable={viewerIsHost}
-                busy={busy}
-                onChoose={commands.chooseGame}
-                onRandom={commands.randomGame}
-              />
-              <Separator />
-              <HintsSetting
-                allowed={room.hintsAllowed}
-                editable={viewerIsHost}
-                busy={busy}
-                onChange={commands.allowHints}
-              />
-              <Separator />
-              <TurnDurationSetting
-                chosen={room.turnDurationSeconds}
-                durationMs={room.turnDurationMs}
-                editable={viewerIsHost}
-                busy={busy}
-                onChange={commands.setTurnDuration}
-              />
-              {room.teams && (
-                <>
-                  <Separator />
-                  <TeamBoard
-                    room={room}
-                    busy={busy}
-                    onMove={commands.moveToTeam}
-                    onDraw={commands.drawTeams}
-                  />
-                </>
-              )}
-              {refusal && <RefusalMessage>{refusal}</RefusalMessage>}
-            </CardContent>
-          </Card>
-          <div className="sticky bottom-3 z-20 [grid-area:dock] lg:top-6 lg:bottom-auto">
-            <StartDock room={room} busy={busy} onStart={startMatch} />
+          <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-5">
+            <div className="felt-surface order-2 rounded-[2rem] p-4 ring-1 ring-felt-line/60 sm:p-6">
+              <LobbyTable room={room} onKick={kickPlayer} />
+            </div>
+            <div className="sticky bottom-3 z-20 order-4 lg:top-6 lg:bottom-auto">
+              <StartDock room={room} busy={busy} onStart={startMatch} />
+            </div>
           </div>
         </div>
       </div>

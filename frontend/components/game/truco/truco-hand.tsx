@@ -283,7 +283,7 @@ export function TrucoHand({
       ) : (
         <ul
           aria-label="Sua mão"
-          className="flex min-h-[4.75rem] max-w-full items-end justify-start gap-2 overflow-x-auto px-2 sm:justify-center"
+          className="flex min-h-[5.5rem] max-w-full flex-wrap items-end justify-center gap-2 px-2 pt-3"
         >
           {pace.dealing
             ? null

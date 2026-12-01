@@ -260,7 +260,7 @@ export function EntryPanel({
                   type="submit"
                   tone="gold"
                   disabled={blocked}
-                  className="h-12 w-full text-base"
+                  className="min-h-12 w-full text-base"
                 >
                   {busy ? <Spinner aria-hidden /> : <Plus aria-hidden />}
                   Criar sala de {game.name}
@@ -275,7 +275,7 @@ export function EntryPanel({
                   type="submit"
                   tone="gold"
                   disabled={blocked}
-                  className="h-12 w-full text-base"
+                  className="min-h-12 w-full text-base"
                 >
                   {busy ? <Spinner aria-hidden /> : <DoorOpen aria-hidden />}
                   Entrar na sala

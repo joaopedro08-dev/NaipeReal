@@ -59,9 +59,9 @@ export function RoomTicket({
       aria-label="Convite da sala"
       className="felt-surface relative grid overflow-hidden rounded-3xl text-felt-foreground shadow-lift ring-1 ring-gold/40 md:grid-cols-[auto_1fr] lg:grid-cols-1"
     >
-      <div className="flex flex-col items-center gap-2 p-5 sm:items-start">
+      <div className="flex flex-col items-center gap-2 p-5">
         <p className="font-heading text-lg font-semibold">Código da sala</p>
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex w-full flex-col items-center gap-2">
           <RoomCodeVisibility
             code={code}
             variant="tiles"

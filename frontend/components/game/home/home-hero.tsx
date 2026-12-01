@@ -1,60 +1,13 @@
 "use client"
 
 import { useRef } from "react"
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
-import { SuitIcon } from "@/components/game/cards/card-face"
 import { GAME_IDENTITY } from "@/components/game/game-identity"
+import { GameSelector } from "@/components/game/game-selector"
 import { HeroCardStage } from "@/components/game/home/hero-card-stage"
 import { gsap, SplitText, useGSAP } from "@/lib/animation/landing-gsap"
-import { describePlayerCounts, GAMES } from "@/lib/game/domain/catalog"
 import type { GameId } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
-
-function GameDealer({
-  gameId,
-  onChoose,
-}: {
-  gameId: GameId
-  onChoose: (gameId: GameId) => void
-}) {
-  return (
-    <RadioGroupPrimitive.Root
-      aria-label="Jogo da nova sala"
-      value={gameId}
-      onValueChange={(next) => onChoose(next as GameId)}
-      orientation="horizontal"
-      loop
-      className="flex flex-wrap justify-center gap-1.5 sm:gap-2"
-    >
-      {GAMES.map((game) => {
-        const { suit, short } = GAME_IDENTITY[game.id]
-        const checked = game.id === gameId
-        return (
-          <RadioGroupPrimitive.Item
-            key={game.id}
-            value={game.id}
-            aria-label={`${game.name}, ${describePlayerCounts(game)}`}
-            className={cn(
-              "group/deal inline-flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-semibold ring-1 transition-[background-color,color,box-shadow,transform] duration-200 ease-deal outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-gold active:translate-y-0",
-              checked
-                ? "bg-gold text-gold-foreground shadow-lift ring-gold"
-                : "bg-felt-deep/70 text-felt-foreground ring-felt-line/70 hover:ring-gold/60"
-            )}
-          >
-            <span
-              aria-hidden
-              className="playing-card flex h-9 w-7 items-center justify-center rounded-md ring-1 ring-black/15 transition-transform duration-300 ease-snap group-data-[state=checked]/deal:-rotate-6"
-            >
-              <SuitIcon suit={suit} className="size-3.5" />
-            </span>
-            {short}
-          </RadioGroupPrimitive.Item>
-        )
-      })}
-    </RadioGroupPrimitive.Root>
-  )
-}
 
 function Headline({ gameId }: { gameId: GameId }) {
   const heading = useRef<HTMLHeadingElement>(null)
@@ -142,7 +95,14 @@ export function HomeHero({
           gameId={gameId}
           className="max-h-[18rem] max-w-[18rem] sm:max-h-[26rem] sm:max-w-[26rem] lg:max-h-[min(30rem,62svh)] lg:max-w-[30rem] short:hidden"
         />
-        <GameDealer gameId={gameId} onChoose={onChoose} />
+        <div className="w-full max-w-sm">
+          <GameSelector
+            value={gameId}
+            onChange={onChoose}
+            label="Jogo da nova sala"
+            tone="felt"
+          />
+        </div>
       </div>
 
       <div className="w-full max-w-md justify-self-center [grid-area:panel] lg:justify-self-start">

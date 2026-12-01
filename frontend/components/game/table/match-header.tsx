@@ -1,6 +1,7 @@
 "use client"
 
 import { AnimatePresence, m } from "framer-motion"
+import { Pause } from "lucide-react"
 
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { TurnClock, TurnProgress } from "@/components/game/table/turn-timer"
@@ -60,11 +61,25 @@ export function MatchHeader({
             </AnimatePresence>
           </div>
         </div>
-        <TurnClock
-          deadlineAt={room.turnDeadlineAt}
-          pausedAt={room.pausedAt}
-          durationMs={room.turnDurationMs}
-        />
+        {room.pausedAt === null ? (
+          <TurnClock
+            deadlineAt={room.turnDeadlineAt}
+            pausedAt={room.pausedAt}
+            durationMs={room.turnDurationMs}
+          />
+        ) : (
+          <span
+            role="status"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gold/15 px-3 text-sm font-semibold text-gold ring-1 ring-gold/60"
+          >
+            <Pause
+              aria-hidden
+              fill="currentColor"
+              className="size-3.5 motion-safe:animate-pulse"
+            />
+            Pausada
+          </span>
+        )}
         {menu}
       </div>
       <TurnProgress
