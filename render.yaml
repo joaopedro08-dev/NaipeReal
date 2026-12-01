@@ -5,7 +5,7 @@ services:
     plan: free
     region: virginia
     rootDir: .
-    buildCommand: npx --yes pnpm@11.10.0 --dir shared install --frozen-lockfile --prod=false && npx --yes pnpm@11.10.0 --dir shared build && npx --yes pnpm@11.10.0 --dir backend install --frozen-lockfile --prod=false && npx --yes pnpm@11.10.0 --dir backend build
+    buildCommand: npx --yes pnpm@12.25.1 --dir shared install --frozen-lockfile --prod=false && npx --yes pnpm@12.25.1 --dir shared build && npx --yes pnpm@12.25.1 --dir backend install --frozen-lockfile --prod=false && npx --yes pnpm@12.25.1 --dir backend build
     startCommand: node backend/dist/main/server.js
     healthCheckPath: /readyz
     buildFilter:
@@ -15,7 +15,7 @@ services:
         - render.yaml
     envVars:
       - key: NODE_VERSION
-        value: "24"
+        value: "26"
       - key: NODE_ENV
         value: production
       - key: NODE_OPTIONS

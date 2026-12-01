@@ -11,6 +11,7 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).default("info"),
   TURN_SECONDS: z.coerce.number().positive().optional(),
   TABLE_PAUSE_MS: z.coerce.number().int().min(0).optional(),
+  TABLE_PAUSE_LIMIT_SECONDS: z.coerce.number().positive().max(86_400).default(300),
   MATCH_COUNTDOWN_SECONDS: z.coerce.number().min(0).default(3),
   RECONNECT_GRACE_SECONDS: z.coerce.number().positive().default(120),
   EMPTY_ROOM_TTL_SECONDS: z.coerce.number().positive().default(150),
@@ -43,6 +44,7 @@ export interface AppConfig {
   readonly game: {
     readonly turnDurationOverrideMs: number | null
     readonly pauseOverrideMs: number | null
+    readonly pauseLimitMs: number
     readonly matchCountdownMs: number
     readonly reconnectGraceMs: number
     readonly emptyRoomTtlMs: number
@@ -78,6 +80,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv): AppConfig => {
     game: {
       turnDurationOverrideMs: parsed.TURN_SECONDS === undefined ? null : parsed.TURN_SECONDS * 1000,
       pauseOverrideMs: parsed.TABLE_PAUSE_MS ?? null,
+      pauseLimitMs: parsed.TABLE_PAUSE_LIMIT_SECONDS * 1000,
       matchCountdownMs: parsed.MATCH_COUNTDOWN_SECONDS * 1000,
       reconnectGraceMs: parsed.RECONNECT_GRACE_SECONDS * 1000,
       emptyRoomTtlMs: parsed.EMPTY_ROOM_TTL_SECONDS * 1000,

@@ -39,6 +39,7 @@ export interface Logger {
 export interface GameSettings {
   readonly turnDurationOverrideMs: number | null
   readonly pauseOverrideMs: number | null
+  readonly pauseLimitMs: number
   readonly matchCountdownMs: number
   readonly reconnectGraceMs: number
   readonly emptyRoomTtlMs: number

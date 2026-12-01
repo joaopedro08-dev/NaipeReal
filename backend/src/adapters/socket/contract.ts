@@ -55,6 +55,7 @@ export interface RoomStateDto {
   readonly players: readonly RoomPlayerDto[]
   readonly teams: readonly (readonly PlayerId[])[] | null
   readonly hintsAllowed: boolean
+  readonly recentGames: readonly string[]
   readonly matchWins: Readonly<Record<PlayerId, number>>
   readonly turnDurationMs: number
   readonly turnDurationSeconds: 15 | 30 | 60 | null
@@ -62,6 +63,7 @@ export interface RoomStateDto {
   readonly matchStartsAt: number | null
   readonly pausedUntil: number | null
   readonly pausedAt: number | null
+  readonly pauseEndsAt: number | null
   readonly serverNow: number
   readonly game: GameStateDto | null
 }

@@ -4,6 +4,7 @@ import { m } from "framer-motion"
 import { Trophy } from "lucide-react"
 
 import { PileStack } from "@/components/game/cards/pile-stack"
+import { roubaMonteHighlights } from "@/lib/game/domain/highlights"
 import { MatchEnd, RematchControls } from "@/components/game/room/match-end"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { SeatList } from "@/components/game/room/seat-list"
@@ -14,6 +15,8 @@ import {
   explainEnd,
   rankPlayers,
 } from "@/lib/game/domain/scoreboard"
+import { placesByScore } from "@/lib/game/domain/podium"
+import type { PodiumEntry } from "@/lib/game/domain/podium"
 import type { GamePlayer, GameState, RoomState } from "@/lib/game/domain/types"
 
 function ScoreRow({
@@ -56,6 +59,22 @@ function ScoreRow({
   )
 }
 
+const UNIT = { one: "carta", many: "cartas" } as const
+
+const podiumOf = (game: GameState, viewerId: string): readonly PodiumEntry[] =>
+  placesByScore(game.players, (player) => player.pileSize).map(
+    ({ item, place }) => ({
+      id: item.id,
+      name: item.nickname,
+      score: item.pileSize,
+      place,
+      winner: game.winnerIds.includes(item.id),
+      mine: item.id === viewerId,
+      avatar: { playerId: item.id, nickname: item.nickname },
+      note: null,
+    })
+  )
+
 export function EndScreen({
   room,
   game,
@@ -72,30 +91,35 @@ export function EndScreen({
       won={game.winnerIds.includes(room.viewerId)}
       title={describeResult(game, room.viewerId)}
       subtitle={explainEnd(game)}
-    >
-      <section aria-labelledby="titulo-placar">
-        <h2 id="titulo-placar" className="font-heading text-xl font-semibold">
-          Placar
-        </h2>
-        <ol>
-          {rankPlayers(game.players).map((player, position) => (
-            <ScoreRow
-              key={player.id}
-              player={player}
-              position={position}
-              won={game.winnerIds.includes(player.id)}
-              isViewer={player.id === room.viewerId}
-            />
-          ))}
-        </ol>
-      </section>
-
-      <RematchControls
-        room={room}
-        inviteUrl={inviteUrl}
-        commands={commands}
-        roster={<SeatList room={room} onKick={commands.kickPlayer} />}
-      />
-    </MatchEnd>
+      podium={podiumOf(game, room.viewerId)}
+      unit={UNIT}
+      highlights={roubaMonteHighlights(game)}
+      standings={
+        <section aria-labelledby="titulo-placar">
+          <h2 id="titulo-placar" className="font-heading text-xl font-semibold">
+            Placar
+          </h2>
+          <ol>
+            {rankPlayers(game.players).map((player, position) => (
+              <ScoreRow
+                key={player.id}
+                player={player}
+                position={position}
+                won={game.winnerIds.includes(player.id)}
+                isViewer={player.id === room.viewerId}
+              />
+            ))}
+          </ol>
+        </section>
+      }
+      controls={
+        <RematchControls
+          room={room}
+          inviteUrl={inviteUrl}
+          commands={commands}
+          roster={<SeatList room={room} onKick={commands.kickPlayer} />}
+        />
+      }
+    />
   )
 }

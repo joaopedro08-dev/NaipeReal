@@ -28,7 +28,9 @@ export function HintsSetting({
     <section
       aria-labelledby="titulo-dicas"
       className={cn(
-        "flex items-center gap-3 rounded-lg p-3 ring-1 transition-colors",
+        "relative flex min-h-11 items-center gap-3 rounded-lg p-3 ring-1 transition-colors",
+        editable &&
+          "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold",
         allowed ? "bg-gold/10 ring-gold/40" : "bg-muted ring-border"
       )}
     >
@@ -42,7 +44,12 @@ export function HintsSetting({
       <div className="min-w-0 flex-1">
         <h2 id="titulo-dicas" className="font-heading text-base font-semibold">
           {editable ? (
-            <label htmlFor={SWITCH_ID}>Dicas na partida</label>
+            <label
+              htmlFor={SWITCH_ID}
+              className="cursor-pointer after:absolute after:inset-0 after:content-['']"
+            >
+              Dicas na partida
+            </label>
           ) : (
             "Dicas na partida"
           )}
@@ -54,6 +61,7 @@ export function HintsSetting({
           id={SWITCH_ID}
           checked={allowed}
           disabled={busy}
+          className="relative z-10"
           onCheckedChange={onChange}
           aria-describedby="titulo-dicas"
         />

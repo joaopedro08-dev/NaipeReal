@@ -1,0 +1,166 @@
+import { formatNet } from "@/lib/game/domain/blackjack/guide"
+import type { BlackjackState } from "@/lib/game/domain/blackjack/types"
+import type { CachetaState } from "@/lib/game/domain/cacheta/types"
+import { HAND_NAMES } from "@/lib/game/domain/poker/guide"
+import { HAND_LADDER } from "@/lib/game/domain/poker/showcase"
+import type { PokerState } from "@/lib/game/domain/poker/types"
+import type { TresTrincasState } from "@/lib/game/domain/tres-trincas/types"
+import type { TrucoState } from "@/lib/game/domain/truco/types"
+import type { GameState } from "@/lib/game/domain/types"
+
+export interface Highlight {
+  readonly label: string
+  readonly value: string
+}
+
+export const MAX_HIGHLIGHTS = 3
+
+const count = (value: number, one: string, many: string): string =>
+  `${value.toLocaleString("pt-BR")} ${value === 1 ? one : many}`
+
+const present = (items: readonly (Highlight | null)[]): readonly Highlight[] =>
+  items
+    .filter((item): item is Highlight => item !== null)
+    .slice(0, MAX_HIGHLIGHTS)
+
+const biggestBy = <T>(
+  items: readonly T[],
+  scoreOf: (item: T) => number
+): { readonly top: T; readonly margin: number } | null => {
+  const ranked = [...items].sort((a, b) => scoreOf(b) - scoreOf(a))
+  const [top, next] = ranked
+  if (!top) return null
+  return { top, margin: next ? scoreOf(top) - scoreOf(next) : 0 }
+}
+
+export const roubaMonteHighlights = (game: GameState): readonly Highlight[] => {
+  const best = biggestBy(game.players, (player) => player.pileSize)
+  if (!best || best.top.pileSize === 0) return []
+  return present([
+    {
+      label: "Maior monte",
+      value: `${best.top.nickname}, com ${count(best.top.pileSize, "carta", "cartas")}`,
+    },
+    best.margin > 0
+      ? {
+          label: "Vantagem sobre o segundo",
+          value: count(best.margin, "carta", "cartas"),
+        }
+      : null,
+  ])
+}
+
+export const trucoHighlights = (game: TrucoState): readonly Highlight[] => {
+  const [first, second] = game.scores
+  return present([
+    { label: "Mãos jogadas", value: String(game.handNumber) },
+    first === second
+      ? null
+      : {
+          label: "Diferença no placar",
+          value: count(Math.abs(first - second), "ponto", "pontos"),
+        },
+    game.lastHand && game.lastHand.points > 0
+      ? {
+          label: "Valor da última mão",
+          value: count(game.lastHand.points, "ponto", "pontos"),
+        }
+      : null,
+  ])
+}
+
+export const tresTrincasHighlights = (
+  game: TresTrincasState
+): readonly Highlight[] => {
+  const best = biggestBy(game.players, (player) => player.sets.length)
+  return present([
+    { label: "Jogadas na mesa", value: String(game.turnNumber) },
+    best && best.top.sets.length > 0
+      ? {
+          label: "Mais trincas baixadas",
+          value: `${best.top.nickname}, com ${best.top.sets.length}`,
+        }
+      : null,
+    game.discardSize > 0
+      ? {
+          label: "Cartas no descarte",
+          value: String(game.discardSize),
+        }
+      : null,
+  ])
+}
+
+export const cachetaHighlights = (game: CachetaState): readonly Highlight[] => {
+  const best = biggestBy(game.players, (player) => player.points)
+  return present([
+    { label: "Rodadas jogadas", value: String(game.round) },
+    game.eliminations.length > 0
+      ? {
+          label: "Jogadores eliminados",
+          value: String(game.eliminations.length),
+        }
+      : null,
+    best
+      ? {
+          label: "Maior pontuação final",
+          value: `${best.top.nickname}, com ${count(best.top.points, "ponto", "pontos")}`,
+        }
+      : null,
+  ])
+}
+
+export const pokerHighlights = (game: PokerState): readonly Highlight[] => {
+  const last = game.lastHand
+  const pot = last ? last.pots.reduce((sum, item) => sum + item.amount, 0) : 0
+  const shown = last
+    ? [...last.shown].sort(
+        (a, b) =>
+          HAND_LADDER.indexOf(b.category) - HAND_LADDER.indexOf(a.category)
+      )[0]
+    : undefined
+  const owner = shown
+    ? game.players.find((player) => player.id === shown.playerId)
+    : undefined
+  return present([
+    { label: "Mãos jogadas", value: String(game.handNumber) },
+    pot > 0
+      ? {
+          label: "Pote da última mão",
+          value: count(pot, "ficha", "fichas"),
+        }
+      : null,
+    shown && owner
+      ? {
+          label: "Melhor jogo mostrado no fim",
+          value: `${owner.nickname}, com ${HAND_NAMES[shown.category]}`,
+        }
+      : null,
+  ])
+}
+
+export const blackjackHighlights = (
+  game: BlackjackState
+): readonly Highlight[] => {
+  const gains = new Map<string, number>()
+  game.lastRound?.hands.forEach((hand) =>
+    gains.set(
+      hand.playerId,
+      (gains.get(hand.playerId) ?? 0) + hand.net + (hand.insuranceNet ?? 0)
+    )
+  )
+  const [bestId, bestNet] =
+    [...gains.entries()].sort((a, b) => b[1] - a[1])[0] ?? []
+  const winner = game.players.find((seat) => seat.id === bestId)
+  return present([
+    { label: "Rodadas jogadas", value: `${game.round} de ${game.rounds}` },
+    winner && bestNet !== undefined && bestNet > 0
+      ? {
+          label: "Maior ganho na última rodada",
+          value: `${winner.nickname}, ${formatNet(bestNet)} fichas`,
+        }
+      : null,
+    game.lastRound?.dealerBust
+      ? { label: "Última rodada", value: "A banca estourou" }
+      : null,
+  ])
+}

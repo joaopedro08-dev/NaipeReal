@@ -26,7 +26,37 @@ A tela inicial importa só o núcleo do GSAP com ScrollTrigger e SplitText (`lib
 
 A carta do topo da tela inicial é um modelo procedural em Three.js (`lib/three/hero-card-scene.ts` e `lib/three/card-art.ts`): geometria extrudada com borda dourada e faces desenhadas em canvas. O pacote `three` só é baixado por import dinâmico quando o navegador tem WebGL, não pediu economia de dados e tem mais de 2 núcleos; nos outros casos fica a carta estática em HTML. A cena só renderiza enquanto está visível e para quando a aba fica em segundo plano.
 
-Todas as animações respeitam `prefers-reduced-motion` e a opção de animações reduzidas do painel de preferências.
+Todas as animações respeitam `prefers-reduced-motion` e a opção de animações reduzidas do painel de preferências. O GSAP lê as duas pelo mesmo `prefersReducedMotion()` de `lib/animation/reduced-motion.ts`.
+
+A tela final dos 6 jogos usa a mesma casca (`components/game/room/match-end.tsx`): pódio de cartas para os 3 primeiros, contagem da pontuação e confete de naipes quando você vence, numa única timeline em `use-victory-show.ts`. Cada jogo só monta as entradas do pódio e a própria classificação.
+
+## Avisos
+
+Os avisos de pausa e retomada usam o `sonner` (`components/ui/sonner.tsx`). O `Toaster` fica em `room-screens.tsx`, então o pacote só chega com as telas da sala, não na tela inicial.
+
+## Escolha do jogo
+
+O menu de jogos (`components/game/game-selector.tsx`) mostra o jogo atual e abre a lista completa num diálogo no computador e num painel inferior no celular. A lista é vertical e vem do catálogo (`lib/game/domain/catalog.ts`), então um jogo novo entra sem mexer no layout. No saguão, os jogos que não aceitam o número de pessoas na mesa aparecem num grupo separado. Acima da lista há uma busca pelo nome e um filtro pelo número de jogadores (`lib/game/domain/game-filter.ts`), e os jogos que a sala já jogou vêm primeiro, na ordem que o servidor guarda em `recentGames`. O sorteio nunca repete o jogo atual: o botão fica desabilitado quando nenhum outro jogo aceita a mesa, com a mesma regra que o servidor usa.
+
+## Tela final
+
+Além do pódio, a tela final mostra até 3 destaques tirados do estado final da partida (`lib/game/domain/highlights.ts`) e o botão Compartilhar resultado, que usa o compartilhamento do celular e cai para copiar o texto quando o navegador não oferece. O histórico da partida chega ao navegador só com as últimas jogadas, por isso os destaques não dependem dele.
+
+## Pausa
+
+A pausa do anfitrião tem limite no servidor (`TABLE_PAUSE_LIMIT_SECONDS`, 300 s por padrão). O selo Pausada no cabeçalho mostra a contagem até a partida voltar sozinha, e todos recebem um aviso quando isso acontece.
+
+## Fontes
+
+O Fraunces carrega só o eixo SOFT (os títulos usam `font-variation-settings: SOFT 50`). Sem o eixo opsz, as fontes passaram de 166 KB para 109 KB na tela inicial. A medição vem de `pnpm --dir ../backend perf:frontend` com o frontend em produção.
+
+## Testes de ponta a ponta
+
+```bash
+pnpm e2e
+```
+
+O Playwright sobe o servidor (porta 4100) e a tela (porta 3100), cria uma sala pela interface com cada um dos 6 jogos, põe um bot do saguão para entrar, inicia a partida e confere que não há rolagem horizontal na mesa e, quando o jogo termina com a saída do oponente, na tela final, em 360 e 1440 px. O Blackjack segue com 1 jogador depois que o outro sai, então só a mesa dele é conferida. Na primeira vez, instale o navegador com `pnpm exec playwright install chromium`.
 
 ## Verificação
 

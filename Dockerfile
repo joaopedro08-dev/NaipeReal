@@ -1,6 +1,6 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1 npm_config_store_dir=/pnpm/store npm_config_fetch_retries=5 npm_config_network_concurrency=8
-RUN npm install --global pnpm@11.10.0
+RUN npm install --global pnpm@12.25.1
 
 FROM base AS shared-build
 WORKDIR /app/shared
@@ -41,7 +41,7 @@ COPY backend/src ./src
 COPY backend/perf ./perf
 CMD ["pnpm", "perf:load"]
 
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 METRICS_PORT=9464 FRONTEND_DIR=/app/frontend NODE_OPTIONS=--max-old-space-size=384
 WORKDIR /app
 COPY --from=backend-prod-deps /app/backend/node_modules ./backend/node_modules

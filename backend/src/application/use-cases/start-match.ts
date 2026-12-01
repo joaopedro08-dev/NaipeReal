@@ -37,11 +37,13 @@ export class StartMatch {
 
     this.session.commit({
       ...seated,
+      recentGames: [seated.gameId, ...seated.recentGames.filter((id) => id !== seated.gameId)],
       game: game.value,
       lastStarterId: starterId,
       matchStartsAt: this.session.countdownEnd(),
       pausedUntil: null,
       pausedAt: null,
+      pauseEndsAt: null,
       timedTurnNumber: null,
     })
     return ok(null)

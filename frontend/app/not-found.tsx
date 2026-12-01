@@ -8,7 +8,7 @@ export default function NotFound() {
     <StatusPage
       title="Essa carta não está no baralho"
       action={
-        <GameButton asChild tone="gold" className="h-12 px-6 text-base">
+        <GameButton asChild tone="gold" className="min-h-12 px-6 text-base">
           <Link href="/">Voltar ao início</Link>
         </GameButton>
       }

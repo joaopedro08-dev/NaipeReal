@@ -8,7 +8,7 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
     <StatusPage
       title="A tela não carregou"
       action={
-        <GameButton tone="gold" onClick={retry} className="h-12 px-6 text-base">
+        <GameButton tone="gold" onClick={retry} className="min-h-12 px-6 text-base">
           Tentar de novo
         </GameButton>
       }

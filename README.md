@@ -19,7 +19,7 @@ Cada jogo é um módulo registrado num catálogo; a sala, o tempo real e o reló
 
 | Pasta                            | Conteúdo                                                                                                 |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [`backend`](backend/README.md)   | Servidor do jogo em Node.js 24, Socket.io e TypeScript. Guarda o estado em memória e confere cada jogada |
+| [`backend`](backend/README.md)   | Servidor do jogo em Node.js 26, Socket.io e TypeScript. Guarda o estado em memória e confere cada jogada |
 | [`frontend`](frontend/README.md) | Interface em Next.js 16, shadcn/ui, framer-motion, GSAP e Three.js. Mostra o estado que o servidor envia |
 | `shared`                         | Pacote `@naipe-real/contracts`: esquemas Zod dos comandos, usados pelo backend e pelo frontend           |
 | `infra`                          | Prometheus e Grafana para observar o serviço                                                             |
@@ -33,7 +33,7 @@ O caminho mais simples precisa só do Docker. Um único serviço entrega a tela 
 docker compose up --build app
 ```
 
-Para desenvolver, use Node.js 24 e pnpm 11. Compile primeiro o pacote `shared`, porque o backend e o frontend importam a saída compilada dele (`shared/dist` não é versionado):
+Para desenvolver, use Node.js 26 e pnpm 11. Compile primeiro o pacote `shared`, porque o backend e o frontend importam a saída compilada dele (`shared/dist` não é versionado):
 
 ```bash
 pnpm --dir shared install

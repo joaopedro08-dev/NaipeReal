@@ -1,11 +1,39 @@
 "use client"
 
 import { AnimatePresence, m } from "framer-motion"
+import { Pause } from "lucide-react"
 
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
-import { TurnClock, TurnProgress } from "@/components/game/table/turn-timer"
+import {
+  TurnClock,
+  TurnProgress,
+  useSecondsLeft,
+} from "@/components/game/table/turn-timer"
+import { formatCountdown } from "@/lib/game/domain/pause-notice"
 import type { PlayerId, RoomState } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
+
+function PausedSeal({ endsAt }: { endsAt: number | null }) {
+  const left = useSecondsLeft(endsAt)
+  return (
+    <span
+      role="status"
+      className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gold/15 px-3 text-sm font-semibold text-gold ring-1 ring-gold/60"
+    >
+      <Pause
+        aria-hidden
+        fill="currentColor"
+        className="size-3.5 motion-safe:animate-pulse"
+      />
+      Pausada
+      {left !== null && (
+        <span aria-hidden className="font-normal tabular-nums">
+          {formatCountdown(left)}
+        </span>
+      )}
+    </span>
+  )
+}
 
 export function MatchHeader({
   room,
@@ -60,11 +88,15 @@ export function MatchHeader({
             </AnimatePresence>
           </div>
         </div>
-        <TurnClock
-          deadlineAt={room.turnDeadlineAt}
-          pausedAt={room.pausedAt}
-          durationMs={room.turnDurationMs}
-        />
+        {room.pausedAt === null ? (
+          <TurnClock
+            deadlineAt={room.turnDeadlineAt}
+            pausedAt={room.pausedAt}
+            durationMs={room.turnDurationMs}
+          />
+        ) : (
+          <PausedSeal endsAt={room.pauseEndsAt} />
+        )}
         {menu}
       </div>
       <TurnProgress

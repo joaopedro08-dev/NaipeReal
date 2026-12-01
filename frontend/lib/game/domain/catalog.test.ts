@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest"
 import {
   describePlayerCounts,
   describeStartProblem,
+  drawProblem,
   gameInfo,
+  gamesForPlayers,
   GAMES,
   maxPlayersOf,
 } from "@/lib/game/domain/catalog"
@@ -65,5 +67,22 @@ describe("RF-25 catálogo de jogos", () => {
       )
     ).toBe("Os times precisam ter o mesmo número de jogadores.")
     expect(describeStartProblem(buildRoom({ startProblem: null }))).toBeNull()
+  })
+})
+
+describe("sorteio de jogos", () => {
+  it("só sorteia quando outro jogo além do atual aceita a mesa", () => {
+    expect(gamesForPlayers(1).map((game) => game.id)).toEqual(["blackjack"])
+    expect(drawProblem(1, "blackjack")).toBe(
+      "Com 1 jogador, só Blackjack serve. O sorteio volta quando entrar mais gente."
+    )
+    expect(drawProblem(1, "rouba-monte")).toBeNull()
+    expect(drawProblem(2, "rouba-monte")).toBeNull()
+    expect(drawProblem(5, "poker-texas-holdem")).toBeNull()
+    expect(gamesForPlayers(5).map((game) => game.id)).toEqual([
+      "rouba-monte",
+      "poker-texas-holdem",
+      "blackjack",
+    ])
   })
 })

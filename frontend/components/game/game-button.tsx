@@ -15,7 +15,7 @@ export function GameButton({
   return (
     <Button
       className={cn(
-        "h-11 min-w-11 gap-1.5 rounded-lg px-4 text-sm font-semibold transition-[transform,background-color,border-color,box-shadow] duration-200 ease-deal active:scale-[0.97] disabled:opacity-60 [&_svg:not([class*='size-'])]:size-4",
+        "h-auto min-h-11 min-w-11 shrink gap-1.5 rounded-lg px-4 py-2 text-center text-sm leading-tight font-semibold text-balance whitespace-normal transition-[transform,background-color,border-color,box-shadow] duration-200 ease-deal active:scale-[0.97] disabled:opacity-60 [&_svg:not([class*='size-'])]:size-4",
         TONES[tone],
         className
       )}

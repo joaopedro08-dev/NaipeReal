@@ -21,6 +21,24 @@ export const CARD_SIZES = {
 
 export type CardSize = keyof typeof CARD_SIZES
 
+const LARGE_CARD_SIZES: Readonly<Record<CardSize, string>> = {
+  small:
+    "h-[4.25rem] w-12 [&>span]:text-lg [&>svg]:size-5 lg:h-[4.25rem] lg:w-12 lg:[&>span]:text-lg lg:[&>svg]:size-5",
+  medium:
+    "h-24 w-[4.25rem] [&>span]:text-xl [&>svg]:size-7 lg:h-28 lg:w-20 lg:[&>span]:text-2xl lg:[&>svg]:size-8",
+  large:
+    "h-28 w-20 [&>span]:text-2xl [&>svg]:size-8 lg:h-32 lg:w-[5.5rem] lg:[&>span]:text-3xl lg:[&>svg]:size-9",
+}
+
+const LARGE_OVERLAPS: Readonly<Record<CardSize, string>> = {
+  small: "-ml-7",
+  medium: "-ml-9 lg:-ml-11",
+  large: "-ml-12 lg:-ml-14",
+}
+
+const sizeClass = (size: CardSize, large: boolean): string =>
+  large ? LARGE_CARD_SIZES[size] : CARD_SIZES[size]
+
 const OVERLAPS: Readonly<Record<CardSize, string>> = {
   small: "-ml-6",
   medium: "-ml-7 lg:-ml-8",
@@ -55,15 +73,14 @@ export function DealtCard({
       }}
       className={cn(
         "relative",
-        largeCards && "scale-110",
-        sideways ? "mx-3 self-center" : index > 0 && OVERLAPS[size]
+        sideways ? "mx-3 self-center" : index > 0 && overlapOf(size, largeCards)
       )}
     >
       <CardFace
         card={card}
         size="pile"
         aria-label={cardName(card)}
-        className={CARD_SIZES[size]}
+        className={sizeClass(size, largeCards)}
       />
     </m.li>
   )
@@ -88,15 +105,13 @@ export function FlipCard({ card, size }: { card: Card; size: CardSize }) {
           size="pile"
           aria-label={cardName(card)}
           className={cn(
-            CARD_SIZES[size],
-            largeCards && "scale-110",
+            sizeClass(size, largeCards),
             "[backface-visibility:hidden]"
           )}
         />
         <CardBack
           className={cn(
-            CARD_SIZES[size],
-            largeCards && "scale-110",
+            sizeClass(size, largeCards),
             "absolute inset-0 [transform:rotateY(180deg)] [backface-visibility:hidden]"
           )}
         />
@@ -116,9 +131,10 @@ export function HiddenCard({ size }: { size: CardSize }) {
       transition={{ type: "spring", stiffness: 260, damping: 22, delay: 0.24 }}
       className="block"
     >
-      <CardBack className={cn(CARD_SIZES[size], largeCards && "scale-110")} />
+      <CardBack className={sizeClass(size, largeCards)} />
     </m.span>
   )
 }
 
-export const overlapOf = (size: CardSize): string => OVERLAPS[size]
+export const overlapOf = (size: CardSize, large: boolean): string =>
+  large ? LARGE_OVERLAPS[size] : OVERLAPS[size]
