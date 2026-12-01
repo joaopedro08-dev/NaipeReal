@@ -1,6 +1,6 @@
 # Naipe Real: arquitetura do backend
 
-O backend é um único processo Node.js 24 que mantém todo o estado em memória e fala com o navegador por Socket.io. Ele segue a Arquitetura Limpa: as regras do jogo não conhecem rede, tela, relógio nem aleatoriedade.
+O backend é um único processo Node.js 26 que mantém todo o estado em memória e fala com o navegador por Socket.io. Ele segue a Arquitetura Limpa: as regras do jogo não conhecem rede, tela, relógio nem aleatoriedade.
 
 O código é dividido em plataforma e jogos. A plataforma cuida de sala, convite, entrada, saída, reconexão, times, prazo do turno e contagem regressiva, e não sabe qual jogo está rodando. Cada jogo entra por uma interface comum, a `GameRules`, registrada num catálogo (`GameCatalog`). Cada sala guarda o `gameId` escolhido pelo anfitrião (RF-25), e o mesmo servidor roda salas de jogos diferentes ao mesmo tempo. Hoje há seis jogos: Rouba Monte, Truco Paulista, Três Trincas, Poker Texas Hold'em, Cacheta e Blackjack.
 

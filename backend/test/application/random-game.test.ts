@@ -13,6 +13,7 @@ import type { Room } from "../../src/domain/room/room.js"
 const settings: GameSettings = {
   turnDurationOverrideMs: null,
   pauseOverrideMs: null,
+  pauseLimitMs: 300_000,
   matchCountdownMs: 0,
   reconnectGraceMs: 120_000,
   emptyRoomTtlMs: 150_000,
@@ -49,33 +50,88 @@ const ports = (
   random,
 })
 
-describe("sorteio de jogo", () => {
-  it("escolhe somente jogos compatíveis com o número de jogadores", () => {
-    const compatible = rulesOf("compatible", [2])
-    const incompatible = rulesOf("incompatible", [3])
-    const session = new RoomSession(
-      createGameCatalog([compatible, incompatible]),
-      ports(),
-      settings
-    )
-    const room = createRoom("ROOM22", compatible.id, {
-      id: "p0",
-      nickname: "Ana",
-      reconnectToken: "token",
-      connected: true,
-      disconnectedAt: null,
-    })
-    const joined = addPlayer(room, {
+const twoPlayerRoom = (gameId: string, rules: GameRules<null, null, never>): Room => {
+  const room = createRoom("ROOM22", gameId, {
+    id: "p0",
+    nickname: "Ana",
+    reconnectToken: "token",
+    connected: true,
+    disconnectedAt: null,
+  })
+  const joined = addPlayer(
+    room,
+    {
       id: "p1",
       nickname: "Beto",
       reconnectToken: "token-2",
       connected: true,
       disconnectedAt: null,
-    }, compatible)
-    if (!joined.ok) throw new Error(joined.error)
-    const result = session.randomGame(joined.value)
+    },
+    rules
+  )
+  if (!joined.ok) throw new Error(joined.error)
+  return joined.value
+}
 
-    expect(result).toEqual({ ok: true, value: compatible.id })
+describe("sorteio de jogo", () => {
+  it("sorteia só entre jogos compatíveis e diferentes do atual", () => {
+    const current = rulesOf("current", [2])
+    const other = rulesOf("other", [2])
+    const incompatible = rulesOf("incompatible", [3])
+    const session = new RoomSession(
+      createGameCatalog([current, other, incompatible]),
+      ports(),
+      settings
+    )
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      expect(session.randomGame(twoPlayerRoom(current.id, current))).toEqual({
+        ok: true,
+        value: other.id,
+      })
+    }
+  })
+
+  it("recusa quando o jogo atual é o único que aceita a mesa", () => {
+    const current = rulesOf("current", [2])
+    const incompatible = rulesOf("incompatible", [3])
+    const session = new RoomSession(
+      createGameCatalog([current, incompatible]),
+      ports(),
+      settings
+    )
+
+    expect(session.randomGame(twoPlayerRoom(current.id, current))).toEqual({
+      ok: false,
+      error: "NO_OTHER_GAME",
+    })
+  })
+
+  it("permite sortear o único outro jogo quando o atual não aceita a mesa", () => {
+    const stranded = rulesOf("stranded", [3])
+    const other = rulesOf("other", [2])
+    const session = new RoomSession(createGameCatalog([stranded, other]), ports(), settings)
+    const room = { ...twoPlayerRoom(other.id, other), gameId: stranded.id }
+
+    expect(session.randomGame(room)).toEqual({ ok: true, value: other.id })
+  })
+
+  it("não troca o jogo da sala quando não há outro para sortear", () => {
+    const rules = rulesOf("only", [2])
+    const room = twoPlayerRoom(rules.id, rules)
+    const saved: Room<unknown>[] = []
+    const base = ports(undefined, room)
+    const session = new RoomSession(
+      createGameCatalog([rules]),
+      { ...base, rooms: { ...base.rooms, save: (next) => void saved.push(next) } },
+      settings
+    )
+
+    expect(new RandomGame(session).execute({ roomCode: "ROOM22", playerId: "p0" })).toEqual({
+      ok: false,
+      error: "NO_OTHER_GAME",
+    })
+    expect(saved).toHaveLength(0)
   })
 
   it("permite o sorteio somente ao anfitrião", () => {

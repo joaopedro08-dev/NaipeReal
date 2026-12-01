@@ -61,11 +61,11 @@ export class RoomSession {
   }
 
   randomGame(room: Room): Result<string, ApplicationErrorCode> {
-    const compatible = this.catalog.games.filter((game) =>
-      acceptsPlayerCount(game, room.players.length)
+    const candidates = this.catalog.games.filter(
+      (game) => game.id !== room.gameId && acceptsPlayerCount(game, room.players.length)
     )
-    const selected = compatible[this.random.nextInt(compatible.length)]
-    return selected ? ok(selected.id) : err("NOT_ENOUGH_PLAYERS")
+    const selected = candidates[this.random.nextInt(candidates.length)]
+    return selected ? ok(selected.id) : err("NO_OTHER_GAME")
   }
 
   statusOf(room: Room): RoomStatus {
@@ -117,7 +117,8 @@ export class RoomSession {
 
   pause(room: Room): Result<Room, ApplicationErrorCode> {
     if (room.pausedAt !== null) return err("TABLE_ALREADY_PAUSED")
-    return ok({ ...room, pausedAt: this.clock.now() })
+    const now = this.clock.now()
+    return ok({ ...room, pausedAt: now, pauseEndsAt: now + this.settings.pauseLimitMs })
   }
 
   setTurnDuration(room: Room, seconds: 15 | 30 | 60): Result<Room, ApplicationErrorCode> {
@@ -135,6 +136,7 @@ export class RoomSession {
       matchStartsAt: shift(room.matchStartsAt),
       turnDeadlineAt: shift(room.turnDeadlineAt),
       pausedAt: null,
+      pauseEndsAt: null,
       timedTurnNumber: null,
     })
   }
@@ -225,7 +227,8 @@ export class RoomSession {
     }
     const rules = this.rulesOf(room)
     if (room.pausedAt !== null) {
-      this.scheduler.cancel(room.code)
+      const remaining = Math.max(0, (room.pauseEndsAt ?? 0) - this.clock.now())
+      this.scheduler.schedule(room.code, rules.turnOf(room.game).number, remaining)
       return { ...room, timedTurnNumber: null, turnDeadlineAt: room.turnDeadlineAt }
     }
     const turn = rules.turnOf(room.game)

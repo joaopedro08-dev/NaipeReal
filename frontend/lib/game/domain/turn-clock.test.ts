@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { buildRoom } from "@/lib/game/domain/test-fixtures"
+import type { RoomState } from "@/lib/game/domain/types"
 import { keepLocalClock, withLocalDeadline } from "@/lib/game/domain/turn-clock"
 
 describe("prazo do turno no relógio do aparelho", () => {
@@ -88,5 +89,17 @@ describe("relógio estável entre atualizações", () => {
       withLocalDeadline(second, 6_000)
     )
     expect(kept.turnDeadlineAt).toBe(36_000)
+  })
+})
+
+describe("servidor sem pauseEndsAt", () => {
+  it("trata o campo ausente como nulo em vez de propagar NaN", () => {
+    const legacy: Record<string, unknown> = {
+      ...buildRoom({ serverNow: 1_000 }),
+    }
+    delete legacy.pauseEndsAt
+    expect(
+      withLocalDeadline(legacy as unknown as RoomState, 5_000).pauseEndsAt
+    ).toBeNull()
   })
 })

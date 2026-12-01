@@ -5,19 +5,24 @@ import { Pause, Play } from "lucide-react"
 import { toast } from "sonner"
 
 import { pauseNoticeFor } from "@/lib/game/domain/pause-notice"
+import type { PauseSnapshot } from "@/lib/game/domain/pause-notice"
 import type { RoomState } from "@/lib/game/domain/types"
 
 const PAUSE_TOAST = "pausa-da-partida"
 
 export const usePauseNotice = (room: RoomState | null) => {
-  const seen = useRef<{ code: string; pausedAt: number | null } | null>(null)
+  const seen = useRef<(PauseSnapshot & { code: string }) | null>(null)
 
   useEffect(() => {
     if (!room) return
     const previous = seen.current
-    seen.current = { code: room.code, pausedAt: room.pausedAt }
+    seen.current = {
+      code: room.code,
+      pausedAt: room.pausedAt,
+      pauseEndsAt: room.pauseEndsAt,
+    }
     if (!previous || previous.code !== room.code) return
-    const notice = pauseNoticeFor(previous.pausedAt, room)
+    const notice = pauseNoticeFor(previous, room, Date.now())
     if (!notice) return
     const paused = notice.kind === "paused"
     toast(notice.title, {

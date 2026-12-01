@@ -131,6 +131,21 @@ describe("sessão do jogo", () => {
     })
   })
 
+  it("com ALREADY_IN_ROOM antes de qualquer sala recebida, sai do modo de volta sem sala nem apagar o lugar", async () => {
+    const { session, send, seats, server } = setup({ stored: SEAT })
+    send.mockResolvedValue(refused("ALREADY_IN_ROOM"))
+    session.start()
+    server().onConnected()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(seats.forget).not.toHaveBeenCalled()
+    expect(session.getState()).toMatchObject({
+      seat: SEAT,
+      room: null,
+      restoring: false,
+    })
+  })
+
   it("mantém o código no formulário quando o prazo de volta acabou", async () => {
     const { session, send, server } = setup({ stored: SEAT })
     send.mockResolvedValue(refused("INVALID_RECONNECT"))

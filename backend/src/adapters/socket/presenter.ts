@@ -55,6 +55,7 @@ export class RoomPresenter {
       teams: rules.teamCount === null ? null : teamsOf(room, rules.teamCount),
       hintsAllowed: room.hintsAllowed,
       matchWins: room.matchWins,
+      recentGames: room.recentGames,
       turnDurationMs:
         room.turnDurationSeconds === null
           ? this.turnDurationOverrideMs ?? rules.turnDurationMs
@@ -64,6 +65,7 @@ export class RoomPresenter {
       matchStartsAt: room.matchStartsAt,
       pausedUntil: room.pausedUntil,
       pausedAt: room.pausedAt,
+      pauseEndsAt: room.pauseEndsAt,
     }
     return (viewerId) => ({ ...shared, viewerId, game: presentGame?.(viewerId) ?? null })
   }

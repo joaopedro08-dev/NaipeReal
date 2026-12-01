@@ -14,6 +14,7 @@ import {
   TWENTY_ONE,
 } from "@/lib/game/domain/blackjack/guide"
 import type { BlackjackState } from "@/lib/game/domain/blackjack/types"
+import { useLargeCardsPreference } from "@/lib/game/infrastructure/visual-preferences"
 import { cn } from "@/lib/utils"
 
 const ARC_ID = "blackjack-arc"
@@ -71,6 +72,8 @@ function RoundTrack({ game }: { game: BlackjackState }) {
 
 export function DealerZone({ game }: { game: BlackjackState }) {
   const { dealer } = game
+  const largeCards = useLargeCardsPreference()
+  const overlap = overlapOf("medium", largeCards)
   const [up, ...rest] = dealer.cards
   const bust = dealer.hidden === 0 && dealer.total > TWENTY_ONE
   return (
@@ -90,12 +93,12 @@ export function DealerZone({ game }: { game: BlackjackState }) {
             />
           )}
           {dealer.hidden > 0 && (
-            <li className={overlapOf("medium")}>
+            <li className={overlap}>
               <HiddenCard size="medium" />
             </li>
           )}
           {rest.map((card, index) => (
-            <li key={`${game.round}-${card}`} className={overlapOf("medium")}>
+            <li key={`${game.round}-${card}`} className={overlap}>
               {index === 0 ? (
                 <FlipCard card={card} size="medium" />
               ) : (

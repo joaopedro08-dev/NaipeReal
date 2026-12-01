@@ -71,13 +71,14 @@ describe("RF-25 catálogo de jogos", () => {
 })
 
 describe("sorteio de jogos", () => {
-  it("só sorteia quando mais de um jogo aceita a mesa", () => {
+  it("só sorteia quando outro jogo além do atual aceita a mesa", () => {
     expect(gamesForPlayers(1).map((game) => game.id)).toEqual(["blackjack"])
-    expect(drawProblem(1)).toBe(
+    expect(drawProblem(1, "blackjack")).toBe(
       "Com 1 jogador, só Blackjack serve. O sorteio volta quando entrar mais gente."
     )
-    expect(drawProblem(2)).toBeNull()
-    expect(drawProblem(5)).toBeNull()
+    expect(drawProblem(1, "rouba-monte")).toBeNull()
+    expect(drawProblem(2, "rouba-monte")).toBeNull()
+    expect(drawProblem(5, "poker-texas-holdem")).toBeNull()
     expect(gamesForPlayers(5).map((game) => game.id)).toEqual([
       "rouba-monte",
       "poker-texas-holdem",

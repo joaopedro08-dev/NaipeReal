@@ -42,7 +42,7 @@ export function BrandMark({ className }: { className?: string }) {
       >
         <Spade fill="currentColor" className="size-3.5 text-suit-black" />
       </span>
-      Naipe Real
+      <span className="max-[400px]:sr-only">Naipe Real</span>
     </Link>
   )
 }

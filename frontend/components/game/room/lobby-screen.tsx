@@ -77,7 +77,7 @@ function GameSection({
 }) {
   const game = gameInfo(room.gameId)
   const { suit } = GAME_IDENTITY[room.gameId]
-  const cannotDraw = drawProblem(room.players.length)
+  const cannotDraw = drawProblem(room.players.length, room.gameId)
   return (
     <section aria-labelledby="titulo-jogo" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
@@ -102,6 +102,7 @@ function GameSection({
             onChange={onChoose}
             disabled={busy}
             playerCount={room.players.length}
+            recentGames={room.recentGames}
           />
           <div className="flex flex-col gap-1.5">
             <GameButton

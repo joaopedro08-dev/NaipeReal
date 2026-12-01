@@ -16,6 +16,7 @@ export const withLocalDeadline = (
     matchStartsAt: toLocal(room.matchStartsAt),
     pausedUntil: toLocal(room.pausedUntil),
     pausedAt: toLocal(room.pausedAt),
+    pauseEndsAt: toLocal(room.pauseEndsAt ?? null),
   }
 }
 
@@ -26,7 +27,12 @@ export const keepLocalClock = (
   nextLocal: RoomState
 ): RoomState => {
   const keep = (
-    field: "turnDeadlineAt" | "matchStartsAt" | "pausedUntil" | "pausedAt"
+    field:
+      | "turnDeadlineAt"
+      | "matchStartsAt"
+      | "pausedUntil"
+      | "pausedAt"
+      | "pauseEndsAt"
   ): number | null =>
     previousServer[field] === nextServer[field]
       ? previousLocal[field]
@@ -37,5 +43,6 @@ export const keepLocalClock = (
     matchStartsAt: keep("matchStartsAt"),
     pausedUntil: keep("pausedUntil"),
     pausedAt: keep("pausedAt"),
+    pauseEndsAt: keep("pauseEndsAt"),
   }
 }
