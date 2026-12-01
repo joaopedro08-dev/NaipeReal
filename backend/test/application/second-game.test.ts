@@ -119,6 +119,7 @@ const setup = () => {
   const settings = {
     turnDurationOverrideMs: null,
     pauseOverrideMs: null,
+    pauseLimitMs: 300_000,
     matchCountdownMs: 0,
     reconnectGraceMs: 60_000,
     emptyRoomTtlMs: 60_000,

@@ -31,6 +31,7 @@ const rules: GameRules<ScoreState, null, never> = {
 const settings: GameSettings = {
   turnDurationOverrideMs: null,
   pauseOverrideMs: null,
+  pauseLimitMs: 300_000,
   matchCountdownMs: 0,
   reconnectGraceMs: 120_000,
   emptyRoomTtlMs: 150_000,

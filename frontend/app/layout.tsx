@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-heading",
-  axes: ["opsz", "SOFT"],
+  axes: ["SOFT"],
 })
 
 const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-sans" })

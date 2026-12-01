@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check, ChevronsUpDown, Clock, Users, X } from "lucide-react"
+import { Check, ChevronsUpDown, Clock, Search, Users, X } from "lucide-react"
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
 import { CardFace } from "@/components/game/cards/card-face"
@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 import {
   Sheet,
   SheetClose,
@@ -23,6 +24,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   describePlayerCounts,
@@ -30,6 +32,14 @@ import {
   GAMES,
 } from "@/lib/game/domain/catalog"
 import type { GameInfo } from "@/lib/game/domain/catalog"
+import {
+  EMPTY_FILTER,
+  filterGames,
+  isFilterActive,
+  playerCountOptions,
+  sortByRecent,
+} from "@/lib/game/domain/game-filter"
+import type { GameFilter } from "@/lib/game/domain/game-filter"
 import type { GameId } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
 
@@ -57,14 +67,19 @@ function GameOption({
   game,
   checked,
   fits,
+  played,
+  onSelect,
 }: {
   game: GameInfo
   checked: boolean
   fits: boolean
+  played: boolean
+  onSelect: (gameId: GameId) => void
 }) {
   return (
     <RadioGroupPrimitive.Item
       value={game.id}
+      onClick={() => onSelect(game.id)}
       aria-label={`${game.name}: ${describePlayerCounts(game)}, ${game.deck}`}
       className={cn(
         "group/option flex w-full min-w-0 items-center gap-3 rounded-xl border-2 border-border bg-card p-3 text-left transition-[border-color,background-color,transform] duration-200 ease-deal outline-none hover:border-gold/60 focus-visible:ring-[3px] focus-visible:ring-sky-400 active:scale-[0.99]",
@@ -103,6 +118,11 @@ function GameOption({
           <Badge variant="outline" className="h-6 text-xs">
             {game.mode}
           </Badge>
+          {played && (
+            <Badge variant="outline" className="h-6 text-xs">
+              Jogado nesta sala
+            </Badge>
+          )}
         </span>
       </span>
     </RadioGroupPrimitive.Item>
@@ -117,53 +137,133 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
   )
 }
 
+const COUNT_OPTIONS = playerCountOptions(GAMES)
+
+function GameFilterBar({
+  filter,
+  onChange,
+}: {
+  filter: GameFilter
+  onChange: (filter: GameFilter) => void
+}) {
+  return (
+    <div className="flex flex-col gap-2 px-4 pb-3">
+      <div className="relative">
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          value={filter.query}
+          onChange={(event) =>
+            onChange({ ...filter, query: event.target.value })
+          }
+          aria-label="Buscar jogo pelo nome"
+          placeholder="Buscar jogo pelo nome"
+          autoComplete="off"
+          className="h-11 pl-9 text-base md:text-sm"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <span id="filtro-jogadores" className="text-xs text-muted-foreground">
+          Número de jogadores
+        </span>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          spacing={1}
+          aria-labelledby="filtro-jogadores"
+          value={filter.players === null ? "" : String(filter.players)}
+          onValueChange={(next) =>
+            onChange({ ...filter, players: next === "" ? null : Number(next) })
+          }
+          className="flex-wrap"
+        >
+          {COUNT_OPTIONS.map((count) => (
+            <ToggleGroupItem
+              key={count}
+              value={String(count)}
+              aria-label={count === 1 ? "1 jogador" : `${count} jogadores`}
+              className="size-11 min-w-11 text-base"
+            >
+              {count}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+    </div>
+  )
+}
+
 function GameCatalog({
   value,
   playerCount,
+  recentGames,
   onSelect,
 }: {
   value: GameId
   playerCount: number | null
+  recentGames: readonly GameId[]
   onSelect: (gameId: GameId) => void
 }) {
+  const [filter, setFilter] = useState<GameFilter>(EMPTY_FILTER)
   const fitsTable = (game: GameInfo) =>
     playerCount === null || game.playerCounts.includes(playerCount)
-  const fitting = GAMES.filter(fitsTable)
-  const waiting = GAMES.filter((game) => !fitsTable(game))
+  const visible = filterGames(sortByRecent(GAMES, recentGames), filter)
+  const fitting = visible.filter(fitsTable)
+  const waiting = visible.filter((game) => !fitsTable(game))
   const people = playerCount === 1 ? "1 jogador" : `${playerCount} jogadores`
 
   return (
-    <RadioGroupPrimitive.Root
-      aria-label="Jogos disponíveis"
-      value={value}
-      onValueChange={(next) => onSelect(next as GameId)}
-      className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 pb-4"
-    >
-      {playerCount !== null && waiting.length > 0 && (
-        <GroupTitle>Dá para jogar agora, com {people}</GroupTitle>
-      )}
-      {fitting.map((game) => (
-        <GameOption
-          key={game.id}
-          game={game}
-          checked={game.id === value}
-          fits
-        />
-      ))}
-      {waiting.length > 0 && (
-        <>
-          <GroupTitle>Pedem outro número de jogadores</GroupTitle>
-          {waiting.map((game) => (
-            <GameOption
-              key={game.id}
-              game={game}
-              checked={game.id === value}
-              fits={false}
-            />
-          ))}
-        </>
-      )}
-    </RadioGroupPrimitive.Root>
+    <>
+      <GameFilterBar filter={filter} onChange={setFilter} />
+      <p role="status" className="sr-only">
+        {visible.length === 1
+          ? "1 jogo encontrado"
+          : `${visible.length} jogos encontrados`}
+      </p>
+      <RadioGroupPrimitive.Root
+        aria-label="Jogos disponíveis"
+        value={value}
+        className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 pb-4"
+      >
+        {visible.length === 0 && (
+          <p className="px-1 py-4 text-center text-muted-foreground">
+            Nenhum jogo encontrado
+            {isFilterActive(filter) ? " com esse filtro" : ""}.
+          </p>
+        )}
+        {playerCount !== null && waiting.length > 0 && fitting.length > 0 && (
+          <GroupTitle>Dá para jogar agora, com {people}</GroupTitle>
+        )}
+        {fitting.map((game) => (
+          <GameOption
+            key={game.id}
+            game={game}
+            checked={game.id === value}
+            fits
+            played={recentGames.includes(game.id)}
+            onSelect={onSelect}
+          />
+        ))}
+        {waiting.length > 0 && (
+          <>
+            <GroupTitle>Pedem outro número de jogadores</GroupTitle>
+            {waiting.map((game) => (
+              <GameOption
+                key={game.id}
+                game={game}
+                checked={game.id === value}
+                fits={false}
+                played={recentGames.includes(game.id)}
+                onSelect={onSelect}
+              />
+            ))}
+          </>
+        )}
+      </RadioGroupPrimitive.Root>
+    </>
   )
 }
 
@@ -251,6 +351,7 @@ export function GameSelector({
   onChange,
   disabled = false,
   playerCount = null,
+  recentGames = [],
   label = "Jogo da sala",
   tone = "panel",
 }: {
@@ -258,6 +359,7 @@ export function GameSelector({
   onChange: (gameId: GameId) => void
   disabled?: boolean
   playerCount?: number | null
+  recentGames?: readonly GameId[]
   label?: string
   tone?: TriggerTone
 }) {
@@ -268,7 +370,12 @@ export function GameSelector({
     if (gameId !== value) onChange(gameId)
   }
   const catalog = (
-    <GameCatalog value={value} playerCount={playerCount} onSelect={select} />
+    <GameCatalog
+      value={value}
+      playerCount={playerCount}
+      recentGames={recentGames}
+      onSelect={select}
+    />
   )
 
   return (

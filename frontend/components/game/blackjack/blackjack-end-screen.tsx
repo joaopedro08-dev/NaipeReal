@@ -4,6 +4,7 @@ import { m } from "framer-motion"
 import { Trophy } from "lucide-react"
 
 import { ChipCount } from "@/components/game/poker/chips"
+import { blackjackHighlights } from "@/lib/game/domain/highlights"
 import { MatchEnd, RematchControls } from "@/components/game/room/match-end"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { SeatList } from "@/components/game/room/seat-list"
@@ -66,6 +67,7 @@ export function BlackjackEndScreen({
       subtitle={explainEnd(game, room.viewerId)}
       podium={podiumOf(game, room.viewerId, solo)}
       unit={UNIT}
+      highlights={blackjackHighlights(game)}
       standings={
         <section aria-labelledby="titulo-fichas">
           <h2 id="titulo-fichas" className="font-heading text-lg font-semibold">

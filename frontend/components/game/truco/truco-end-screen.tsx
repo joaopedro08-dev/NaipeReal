@@ -2,6 +2,7 @@
 
 import { Trophy } from "lucide-react"
 
+import { trucoHighlights } from "@/lib/game/domain/highlights"
 import { MatchEnd, RematchControls } from "@/components/game/room/match-end"
 import { TeamBoard } from "@/components/game/room/team-board"
 import { useRoomCommands } from "@/components/game/room/use-room-commands"
@@ -50,6 +51,7 @@ export function TrucoEndScreen({
       subtitle={explainTrucoEnd(game)}
       podium={podiumOf(game)}
       unit={UNIT}
+      highlights={trucoHighlights(game)}
       standings={
         <section aria-labelledby="titulo-placar-final">
           <h2

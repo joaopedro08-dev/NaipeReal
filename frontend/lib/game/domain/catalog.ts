@@ -132,9 +132,12 @@ export const maxPlayersOf = (game: GameInfo): number =>
 export const gamesForPlayers = (playerCount: number): readonly GameInfo[] =>
   GAMES.filter((game) => game.playerCounts.includes(playerCount))
 
-export const drawProblem = (playerCount: number): string | null => {
+export const drawProblem = (
+  playerCount: number,
+  currentGameId: GameId
+): string | null => {
   const options = gamesForPlayers(playerCount)
-  if (options.length > 1) return null
+  if (options.some((game) => game.id !== currentGameId)) return null
   const [only] = options
   return only
     ? `Com ${playerCount === 1 ? "1 jogador" : `${playerCount} jogadores`}, só ${only.name} serve. O sorteio volta quando entrar mais gente.`

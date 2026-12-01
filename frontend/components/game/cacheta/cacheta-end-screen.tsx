@@ -4,6 +4,7 @@ import { m } from "framer-motion"
 import { Trophy } from "lucide-react"
 
 import { PointsMeter } from "@/components/game/cacheta/points-meter"
+import { cachetaHighlights } from "@/lib/game/domain/highlights"
 import { MatchEnd, RematchControls } from "@/components/game/room/match-end"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { SeatList } from "@/components/game/room/seat-list"
@@ -55,6 +56,7 @@ export function CachetaEndScreen({
       subtitle={explainEnd(game)}
       podium={podiumOf(game, room.viewerId)}
       unit={UNIT}
+      highlights={cachetaHighlights(game)}
       standings={
         <section aria-labelledby="titulo-classificacao">
           <h2

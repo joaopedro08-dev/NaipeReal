@@ -4,6 +4,7 @@ import { m } from "framer-motion"
 import { Medal, Trophy } from "lucide-react"
 
 import { ChipStack } from "@/components/game/poker/chips"
+import { pokerHighlights } from "@/lib/game/domain/highlights"
 import { MatchEnd, RematchControls } from "@/components/game/room/match-end"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { SeatList } from "@/components/game/room/seat-list"
@@ -52,6 +53,7 @@ export function PokerEndScreen({
       subtitle={explainEnd(game)}
       podium={podiumOf(game, room.viewerId)}
       unit={UNIT}
+      highlights={pokerHighlights(game)}
       standings={
         <section aria-labelledby="titulo-classificacao">
           <h2

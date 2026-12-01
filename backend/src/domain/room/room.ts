@@ -22,11 +22,13 @@ export interface Room<State = unknown> {
   readonly teamAssignments: TeamAssignments | null
   readonly hintsAllowed: boolean
   readonly matchWins: Readonly<Record<PlayerId, number>>
+  readonly recentGames: readonly string[]
   readonly game: State | null
   readonly lastStarterId: PlayerId | null
   readonly matchStartsAt: number | null
   readonly pausedUntil: number | null
   readonly pausedAt: number | null
+  readonly pauseEndsAt: number | null
   readonly version: number
   readonly timedTurnNumber: number | null
   readonly turnDeadlineAt: number | null
@@ -82,11 +84,13 @@ export const createRoom = <State>(code: string, gameId: string, host: RoomPlayer
   teamAssignments: null,
   hintsAllowed: true,
   matchWins: {},
+  recentGames: [],
   game: null,
   lastStarterId: null,
   matchStartsAt: null,
   pausedUntil: null,
   pausedAt: null,
+  pauseEndsAt: null,
   version: 0,
   timedTurnNumber: null,
   turnDeadlineAt: null,

@@ -12,9 +12,7 @@ export class RandomGame {
     if (!loaded.ok) return loaded
     const selected = this.session.randomGame(loaded.value)
     if (!selected.ok) return selected
-    if (loaded.value.gameId !== selected.value) {
-      this.session.commit(switchGame(loaded.value, selected.value))
-    }
+    this.session.commit(switchGame(loaded.value, selected.value))
     return ok(null)
   }
 }

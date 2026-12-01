@@ -35,6 +35,7 @@ import { seededRandom } from "../support/game-builder.js"
 const settings: GameSettings = {
   turnDurationOverrideMs: null,
   pauseOverrideMs: null,
+  pauseLimitMs: 300_000,
   matchCountdownMs: 0,
   reconnectGraceMs: 120_000,
   emptyRoomTtlMs: 150_000,
@@ -149,6 +150,7 @@ describe("casos de uso", () => {
       const room = app.rooms.find(host.roomCode)
 
       expect(room?.game?.table).toHaveLength(8)
+      expect(room?.recentGames).toEqual([roubaMonteRules.id])
       expect(room?.turnDeadlineAt).toBe(61_000)
       expect(app.timers.get(host.roomCode)).toEqual({ turnNumber: 1, delayMs: 60_000 })
     })
@@ -162,13 +164,47 @@ describe("casos de uso", () => {
         expect(app.pause.execute(guestActor, true)).toEqual({ ok: false, error: "NOT_HOST" })
         unwrap(app.pause.execute(hostActor, true))
         expect(app.rooms.find(host.roomCode)?.pausedAt).toBe(5_000)
-        expect(app.timers.has(host.roomCode)).toBe(false)
+        expect(app.timers.get(host.roomCode)).toEqual({ turnNumber: 1, delayMs: 300_000 })
 
         app.clock.current = 25_000
         unwrap(app.pause.execute(hostActor, false))
         expect(app.rooms.find(host.roomCode)?.pausedAt).toBeNull()
         expect(app.rooms.find(host.roomCode)?.turnDeadlineAt).toBe(81_000)
         expect(app.timers.get(host.roomCode)).toEqual({ turnNumber: 1, delayMs: 56_000 })
+      })
+
+      it("retoma sozinha ao passar do limite, mantendo o tempo que sobrava do turno", () => {
+        const short = setup({ pauseLimitMs: 10_000 })
+        const { hostActor, host } = lobby(short)
+        unwrap(short.start.execute(hostActor))
+        short.clock.current = 5_000
+        unwrap(short.pause.execute(hostActor, true))
+
+        expect(short.rooms.find(host.roomCode)?.pauseEndsAt).toBe(15_000)
+        expect(short.timers.get(host.roomCode)).toEqual({ turnNumber: 1, delayMs: 10_000 })
+
+        short.clock.current = 15_000
+        short.expire.execute({ roomCode: host.roomCode, turnNumber: 1 })
+
+        const room = short.rooms.find(host.roomCode)
+        expect(room?.pausedAt).toBeNull()
+        expect(room?.pauseEndsAt).toBeNull()
+        expect(room?.turnDeadlineAt).toBe(71_000)
+        expect(short.timers.get(host.roomCode)).toEqual({ turnNumber: 1, delayMs: 56_000 })
+      })
+
+      it("o limite não conta de novo quando outra mudança republica a sala pausada", () => {
+        const short = setup({ pauseLimitMs: 10_000 })
+        const { hostActor, guestActor, host } = lobby(short)
+        unwrap(short.start.execute(hostActor))
+        short.clock.current = 5_000
+        unwrap(short.pause.execute(hostActor, true))
+
+        short.clock.current = 9_000
+        short.disconnect.execute(guestActor)
+
+        expect(short.rooms.find(host.roomCode)?.pauseEndsAt).toBe(15_000)
+        expect(short.timers.get(host.roomCode)).toEqual({ turnNumber: 1, delayMs: 6_000 })
       })
     })
 

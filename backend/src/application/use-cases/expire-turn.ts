@@ -14,6 +14,11 @@ export class ExpireTurn {
     if (room.game === null || this.session.statusOf(room) !== "playing") return
     const rules = this.session.rulesOf(room)
     if (rules.turnOf(room.game).number !== input.turnNumber) return
+    if (room.pausedAt !== null) {
+      const resumed = this.session.resume(room)
+      if (resumed.ok) this.session.commit(resumed.value)
+      return
+    }
     this.session.commit(this.session.advance(room, rules.expireTurn(room.game, this.random)))
   }
 }

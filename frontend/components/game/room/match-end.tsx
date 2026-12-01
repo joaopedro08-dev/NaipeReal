@@ -8,13 +8,17 @@ import { RefusalMessage } from "@/components/game/refusal-message"
 import { HintsSetting } from "@/components/game/room/hints-setting"
 import { InviteLink } from "@/components/game/room/invite-link"
 import { LeaveRoomButton } from "@/components/game/room/leave-button"
+import { MatchHighlights } from "@/components/game/room/match-highlights"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { ResultPodium } from "@/components/game/room/result-podium"
+import { ShareResultButton } from "@/components/game/room/share-result-button"
 import { useRoomCommands } from "@/components/game/room/use-room-commands"
 import { useVictoryShow } from "@/components/game/room/use-victory-show"
 import { Card, CardContent } from "@/components/ui/card"
-import { describeStartProblem } from "@/lib/game/domain/catalog"
+import { describeStartProblem, gameInfo } from "@/lib/game/domain/catalog"
+import type { Highlight } from "@/lib/game/domain/highlights"
 import type { PodiumEntry, ScoreUnit } from "@/lib/game/domain/podium"
+import { buildShareText } from "@/lib/game/domain/share-result"
 import type { RoomState } from "@/lib/game/domain/types"
 import { useGame } from "@/hooks/use-game"
 import { cn } from "@/lib/utils"
@@ -68,6 +72,7 @@ export function MatchEnd({
   subtitle,
   podium,
   unit,
+  highlights,
   standings,
   controls,
 }: {
@@ -76,6 +81,7 @@ export function MatchEnd({
   subtitle: string | null
   podium: readonly PodiumEntry[]
   unit: ScoreUnit
+  highlights: readonly Highlight[]
   standings: React.ReactNode
   controls: React.ReactNode
 }) {
@@ -110,6 +116,10 @@ export function MatchEnd({
 
         <ResultPodium entries={podium} unit={unit} />
 
+        <div data-reveal>
+          <MatchHighlights highlights={highlights} />
+        </div>
+
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
           <Card data-reveal className="shadow-lift">
             <CardContent className="flex flex-col gap-4">
@@ -118,6 +128,15 @@ export function MatchEnd({
           </Card>
           <Card data-reveal className="shadow-lift lg:sticky lg:top-6">
             <CardContent className="flex flex-col gap-5">
+              {room && (
+                <ShareResultButton
+                  text={buildShareText(
+                    gameInfo(room.gameId).name,
+                    podium,
+                    unit
+                  )}
+                />
+              )}
               {room && <RoomWins room={room} />}
               {controls}
             </CardContent>
@@ -184,6 +203,7 @@ export function RematchControls({
             onChange={commands.chooseGame}
             disabled={busy}
             playerCount={room.players.length}
+            recentGames={room.recentGames}
             label="Jogo da próxima partida"
           />
         </section>

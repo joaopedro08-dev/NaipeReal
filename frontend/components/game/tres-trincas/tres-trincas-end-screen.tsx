@@ -3,6 +3,7 @@
 import { m } from "framer-motion"
 import { Trophy } from "lucide-react"
 
+import { tresTrincasHighlights } from "@/lib/game/domain/highlights"
 import { MatchEnd, RematchControls } from "@/components/game/room/match-end"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { SeatList } from "@/components/game/room/seat-list"
@@ -62,6 +63,7 @@ export function TresTrincasEndScreen({
       subtitle={explainEnd(game)}
       podium={podiumOf(game, room.viewerId)}
       unit={UNIT}
+      highlights={tresTrincasHighlights(game)}
       standings={
         <section aria-labelledby="titulo-trincas">
           <h2
