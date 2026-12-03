@@ -68,7 +68,7 @@ MAX_CONNECTIONS_PER_IP=100000 MAX_ROOMS_PER_IP=100000 ROOM_CREATIONS_PER_MINUTE=
 ROOM_STEPS=12,48,96 LABEL=capacidade docker compose --profile perf run --rm --no-deps loadtest
 ```
 
-As salas se revezam entre os seis jogos, cada uma com o maior número de jogadores aceito pelo jogo até `PLAYERS_PER_ROOM` (6 por padrão). Para medir só alguns jogos, use `GAMES`, como `GAMES=poker-texas-holdem,blackjack`. A estratégia dos bots fica em `perf/bot-strategy.ts`, e `test/perf/bot-strategy.test.ts` garante que eles terminam partidas de todos os jogos sem jogada recusada.
+As salas se revezam entre os oito jogos, cada uma com o maior número de jogadores aceito pelo jogo até `PLAYERS_PER_ROOM` (6 por padrão). Para medir só alguns jogos, use `GAMES`, como `GAMES=poker-texas-holdem,blackjack`. A estratégia dos bots fica em `perf/bot-strategy.ts`, e `test/perf/bot-strategy.test.ts` garante que eles terminam partidas de todos os jogos sem jogada recusada.
 
 ## Configuração
 

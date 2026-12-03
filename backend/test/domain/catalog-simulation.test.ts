@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { blackjackRules } from "../../src/domain/games/blackjack/rules.js"
+import { mauMauRules } from "../../src/domain/games/mau-mau/rules.js"
 import { pokerRules } from "../../src/domain/games/poker/rules.js"
 import { roubaMonteRules } from "../../src/domain/games/rouba-monte/rules.js"
 import { trucoRules } from "../../src/domain/games/truco/rules.js"
@@ -13,6 +14,7 @@ const GAMES: readonly AnyGameRules[] = [
   trucoRules,
   pokerRules,
   blackjackRules,
+  mauMauRules,
 ]
 
 const MAX_STEPS = 12_000

@@ -40,7 +40,7 @@ function Headline({ gameId }: { gameId: GameId }) {
   return (
     <h1
       ref={heading}
-      className="font-heading text-[clamp(2.9rem,9vw,6rem)] leading-[1.02] font-semibold tracking-[-0.025em] [font-variation-settings:'SOFT'_50] short:text-5xl"
+      className="font-heading text-[clamp(2.5rem,8vw,5rem)] leading-[1.02] font-semibold tracking-[-0.025em] [font-variation-settings:'SOFT'_50] short:text-4xl"
     >
       <span className="sr-only">Naipe Real: hoje tem {short} na mesa.</span>
       <span aria-hidden className="block" data-line>

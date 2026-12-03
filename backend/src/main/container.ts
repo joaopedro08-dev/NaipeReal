@@ -1,6 +1,8 @@
 import { createGameAdapters } from "../adapters/socket/game-adapter.js"
 import { blackjackAdapter } from "../adapters/socket/games/blackjack/adapter.js"
 import { cachetaAdapter } from "../adapters/socket/games/cacheta/adapter.js"
+import { espadasAdapter } from "../adapters/socket/games/espadas/adapter.js"
+import { mauMauAdapter } from "../adapters/socket/games/mau-mau/adapter.js"
 import { pokerAdapter } from "../adapters/socket/games/poker/adapter.js"
 import { roubaMonteAdapter } from "../adapters/socket/games/rouba-monte/adapter.js"
 import { tresTrincasAdapter } from "../adapters/socket/games/tres-trincas/adapter.js"
@@ -31,6 +33,8 @@ import { StartMatch } from "../application/use-cases/start-match.js"
 import { SweepRooms } from "../application/use-cases/sweep-rooms.js"
 import { blackjackRules } from "../domain/games/blackjack/rules.js"
 import { cachetaRules } from "../domain/games/cacheta/rules.js"
+import { espadasRules } from "../domain/games/espadas/rules.js"
+import { mauMauRules } from "../domain/games/mau-mau/rules.js"
 import { pokerRules } from "../domain/games/poker/rules.js"
 import { roubaMonteRules } from "../domain/games/rouba-monte/rules.js"
 import { tresTrincasRules } from "../domain/games/tres-trincas/rules.js"
@@ -52,6 +56,8 @@ export const gameCatalog = createGameCatalog([
   pokerRules,
   cachetaRules,
   blackjackRules,
+  mauMauRules,
+  espadasRules,
 ])
 
 export const gameAdapters = createGameAdapters([
@@ -61,6 +67,8 @@ export const gameAdapters = createGameAdapters([
   pokerAdapter,
   cachetaAdapter,
   blackjackAdapter,
+  mauMauAdapter,
+  espadasAdapter,
 ])
 
 export interface Container {

@@ -44,6 +44,20 @@ export const GAME_IDENTITY: Readonly<Record<GameId, GameIdentity>> = {
     glow: "from-emerald-500/30",
     ring: "ring-emerald-300/60",
   },
+  "mau-mau": {
+    suit: "H",
+    short: "Mau-Mau",
+    accent: "text-fuchsia-300",
+    glow: "from-fuchsia-500/30",
+    ring: "ring-fuchsia-300/60",
+  },
+  espadas: {
+    suit: "S",
+    short: "Espadas",
+    accent: "text-slate-200",
+    glow: "from-slate-300/30",
+    ring: "ring-slate-300/60",
+  },
   blackjack: {
     suit: "S",
     short: "Blackjack",

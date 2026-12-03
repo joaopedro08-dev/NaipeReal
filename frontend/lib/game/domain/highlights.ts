@@ -1,5 +1,7 @@
 import { formatNet } from "@/lib/game/domain/blackjack/guide"
 import type { BlackjackState } from "@/lib/game/domain/blackjack/types"
+import type { EspadasState } from "@/lib/game/domain/espadas/types"
+import type { MauMauState } from "@/lib/game/domain/mau-mau/types"
 import type { CachetaState } from "@/lib/game/domain/cacheta/types"
 import { HAND_NAMES } from "@/lib/game/domain/poker/guide"
 import { HAND_LADDER } from "@/lib/game/domain/poker/showcase"
@@ -161,6 +163,40 @@ export const blackjackHighlights = (
       : null,
     game.lastRound?.dealerBust
       ? { label: "Última rodada", value: "A banca estourou" }
+      : null,
+  ])
+}
+
+export const espadasHighlights = (game: EspadasState): readonly Highlight[] => {
+  const [first, second] = game.scores
+  const bags = game.bags[0] + game.bags[1]
+  return present([
+    { label: "Mãos jogadas", value: String(game.handNumber) },
+    first === second
+      ? null
+      : {
+          label: "Diferença no placar",
+          value: count(Math.abs(first - second), "ponto", "pontos"),
+        },
+    bags > 0
+      ? { label: "Sacos guardados", value: count(bags, "saco", "sacos") }
+      : null,
+  ])
+}
+
+export const mauMauHighlights = (game: MauMauState): readonly Highlight[] => {
+  const winner = game.players.find((player) => player.id === game.winnerId)
+  const biggest = biggestBy(game.players, (player) => player.handSize)
+  return present([
+    { label: "Cartas no monte no fim", value: String(game.stockSize) },
+    winner && game.endReason === "emptied"
+      ? { label: "Esvaziou a mão primeiro", value: winner.nickname }
+      : null,
+    biggest && biggest.top.handSize > 0
+      ? {
+          label: "Mão mais cheia no fim",
+          value: `${biggest.top.nickname}, com ${count(biggest.top.handSize, "carta", "cartas")}`,
+        }
       : null,
   ])
 }

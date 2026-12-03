@@ -368,6 +368,108 @@ function BlackjackPreview() {
   )
 }
 
+const MAU_MAU_TOPS = ["4H", "7H", "7S", "JC"] as const
+const MAU_MAU_CALLOUTS = [
+  "Combine naipe ou valor",
+  "7: o próximo compra 2",
+  "Outro 7: +4",
+  "Valete muda o naipe",
+] as const
+
+function MauMauPreview() {
+  const [stage, step] = useLoopStep(4, 1500)
+  const top = MAU_MAU_TOPS[step] as Card
+  return (
+    <div ref={stage} className="absolute inset-0">
+      <Spot left="38%" top="46%">
+        <CardBack className={PREVIEW_CARD} />
+      </Spot>
+      <Spot left="58%" top="46%">
+        <AnimatePresence mode="popLayout">
+          <m.div
+            key={top}
+            initial={{ y: -30, rotate: -14, opacity: 0 }}
+            animate={{ y: 0, rotate: step % 2 === 0 ? -4 : 5, opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={SPRING}
+          >
+            <CardFace card={top} size="flying" className={PREVIEW_CARD} />
+          </m.div>
+        </AnimatePresence>
+      </Spot>
+      <span className="absolute bottom-3 left-3 rounded-full bg-felt-deep/80 px-2.5 py-1 text-xs font-semibold ring-1 ring-felt-line">
+        {step === 3 ? "Naipe: copas" : "Mau-Mau"}
+      </span>
+      {step >= 1 && step <= 2 && (
+        <span className="absolute right-3 bottom-3 rounded-full bg-gold px-3 py-1 font-heading text-sm font-bold text-gold-foreground">
+          {step === 1 ? "+2" : "+4"}
+        </span>
+      )}
+      <Spot left="30%" top={"88%"}>
+        <CardFace
+          card="9S"
+          size="flying"
+          className={cn(PREVIEW_CARD, "-rotate-6")}
+        />
+      </Spot>
+      <Spot left="42%" top={"90%"}>
+        <CardFace
+          card="KH"
+          size="flying"
+          className={cn(PREVIEW_CARD, "rotate-2")}
+        />
+      </Spot>
+      <Spot left="54%" top={"88%"}>
+        <CardFace
+          card="7D"
+          size="flying"
+          className={cn(PREVIEW_CARD, "rotate-6", step === 1 && "hint-best")}
+        />
+      </Spot>
+      <Callout show>{MAU_MAU_CALLOUTS[step] as string}</Callout>
+    </div>
+  )
+}
+
+const ESPADAS_TRICK = [
+  { card: "9H", left: "50%", top: "30%", rotate: "-4deg" },
+  { card: "JH", left: "68%", top: "46%", rotate: "6deg" },
+  { card: "2S", left: "50%", top: "62%", rotate: "-8deg" },
+  { card: "KH", left: "32%", top: "46%", rotate: "4deg" },
+] as const
+const ESPADAS_CALLOUTS = [
+  "Cada um dá o lance",
+  "Siga o naipe da vaza",
+  "Espadas cortam",
+  "A maior espada leva",
+] as const
+
+function EspadasPreview() {
+  const [stage, step] = useLoopStep(4, 1500)
+  const shown = Math.min(step + 1, ESPADAS_TRICK.length)
+  return (
+    <div ref={stage} className="absolute inset-0">
+      {ESPADAS_TRICK.map(({ card, left, top, rotate }, index) => (
+        <Spot key={card} left={left} top={index < shown ? top : "130%"}>
+          <CardFace
+            card={card}
+            size="flying"
+            style={{ rotate }}
+            className={cn(
+              PREVIEW_CARD,
+              step === 3 && card === "2S" && "hint-best"
+            )}
+          />
+        </Spot>
+      ))}
+      <span className="absolute bottom-3 left-3 rounded-full bg-felt-deep/80 px-2.5 py-1 text-xs font-semibold ring-1 ring-felt-line">
+        {step >= 2 ? "Espadas quebradas" : "Contrato: 7"}
+      </span>
+      <Callout show>{ESPADAS_CALLOUTS[step] as string}</Callout>
+    </div>
+  )
+}
+
 const PREVIEWS: Readonly<Record<GameId, () => React.ReactNode>> = {
   "rouba-monte": RoubaMontePreview,
   "truco-paulista": TrucoPreview,
@@ -375,6 +477,8 @@ const PREVIEWS: Readonly<Record<GameId, () => React.ReactNode>> = {
   "poker-texas-holdem": PokerPreview,
   cacheta: CachetaPreview,
   blackjack: BlackjackPreview,
+  "mau-mau": MauMauPreview,
+  espadas: EspadasPreview,
 }
 
 export function GamePreview({

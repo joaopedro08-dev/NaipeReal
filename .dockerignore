@@ -6,5 +6,7 @@
 **/*.tsbuildinfo
 **/.env*
 backend/perf/results
+**/*.stackdump
 docs
 infra
+videos

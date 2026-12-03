@@ -45,7 +45,7 @@ function LobbyHeader() {
         >
           <Spade fill="currentColor" className="size-3.5 text-suit-black" />
         </span>
-        <span className="hidden sm:inline">Naipe Real</span>
+        <span className="max-sm:sr-only">Naipe Real</span>
       </p>
       <Badge
         variant="outline"

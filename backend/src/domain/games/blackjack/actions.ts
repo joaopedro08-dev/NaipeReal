@@ -9,6 +9,7 @@ import {
   BET_STEP,
   findSeat,
   getSeat,
+  insuranceBetOf,
   isFinished,
   MIN_BET,
   replaceHand,
@@ -55,8 +56,6 @@ export const canSplit = (seat: Seat, hand: Hand): boolean => {
     seat.chips >= hand.bet
   )
 }
-
-export const insuranceBetOf = (seat: Seat): number => Math.floor((seat.bet ?? 0) / 2)
 
 const everyoneBet = (game: BlackjackGame): boolean =>
   activeSeats(game).every((seat) => seat.bet !== null)

@@ -3,13 +3,17 @@ import type { Page } from "@playwright/test"
 
 import { TableBot } from "./bot"
 
+const BOT_NAMES = ["Bia", "Caio", "Dani"] as const
+
 const GAMES = [
-  { name: "Rouba Monte", endsWhenOpponentLeaves: true },
-  { name: "Truco Paulista", endsWhenOpponentLeaves: true },
-  { name: "Três Trincas", endsWhenOpponentLeaves: true },
-  { name: "Poker Texas Hold'em", endsWhenOpponentLeaves: true },
-  { name: "Cacheta", endsWhenOpponentLeaves: true },
-  { name: "Blackjack", endsWhenOpponentLeaves: false },
+  { name: "Rouba Monte", bots: 1, endsWhenOpponentLeaves: true },
+  { name: "Truco Paulista", bots: 1, endsWhenOpponentLeaves: true },
+  { name: "Três Trincas", bots: 1, endsWhenOpponentLeaves: true },
+  { name: "Poker Texas Hold'em", bots: 1, endsWhenOpponentLeaves: true },
+  { name: "Cacheta", bots: 1, endsWhenOpponentLeaves: true },
+  { name: "Blackjack", bots: 1, endsWhenOpponentLeaves: false },
+  { name: "Mau-Mau", bots: 1, endsWhenOpponentLeaves: true },
+  { name: "Espadas", bots: 3, endsWhenOpponentLeaves: true },
 ] as const
 
 const expectNoHorizontalScroll = async (page: Page) => {
@@ -35,7 +39,7 @@ const roomCodeOf = (page: Page): string => {
   return code
 }
 
-for (const { name: game, endsWhenOpponentLeaves } of GAMES) {
+for (const { name: game, bots: botCount, endsWhenOpponentLeaves } of GAMES) {
   test(`${game}: lobby, mesa e tela final sem rolagem lateral`, async ({
     page,
   }, testInfo) => {
@@ -61,7 +65,12 @@ for (const { name: game, endsWhenOpponentLeaves } of GAMES) {
     await expect(page).toHaveURL(/sala=/)
     await expectNoHorizontalScroll(page)
 
-    const bot = await TableBot.join(roomCodeOf(page), "Bia")
+    const bots = await Promise.all(
+      BOT_NAMES.slice(0, botCount).map((nickname) =>
+        TableBot.join(roomCodeOf(page), nickname)
+      )
+    )
+    const [bot] = bots
     try {
       await page.getByRole("button", { name: `Iniciar ${game}` }).click()
       await expect(page.getByRole("main")).toBeVisible()
@@ -71,7 +80,7 @@ for (const { name: game, endsWhenOpponentLeaves } of GAMES) {
         path: testInfo.outputPath(`mesa-${testInfo.project.name}.png`),
       })
 
-      await bot.leave()
+      await bot?.leave()
       if (!endsWhenOpponentLeaves) {
         await expectNoHorizontalScroll(page)
         return
@@ -85,7 +94,7 @@ for (const { name: game, endsWhenOpponentLeaves } of GAMES) {
         fullPage: true,
       })
     } finally {
-      bot.close()
+      bots.forEach((joined) => joined.close())
     }
     expect(errors).toEqual([])
   })

@@ -20,7 +20,7 @@ const players = (count: number): readonly RoomPlayer[] =>
   }))
 
 describe("RF-25 catálogo de jogos", () => {
-  it("lista os seis jogos com o número de jogadores", () => {
+  it("lista os oito jogos com o número de jogadores", () => {
     expect(GAMES.map((game) => game.id)).toEqual([
       "rouba-monte",
       "truco-paulista",
@@ -28,7 +28,11 @@ describe("RF-25 catálogo de jogos", () => {
       "poker-texas-holdem",
       "cacheta",
       "blackjack",
+      "mau-mau",
+      "espadas",
     ])
+    expect(describePlayerCounts(gameInfo("mau-mau"))).toBe("2 a 5 jogadores")
+    expect(describePlayerCounts(gameInfo("espadas"))).toBe("4 jogadores")
     expect(describePlayerCounts(gameInfo("blackjack"))).toBe("1 a 6 jogadores")
     expect(describePlayerCounts(gameInfo("cacheta"))).toBe("2 a 4 jogadores")
     expect(describePlayerCounts(gameInfo("poker-texas-holdem"))).toBe(
@@ -83,6 +87,8 @@ describe("sorteio de jogos", () => {
       "rouba-monte",
       "poker-texas-holdem",
       "blackjack",
+      "mau-mau",
     ])
+    expect(gamesForPlayers(6).map((game) => game.id)).not.toContain("mau-mau")
   })
 })

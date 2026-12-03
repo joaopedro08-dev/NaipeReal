@@ -4,6 +4,7 @@ import { Fraunces, Geist_Mono, Public_Sans } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SEAT_BOOT_SCRIPT } from "@/lib/game/infrastructure/local-seat-store"
+import { SITE_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const fraunces = Fraunces({
@@ -19,21 +20,19 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 })
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: "Naipe Real",
   description:
-    "Jogue Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta e Blackjack online com os amigos, no PC ou no celular.",
+    "Jogue Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas online com os amigos, no PC ou no celular.",
   openGraph: {
     title: "Naipe Real",
     description:
-      "Salas privadas para jogar baralho com os amigos: Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta e Blackjack.",
+      "Salas privadas para jogar baralho com os amigos: Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas.",
     type: "website",
     locale: "pt_BR",
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary" },
 }
 
 export const viewport: Viewport = {
