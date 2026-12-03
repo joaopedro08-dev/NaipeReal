@@ -12,7 +12,7 @@ const SCANNED = [
   "frontend/components",
   "frontend/app",
 ]
-const REQUIREMENT = /(?<![A-Z-])(?:(?:TR|TT|PK|CA|BJ)-)?(?:RNF|RN|RF)-\d{2}\b/g
+const REQUIREMENT = /(?<![A-Z-])(?:(?:TR|TT|PK|CA|BJ|MM|ES)-)?(?:RNF|RN|RF)-\d{2}\b/g
 
 const sourcesIn = (directory: string): string[] =>
   existsSync(directory)

@@ -134,6 +134,7 @@ export class RoomSession {
     return ok({
       ...room,
       matchStartsAt: shift(room.matchStartsAt),
+      pausedUntil: shift(room.pausedUntil),
       turnDeadlineAt: shift(room.turnDeadlineAt),
       pausedAt: null,
       pauseEndsAt: null,

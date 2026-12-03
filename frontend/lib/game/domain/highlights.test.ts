@@ -5,12 +5,14 @@ import { buildCacheta } from "@/lib/game/domain/cacheta/test-fixtures"
 import {
   blackjackHighlights,
   cachetaHighlights,
+  mauMauHighlights,
   MAX_HIGHLIGHTS,
   pokerHighlights,
   roubaMonteHighlights,
   tresTrincasHighlights,
   trucoHighlights,
 } from "@/lib/game/domain/highlights"
+import { buildMauMau } from "@/lib/game/domain/mau-mau/test-fixtures"
 import { buildPoker } from "@/lib/game/domain/poker/test-fixtures"
 import { buildGame, buildPlayer } from "@/lib/game/domain/test-fixtures"
 import { buildTrincas } from "@/lib/game/domain/tres-trincas/test-fixtures"
@@ -142,6 +144,23 @@ describe("destaques da partida", () => {
       { label: "Rodadas jogadas", value: "5 de 5" },
       { label: "Maior ganho na última rodada", value: "Ana, +100 fichas" },
       { label: "Última rodada", value: "A banca estourou" },
+    ])
+  })
+
+  it("Mau-Mau mostra quem esvaziou a mão e quem ficou com mais cartas", () => {
+    const game = buildMauMau({
+      winnerId: "eu",
+      endReason: "emptied",
+      stockSize: 12,
+      players: [
+        { id: "eu", nickname: "Ana", handSize: 0, status: "playing" },
+        { id: "beto", nickname: "Beto", handSize: 6, status: "playing" },
+      ],
+    })
+    expect(mauMauHighlights(game)).toEqual([
+      { label: "Cartas no monte no fim", value: "12" },
+      { label: "Esvaziou a mão primeiro", value: "Ana" },
+      { label: "Mão mais cheia no fim", value: "Beto, com 6 cartas" },
     ])
   })
 

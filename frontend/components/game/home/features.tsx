@@ -28,7 +28,7 @@ const RULES = [
   {
     icon: Lightbulb,
     title: "Dicas para quem está aprendendo",
-    text: "Força das cartas no Truco, melhor captura no Rouba Monte, jogos prontos na Cacheta, estratégia básica no Blackjack. Desliga quando quiser.",
+    text: "Força das cartas no Truco, melhor captura no Rouba Monte, jogos prontos na Cacheta, estratégia básica no Blackjack, jogada certa no Mau-Mau, lance sugerido no Espadas. Desliga quando quiser.",
   },
   {
     icon: RefreshCw,

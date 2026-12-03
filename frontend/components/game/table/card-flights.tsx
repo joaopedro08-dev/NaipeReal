@@ -8,7 +8,7 @@ import type { Flight } from "@/components/game/table/flight-board"
 import { gsap, useGSAP } from "@/lib/animation/gsap"
 
 const ARC_HEIGHT = 70
-const FLIGHT_SECONDS = 0.55
+export const FLIGHT_SECONDS = 0.55
 
 const findDestination = ({ card, toAnchor }: Flight): Element | null =>
   (card && document.querySelector(`[data-card-ids~="${card}"]`)) ||

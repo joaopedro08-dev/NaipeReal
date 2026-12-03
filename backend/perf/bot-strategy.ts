@@ -8,7 +8,9 @@ const anyMove = (moves: object): boolean =>
 
 export const canAct = (game: GameStateDto | null, playerId: PlayerId): boolean => {
   if (!game) return false
-  if (game.kind === "rouba-monte") return game.currentPlayerId === playerId
+  if (game.kind === "rouba-monte" || game.kind === "mau-mau")
+    return game.currentPlayerId === playerId
+  if (game.kind === "espadas") return game.moves.bid || game.moves.play.length > 0
   return anyMove(game.moves)
 }
 
@@ -84,6 +86,54 @@ const cachetaAction = (
   return game.moves.discard && card ? { type: "discard", card } : null
 }
 
+const mauMauPlay = (game: Extract<GameStateDto, { kind: "mau-mau" }>, card: string): BotAction => ({
+  type: "play",
+  card,
+  callMau: game.hand.length === 2,
+  ...(card.startsWith("J") ? { suit: "H" } : {}),
+})
+
+const mauMauAction = (
+  game: Extract<GameStateDto, { kind: "mau-mau" }>,
+  hints: HintsDto | null
+): BotAction | null => {
+  const suggested = hints?.kind === "mau-mau" ? hints.suggestions[0]?.action : undefined
+  if (suggested) return suggested
+  const [card] = game.moves.play
+  if (card) return mauMauPlay(game, card)
+  if (game.moves.draw) return { type: "draw" }
+  return game.moves.pass ? { type: "pass" } : null
+}
+
+const espadasAction = (
+  game: Extract<GameStateDto, { kind: "espadas" }>,
+  hints: HintsDto | null
+): BotAction | null => {
+  const suggested = hints?.kind === "espadas" ? hints.suggestions[0]?.action : undefined
+  if (suggested) return suggested
+  if (game.moves.bid) return { type: "bid", amount: 3 }
+  const [card] = game.moves.play
+  return card ? { type: "play", card } : null
+}
+
+const chooseLaterGameAction = (
+  game: GameStateDto | null,
+  hints: HintsDto | null
+): BotAction | null => {
+  switch (game?.kind) {
+    case "cacheta":
+      return cachetaAction(game, hints)
+    case "blackjack":
+      return blackjackAction(game, hints)
+    case "mau-mau":
+      return mauMauAction(game, hints)
+    case "espadas":
+      return espadasAction(game, hints)
+    default:
+      return null
+  }
+}
+
 export const chooseBotAction = (
   game: GameStateDto | null,
   hints: HintsDto | null
@@ -97,12 +147,8 @@ export const chooseBotAction = (
       return trincasAction(game, hints)
     case "poker-texas-holdem":
       return pokerAction(game, hints)
-    case "cacheta":
-      return cachetaAction(game, hints)
-    case "blackjack":
-      return blackjackAction(game, hints)
     default:
-      return null
+      return chooseLaterGameAction(game, hints)
   }
 }
 

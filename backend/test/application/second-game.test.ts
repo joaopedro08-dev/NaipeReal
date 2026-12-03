@@ -3,6 +3,7 @@ import type { RoomNotifier, TurnScheduler } from "../../src/application/ports.js
 import type { Actor } from "../../src/application/room-session.js"
 import { ChooseGame } from "../../src/application/use-cases/choose-game.js"
 import { RoomSession } from "../../src/application/room-session.js"
+import { ChangePause } from "../../src/application/use-cases/change-pause.js"
 import { CreateRoom } from "../../src/application/use-cases/create-room.js"
 import { ExpireTurn } from "../../src/application/use-cases/expire-turn.js"
 import { JoinRoom } from "../../src/application/use-cases/join-room.js"
@@ -147,6 +148,7 @@ const setup = () => {
       perform: (actor: Actor, step: RaceStep) => playTurn.perform(actor, () => ok(step)),
     },
     expire: new ExpireTurn(session, random),
+    pause: new ChangePause(session),
   }
 }
 
@@ -301,5 +303,26 @@ describe("passo automático do jogo", () => {
     unwrap(t.play.perform({ roomCode: host.roomCode, playerId: first }, { add: 2 }))
     expect(t.delays.get(host.roomCode)).toBe(PAUSE_MS)
     expect(room()?.turnDeadlineAt).toBeNull()
+  })
+
+  it("pausar a partida no meio da pausa guarda o tempo que faltava para o passo", () => {
+    const t = setup()
+    const host = unwrap(
+      t.create.execute({ nickname: "Ana", gameId: "corrida-com-passo-automatico" })
+    )
+    unwrap(t.join.execute({ code: host.roomCode, nickname: "Beto" }))
+    const hostActor = { roomCode: host.roomCode, playerId: host.playerId }
+    unwrap(t.start.execute(hostActor))
+    const room = () => t.rooms.find(host.roomCode)
+    const first = (room()?.game as RaceState).current
+    unwrap(t.play.perform({ roomCode: host.roomCode, playerId: first }, { add: 2 }))
+
+    t.tick(500)
+    unwrap(t.pause.execute(hostActor, true))
+    t.tick(10_000)
+    unwrap(t.pause.execute(hostActor, false))
+
+    expect(room()?.pausedUntil).toBe(PAUSE_MS + 10_000)
+    expect(t.delays.get(host.roomCode)).toBe(PAUSE_MS - 500)
   })
 })

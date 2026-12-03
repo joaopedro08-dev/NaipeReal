@@ -3,6 +3,8 @@ import type { RoomStatus, StartProblem } from "../../domain/room/room.js"
 import type { PlayerId } from "../../domain/shared/seat.js"
 import type { BlackjackHintsDto, BlackjackStateDto } from "./games/blackjack/contract.js"
 import type { CachetaHintsDto, CachetaStateDto } from "./games/cacheta/contract.js"
+import type { EspadasHintsDto, EspadasStateDto } from "./games/espadas/contract.js"
+import type { MauMauHintsDto, MauMauStateDto } from "./games/mau-mau/contract.js"
 import type { PokerHintsDto, PokerStateDto } from "./games/poker/contract.js"
 import type { RoubaMonteHintsDto, RoubaMonteStateDto } from "./games/rouba-monte/contract.js"
 import type { TresTrincasHintsDto, TresTrincasStateDto } from "./games/tres-trincas/contract.js"
@@ -20,6 +22,8 @@ export type GameStateDto =
   | PokerStateDto
   | CachetaStateDto
   | BlackjackStateDto
+  | MauMauStateDto
+  | EspadasStateDto
 
 export type HintsDto =
   | RoubaMonteHintsDto
@@ -28,6 +32,8 @@ export type HintsDto =
   | PokerHintsDto
   | CachetaHintsDto
   | BlackjackHintsDto
+  | MauMauHintsDto
+  | EspadasHintsDto
 
 export interface SeatDto {
   readonly code: string

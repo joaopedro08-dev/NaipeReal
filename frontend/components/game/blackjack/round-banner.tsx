@@ -118,7 +118,7 @@ export function RoundBanner({
               )}
             >
               <ChipBurst active={won} />
-              <p className="text-xs font-semibold tracking-wide text-felt-muted uppercase">
+              <p className="text-sm font-semibold text-felt-muted">
                 {describeDealer(result)}
               </p>
               <p className="sheen font-heading text-2xl font-extrabold tracking-wide">
@@ -153,7 +153,7 @@ export function RoundBanner({
                   transition={{ delay: 1.2 }}
                   className="mt-2 border-t border-felt-line pt-2 text-sm font-semibold text-gold"
                 >
-                  Fim da partida · você termina com {formatChips(finalChips)}{" "}
+                  Fim da partida. Você termina com {formatChips(finalChips)}{" "}
                   fichas
                 </m.p>
               )}

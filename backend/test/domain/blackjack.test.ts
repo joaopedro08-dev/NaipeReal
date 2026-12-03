@@ -185,6 +185,29 @@ describe("BJ-RN-09 blackjack da banca", () => {
     })
   })
 
+  it.each<[string, readonly Card[], readonly Card[], readonly BlackjackAction[]]>([
+    ["dobrar", ["5H", "6C"], ["9C"], [{ type: "double" }]],
+    ["dividir", ["8H", "8C"], ["10C", "10D"], [{ type: "split" }, { type: "stand" }, { type: "stand" }]],
+  ])("cobra o seguro uma vez, sobre a aposta inicial, mesmo depois de %s", (_, cards, deck, plays) => {
+    let game = buildBlackjack({
+      phase: "insurance",
+      deck,
+      dealer: { cards: ["AS", "9D"] },
+      turn: { playerId: "ana" },
+      players: { ana: { chips: 900, insurance: null, hands: [hand(cards, 100)] } },
+    })
+
+    game = act(game, "ana", { type: "insurance", accepted: true })
+    for (const play of plays) game = act(game, "ana", play)
+    const settled = runDealer(game)
+
+    const results = settled.lastRound?.hands ?? []
+    expect(results.reduce((total, result) => total + (result.insuranceBet ?? 0), 0)).toBe(50)
+    expect(
+      results.reduce((total, result) => total + result.net + (result.insuranceNet ?? 0), 0)
+    ).toBe(getSeat(settled, "ana").chips - 1000)
+  })
+
   it("não cobra o seguro recusado e segue a rodada se a banca não tiver blackjack", () => {
     const game = buildBlackjack({
       phase: "insurance",
