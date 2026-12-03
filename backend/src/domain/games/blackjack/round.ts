@@ -3,7 +3,7 @@ import { rankOf } from "../../cards/card.js"
 import type { Card } from "../../cards/card.js"
 import type { RandomSource } from "../../shared/random.js"
 import { shuffle } from "../../shared/random.js"
-import { ROUNDS, withEvents } from "./model.js"
+import { insuranceBetOf, ROUNDS, withEvents } from "./model.js"
 import type {
   BlackjackEndReason,
   BlackjackGame,
@@ -96,8 +96,7 @@ const beginInsurance = (game: BlackjackGame): BlackjackGame => {
     ...game,
     phase: "insurance" as const,
     players: game.players.map((seat) => {
-      const cost = Math.floor((seat.bet ?? 0) / 2)
-      return seat.status === "playing" && seat.chips < cost
+      return seat.status === "playing" && seat.chips < insuranceBetOf(seat)
         ? { ...seat, insurance: false }
         : seat
     }),
@@ -161,7 +160,7 @@ export const settle = (game: BlackjackGame): BlackjackGame => {
   const players = game.players.map((seat): Seat => {
     const returns = seat.hands.map((hand, handIndex) => {
       const outcome = outcomeOf(hand, game.dealer.cards)
-      const insuranceBet = seat.insurance === true ? Math.floor(hand.bet / 2) : 0
+      const insuranceBet = seat.insurance === true && handIndex === 0 ? insuranceBetOf(seat) : 0
       const insuranceNet = isNatural(game.dealer.cards) ? insuranceBet * 2 : -insuranceBet
       const paid = RETURNS[outcome](hand.bet)
       results.push({

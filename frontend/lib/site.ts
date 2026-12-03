@@ -1,3 +1,5 @@
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
 export const REPOSITORY_URL = "https://github.com/joaopedro08-dev/NaipeReal"
 export const ISSUES_URL = `${REPOSITORY_URL}/issues`
 export const SECURITY_URL = `${REPOSITORY_URL}/security/advisories/new`

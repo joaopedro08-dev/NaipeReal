@@ -9,6 +9,16 @@ import type {
   CachetaState,
 } from "@/lib/game/domain/cacheta/types"
 import type {
+  EspadasAction,
+  EspadasHints,
+  EspadasState,
+} from "@/lib/game/domain/espadas/types"
+import type {
+  MauMauAction,
+  MauMauHints,
+  MauMauState,
+} from "@/lib/game/domain/mau-mau/types"
+import type {
   PokerAction,
   PokerHints,
   PokerState,
@@ -52,6 +62,8 @@ export type GameId =
   | "poker-texas-holdem"
   | "cacheta"
   | "blackjack"
+  | "mau-mau"
+  | "espadas"
 
 export type TurnAction =
   | {
@@ -134,6 +146,8 @@ export interface RoomState {
     | PokerState
     | CachetaState
     | BlackjackState
+    | MauMauState
+    | EspadasState
     | null
 }
 
@@ -178,6 +192,8 @@ export type AnyAction =
   | PokerAction
   | CachetaAction
   | BlackjackAction
+  | MauMauAction
+  | EspadasAction
 
 export type AnyHints =
   | Hints
@@ -186,3 +202,5 @@ export type AnyHints =
   | PokerHints
   | CachetaHints
   | BlackjackHints
+  | MauMauHints
+  | EspadasHints

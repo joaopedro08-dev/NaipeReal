@@ -15,6 +15,8 @@ const RANK_NAMES: Partial<Readonly<Record<Rank, string>>> = {
   K: "o rei",
 }
 
+export const suitName = (suit: Suit): string => SUIT_NAMES[suit]
+
 export const rankLabel = (rank: Rank): string => RANK_NAMES[rank] ?? `o ${rank}`
 
 export const cardName = (card: Card): string =>

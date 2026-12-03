@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useGame } from "@/hooks/use-game"
+import { isMyTurn } from "@/lib/game/domain/espadas/guide"
 import type { GameId, RoomStatus } from "@/lib/game/domain/types"
 import { playGameSound } from "@/lib/game/infrastructure/game-sounds"
 import { useReducedMotionPreference } from "@/lib/game/infrastructure/visual-preferences"
@@ -85,6 +86,36 @@ const CachetaEndScreen = dynamic(
   { ssr: false, loading: LoadingTable }
 )
 
+const loadMauMauScreen = () =>
+  import("@/components/game/mau-mau/mau-mau-screen")
+const loadMauMauEndScreen = () =>
+  import("@/components/game/mau-mau/mau-mau-end-screen")
+
+const MauMauScreen = dynamic(
+  () => loadMauMauScreen().then((mod) => mod.MauMauScreen),
+  { ssr: false, loading: LoadingTable }
+)
+
+const MauMauEndScreen = dynamic(
+  () => loadMauMauEndScreen().then((mod) => mod.MauMauEndScreen),
+  { ssr: false, loading: LoadingTable }
+)
+
+const loadEspadasScreen = () =>
+  import("@/components/game/espadas/espadas-screen")
+const loadEspadasEndScreen = () =>
+  import("@/components/game/espadas/espadas-end-screen")
+
+const EspadasScreen = dynamic(
+  () => loadEspadasScreen().then((mod) => mod.EspadasScreen),
+  { ssr: false, loading: LoadingTable }
+)
+
+const EspadasEndScreen = dynamic(
+  () => loadEspadasEndScreen().then((mod) => mod.EspadasEndScreen),
+  { ssr: false, loading: LoadingTable }
+)
+
 const loadBlackjackScreen = () =>
   import("@/components/game/blackjack/blackjack-screen")
 const loadBlackjackEndScreen = () =>
@@ -106,6 +137,8 @@ const PRELOADS: Partial<Record<GameId, readonly (() => Promise<unknown>)[]>> = {
   "poker-texas-holdem": [loadPokerScreen, loadPokerEndScreen],
   cacheta: [loadCachetaScreen, loadCachetaEndScreen],
   blackjack: [loadBlackjackScreen, loadBlackjackEndScreen],
+  "mau-mau": [loadMauMauScreen, loadMauMauEndScreen],
+  espadas: [loadEspadasScreen, loadEspadasEndScreen],
 }
 
 function CurrentScreen({ status }: { status: RoomStatus | null }) {
@@ -145,6 +178,20 @@ function CurrentScreen({ status }: { status: RoomStatus | null }) {
       <BlackjackEndScreen room={room} game={game} inviteUrl={inviteUrl} />
     )
   }
+  if (game.kind === "mau-mau") {
+    return playing ? (
+      <MauMauScreen room={room} game={game} />
+    ) : (
+      <MauMauEndScreen room={room} game={game} inviteUrl={inviteUrl} />
+    )
+  }
+  if (game.kind === "espadas") {
+    return playing ? (
+      <EspadasScreen room={room} game={game} />
+    ) : (
+      <EspadasEndScreen room={room} game={game} inviteUrl={inviteUrl} />
+    )
+  }
   if (game.kind === "cacheta") {
     return playing ? (
       <CachetaScreen room={room} game={game} />
@@ -180,7 +227,8 @@ export default function RoomScreens() {
     if (
       previousTurn.current !== null &&
       room.game?.turnNumber !== previousTurn.current &&
-      room.game?.currentPlayerId === room.viewerId
+      room.game?.currentPlayerId === room.viewerId &&
+      (room.game.kind !== "espadas" || isMyTurn(room.game))
     ) {
       playGameSound("turn")
     }

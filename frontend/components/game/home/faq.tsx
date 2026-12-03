@@ -22,7 +22,7 @@ const QUESTIONS = [
   {
     question: "Quantas pessoas podem jogar?",
     answer:
-      "No Rouba Monte, de 2 a 6 pessoas, cada uma por si. No Truco Paulista, 2, 4 ou 6 pessoas, divididas em dois times iguais. No Três Trincas, de 2 a 4 pessoas, cada uma por si. No Poker Texas Hold'em, de 2 a 6 pessoas, até sobrar uma com todas as fichas. Na Cacheta, de 2 a 4 pessoas, até sobrar uma com pontos. No Blackjack, de 1 a 6 pessoas contra a banca, inclusive sozinho.",
+      "No Rouba Monte, de 2 a 6 pessoas, cada uma por si. No Truco Paulista, 2, 4 ou 6 pessoas, divididas em dois times iguais. No Três Trincas, de 2 a 4 pessoas, cada uma por si. No Poker Texas Hold'em, de 2 a 6 pessoas, até sobrar uma com todas as fichas. Na Cacheta, de 2 a 4 pessoas, até sobrar uma com pontos. No Blackjack, de 1 a 6 pessoas contra a banca, inclusive sozinho. No Mau-Mau, de 2 a 5 pessoas, até alguém esvaziar a mão. No Espadas, sempre 4 pessoas em duas duplas, até uma dupla chegar a 300 pontos.",
   },
   {
     question: "Como convido meus amigos?",

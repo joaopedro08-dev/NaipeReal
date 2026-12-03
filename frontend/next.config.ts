@@ -37,6 +37,13 @@ const BASE_HEADERS = [
   },
 ]
 
+const VIDEO_CACHE_HEADERS = [
+  {
+    key: "Cache-Control",
+    value: "public, max-age=604800, stale-while-revalidate=86400",
+  },
+]
+
 const PRODUCTION_HEADERS = [
   ...BASE_HEADERS,
   { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
@@ -55,6 +62,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: production ? PRODUCTION_HEADERS : BASE_HEADERS,
       },
+      { source: "/videos/:path*", headers: VIDEO_CACHE_HEADERS },
     ]
   },
 }

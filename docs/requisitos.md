@@ -4,12 +4,12 @@ Os códigos RF, RN e RNF citados no código, nos testes e na documentação vêm
 
 O assunto vem dos títulos dos testes e das tabelas de regras em [arquitetura-backend.md](arquitetura-backend.md). Quando um teste ou regra novo citar um código, acrescente a linha aqui.
 
-| Prefixo                      | Significado                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| `RF`                         | Requisito funcional: o que a tela ou o servidor fazem                                           |
-| `RN`                         | Regra de negócio: a regra do jogo                                                               |
-| `RNF`                        | Requisito não funcional: segurança, desempenho, limpeza                                         |
-| `TR`, `TT`, `PK`, `CA`, `BJ` | Truco Paulista, Três Trincas, Poker, Cacheta e Blackjack. Sem prefixo, Rouba Monte e plataforma |
+| Prefixo                                  | Significado                                                                                                       |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `RF`                                     | Requisito funcional: o que a tela ou o servidor fazem                                                             |
+| `RN`                                     | Regra de negócio: a regra do jogo                                                                                 |
+| `RNF`                                    | Requisito não funcional: segurança, desempenho, limpeza                                                           |
+| `TR`, `TT`, `PK`, `CA`, `BJ`, `MM`, `ES` | Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas. Sem prefixo, Rouba Monte e plataforma |
 
 ## Plataforma e Rouba Monte
 
@@ -265,3 +265,91 @@ Sem citação no projeto: BJ-RF-02, BJ-RF-05, BJ-RF-08, BJ-RF-12.
 | BJ-RN-20 | saída                       | `backend/test/domain/blackjack.test.ts`                                                      |
 
 Sem citação no projeto: BJ-RN-03.
+
+## Mau-Mau
+
+Origem: Documento de requisitos do Mau-Mau.
+
+| Código    | Assunto                         | Verificado em                                                                           |
+| --------- | ------------------------------- | --------------------------------------------------------------------------------------- |
+| MM-RF-01  | sala do Mau-Mau                 | `backend/test/integration/mau-mau-socket.test.ts`                                       |
+| MM-RF-02  | sala do Mau-Mau                 | `backend/test/integration/mau-mau-socket.test.ts`                                       |
+| MM-RF-03  | partida pelo socket             | `backend/test/integration/mau-mau-socket.test.ts`                                       |
+| MM-RF-04  | jogada válida                   | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RF-06  | partida pelo socket             | `backend/test/integration/mau-mau-socket.test.ts`                                       |
+| MM-RF-07  | aviso Mau! só com duas cartas   | `frontend/lib/game/domain/mau-mau/guide.test.ts`                                        |
+| MM-RF-08  | escolha de naipe do Valete      | `frontend/lib/game/domain/mau-mau/guide.test.ts`                                        |
+| MM-RF-09  | dicas da vez                    | `backend/test/domain/mau-mau-hints.test.ts`                                             |
+| MM-RF-10  | dicas da vez                    | `backend/test/domain/mau-mau-hints.test.ts`                                             |
+| MM-RF-11  | frases do histórico             | `backend/test/adapters/mau-mau-messages.test.ts`                                        |
+| MM-RF-12  | penalidade e vez perdida        | `frontend/lib/game/domain/mau-mau/guide.test.ts`                                        |
+| MM-RF-13  | orientação da vez               | `frontend/lib/game/domain/mau-mau/guide.test.ts`                                        |
+| MM-RF-14  | reconexão                       | `backend/test/integration/mau-mau-socket.test.ts`                                       |
+| MM-RF-15  | Oito e fim da partida           | `backend/test/domain/mau-mau.test.ts`, `frontend/lib/game/domain/mau-mau/guide.test.ts` |
+| MM-RF-19  | aviso Mau                       | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RF-20  | comprar e passar                | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-01  | preparação da mesa              | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-04  | preparação da mesa              | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-05  | jogada válida                   | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-06  | Valete                          | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-07  | comprar e passar                | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-08  | Sete                            | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-09  | Oito                            | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-10  | Valete                          | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-11  | Ás                              | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-12  | aviso Mau                       | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-13  | fim da partida                  | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-14  | monte vazio                     | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-15  | impasse                         | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-16  | visão do jogador                | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-17  | estouro de tempo                | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-18  | saída de jogador                | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RN-19  | Mau sem multa ao esvaziar a mão | `backend/test/domain/mau-mau.test.ts`                                                   |
+| MM-RNF-02 | partida pelo socket             | `backend/test/integration/mau-mau-socket.test.ts`                                       |
+| MM-RNF-07 | simulação de partidas           | `backend/test/domain/mau-mau-simulation.test.ts`                                        |
+| MM-RNF-08 | simulação de partidas           | `backend/test/domain/mau-mau-simulation.test.ts`                                        |
+| MM-RNF-10 | reconexão                       | `backend/test/integration/mau-mau-socket.test.ts`                                       |
+
+Sem citação no projeto: MM-RF-05, MM-RF-16, MM-RF-17, MM-RF-18, MM-RN-02, MM-RN-03, MM-RNF-01, MM-RNF-03, MM-RNF-04, MM-RNF-05, MM-RNF-06, MM-RNF-09, MM-RNF-11, MM-RNF-12, MM-RNF-13.
+
+## Espadas
+
+Origem: Documento de requisitos do Espadas.
+
+| Código    | Assunto                                        | Verificado em                                                                                  |
+| --------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| ES-RF-01  | catálogo e sorteio com 4 jogadores             | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RF-02  | início exige 4 jogadores                       | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RF-03  | duplas montadas pela plataforma                | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RF-04  | lance e jogada por `game:action`               | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RF-05  | servidor valida toda ação                      | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RF-06  | estado da mesa enviado a todos                 | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RF-07  | cada jogador recebe só a própria mão           | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RF-08  | grade de lances de 0 a 13 com o Zero destacado | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
+| ES-RF-09  | cartas recusadas mostram o motivo              | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
+| ES-RF-10  | dicas só com a visão do jogador                | `backend/test/domain/espadas-hints.test.ts`, `backend/test/integration/espadas-socket.test.ts` |
+| ES-RF-11  | frases do histórico                            | `backend/test/adapters/espadas-messages.test.ts`                                               |
+| ES-RF-12  | resultado da mão por dupla                     | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
+| ES-RF-13  | fim da partida e vencedores                    | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
+| ES-RF-15  | reconexão                                      | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RF-18  | movimento das cartas na mesa                   | `frontend/lib/game/domain/espadas/flights.test.ts`                                             |
+| ES-RF-20  | relógio do turno e passos automáticos          | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-04  | fase de lances                                 | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-07  | seguir o naipe                                 | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-08  | espadas quebradas                              | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-09  | quem vence a vaza                              | `backend/test/domain/espadas.test.ts`, `frontend/lib/game/domain/espadas/guide.test.ts`        |
+| ES-RN-10  | contrato cumprido ou não                       | `backend/test/domain/espadas-scoring.test.ts`                                                  |
+| ES-RN-11  | Zero                                           | `backend/test/domain/espadas-scoring.test.ts`                                                  |
+| ES-RN-13  | sacos                                          | `backend/test/domain/espadas-scoring.test.ts`                                                  |
+| ES-RN-14  | fim da partida                                 | `backend/test/domain/espadas-scoring.test.ts`, `backend/test/domain/espadas.test.ts`           |
+| ES-RN-16  | visibilidade                                   | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-17  | estouro do tempo                               | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-18  | saída de jogador                               | `backend/test/domain/espadas.test.ts`, `backend/test/integration/espadas-socket.test.ts`       |
+| ES-RN-19  | ritmo da mesa                                  | `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-20  | mesa parada                                    | `backend/test/domain/espadas-idle.test.ts`                                                     |
+| ES-RNF-02 | anti-cheat                                     | `backend/test/integration/espadas-socket.test.ts`                                              |
+| ES-RNF-07 | conservação de cartas                          | `backend/test/domain/espadas-simulation.test.ts`                                               |
+| ES-RNF-08 | terminação, inclusive de mesa parada           | `backend/test/domain/espadas-idle.test.ts`, `backend/test/domain/espadas-simulation.test.ts`   |
+| ES-RNF-10 | reconexão segura                               | `backend/test/integration/espadas-socket.test.ts`                                              |
+
+Sem citação no projeto: ES-RF-14, ES-RF-16, ES-RF-17, ES-RF-19, ES-RN-01, ES-RN-02, ES-RN-03, ES-RN-05, ES-RN-06, ES-RN-12, ES-RN-15, ES-RNF-01, ES-RNF-03, ES-RNF-04, ES-RNF-05, ES-RNF-06, ES-RNF-09, ES-RNF-11, ES-RNF-12, ES-RNF-13.

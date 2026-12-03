@@ -119,6 +119,41 @@ export const GAMES: readonly GameInfo[] = [
     sample: ["AS", "KH", "7D"],
     rulesAnchor: "regras-blackjack",
   },
+  {
+    id: "mau-mau",
+    name: "Mau-Mau",
+    tagline: "Combine naipe ou valor, avise o Mau e fique sem cartas primeiro.",
+    playerCounts: [2, 3, 4, 5],
+    teamCount: null,
+    deck: "52 cartas, 5 para cada",
+    turnSeconds: 30,
+    mode: "Cada um por si",
+    highlights: [
+      "7 faz o próximo comprar 2, e o 8 pula a vez",
+      "Valete é coringa e muda o naipe da mesa",
+      "Esqueceu o Mau na penúltima carta? Compre 2",
+    ],
+    sample: ["7H", "JS", "8D"],
+    rulesAnchor: "regras-mau-mau",
+  },
+  {
+    id: "espadas",
+    name: "Espadas",
+    tagline:
+      "Dê o lance, cumpra o contrato com seu parceiro e quebre as espadas.",
+    playerCounts: [4],
+    teamCount: 2,
+    deck: "52 cartas, espadas são trunfo",
+    turnSeconds: 30,
+    mode: "Em duplas",
+    highlights: [
+      "Cada um diz quantas vazas faz, e a dupla soma o contrato",
+      "Espadas cortam qualquer naipe, mas só abrem depois de quebradas",
+      "Zero vale 100 pontos, e 10 sacos custam 100",
+    ],
+    sample: ["AS", "KS", "QH"],
+    rulesAnchor: "regras-espadas",
+  },
 ]
 
 export const DEFAULT_GAME_ID: GameId = "rouba-monte"
@@ -147,6 +182,7 @@ export const drawProblem = (
 export const describePlayerCounts = ({ playerCounts }: GameInfo): string => {
   const first = playerCounts[0] ?? 0
   const last = playerCounts.at(-1) ?? 0
+  if (first === last) return `${first} jogadores`
   const consecutive = last - first + 1 === playerCounts.length
   if (consecutive) return `${first} a ${last} jogadores`
   return `${playerCounts.slice(0, -1).join(", ")} ou ${last} jogadores`

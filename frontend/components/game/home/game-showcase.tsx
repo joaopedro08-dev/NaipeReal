@@ -94,7 +94,7 @@ export function GameShowcase({ onPick }: { onPick: (gameId: GameId) => void }) {
       aria-labelledby="jogos-titulo"
       className="flex scroll-mt-20 flex-col gap-8"
     >
-      <SectionIntro id="jogos-titulo" title="Seis jogos, um link só">
+      <SectionIntro id="jogos-titulo" title="Oito jogos, um link só">
         Toque num jogo para ver uma rodada de mentira. Quem cria a sala escolhe
         o jogo e pode trocar enquanto a turma espera no saguão.
       </SectionIntro>

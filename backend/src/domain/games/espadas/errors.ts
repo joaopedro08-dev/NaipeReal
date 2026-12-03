@@ -1,0 +1,11 @@
+export type EspadasErrorCode =
+  | "ESPADAS_PLAYER_COUNT"
+  | "INVALID_TEAMS"
+  | "GAME_FINISHED"
+  | "NOT_YOUR_TURN"
+  | "TABLE_MOVING"
+  | "WRONG_PHASE"
+  | "BID_OUT_OF_RANGE"
+  | "CARD_NOT_IN_HAND"
+  | "MUST_FOLLOW_SUIT"
+  | "SPADES_NOT_BROKEN"

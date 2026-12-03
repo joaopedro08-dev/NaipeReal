@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { blackjackAdapter } from "../../src/adapters/socket/games/blackjack/adapter.js"
 import { cachetaAdapter } from "../../src/adapters/socket/games/cacheta/adapter.js"
+import { espadasAdapter } from "../../src/adapters/socket/games/espadas/adapter.js"
+import { mauMauAdapter } from "../../src/adapters/socket/games/mau-mau/adapter.js"
 import { pokerAdapter } from "../../src/adapters/socket/games/poker/adapter.js"
 import { roubaMonteAdapter } from "../../src/adapters/socket/games/rouba-monte/adapter.js"
 import { tresTrincasAdapter } from "../../src/adapters/socket/games/tres-trincas/adapter.js"
@@ -9,6 +11,8 @@ import { trucoAdapter } from "../../src/adapters/socket/games/truco/adapter.js"
 import type { GameAdapter } from "../../src/adapters/socket/game-adapter.js"
 import { blackjackRules } from "../../src/domain/games/blackjack/rules.js"
 import { cachetaRules } from "../../src/domain/games/cacheta/rules.js"
+import { espadasRules } from "../../src/domain/games/espadas/rules.js"
+import { mauMauRules } from "../../src/domain/games/mau-mau/rules.js"
 import { pokerRules } from "../../src/domain/games/poker/rules.js"
 import { roubaMonteRules } from "../../src/domain/games/rouba-monte/rules.js"
 import { tresTrincasRules } from "../../src/domain/games/tres-trincas/rules.js"
@@ -36,7 +40,7 @@ const playersOf = (count: number, teams = false): readonly Seat[] =>
   }))
 
 const startOf = (rules: AnyGameRules, count: number, random: RandomSource): Record<string, unknown> =>
-  unwrap(rules.start(playersOf(count, rules.id === "truco-paulista"), "p0", random)) as Record<
+  unwrap(rules.start(playersOf(count, rules.teamCount !== null), "p0", random)) as Record<
     string,
     unknown
   >
@@ -126,6 +130,26 @@ const cases: readonly HiddenCardsCase[] = [
       ...playersHiddenOf(game, viewerId),
     ],
     orderOf: (game) => cardsOf(game.deck),
+  },
+  {
+    name: "Mau-Mau",
+    rules: mauMauRules,
+    adapter: mauMauAdapter,
+    playerCount: 4,
+    hiddenOf: (game, viewerId) => [
+      ...cardsOf(game.stock),
+      ...playersHiddenOf(game, viewerId),
+    ],
+    orderOf: (game) => cardsOf(game.stock),
+    publicOf: (game) => cardsOf(game.discard),
+  },
+  {
+    name: "Espadas",
+    rules: espadasRules,
+    adapter: espadasAdapter,
+    playerCount: 4,
+    hiddenOf: (game, viewerId) => playersHiddenOf(game, viewerId),
+    orderOf: (game) => cardsOf(game.played),
   },
 ]
 

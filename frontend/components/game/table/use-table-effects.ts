@@ -2,39 +2,20 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react"
 
+import { dealCards, planFlights } from "@/components/game/table/card-anchors"
 import { flightBoard } from "@/components/game/table/flight-board"
 import type { FlightPlan } from "@/components/game/table/flight-board"
 import { gsap, prefersReducedMotion } from "@/lib/animation/gsap"
 import {
   describeMoves,
   describeSteal,
-  DECK_ANCHOR,
   playerAnchor,
 } from "@/lib/game/domain/table-changes"
-import type { CardMove, PileStolen } from "@/lib/game/domain/table-changes"
+import type { PileStolen } from "@/lib/game/domain/table-changes"
 import { stealNotice } from "@/lib/game/domain/score-notice"
 import type { ScoreNotice } from "@/lib/game/domain/score-notice"
 import type { GameState, PlayerId } from "@/lib/game/domain/types"
 import { gameSession } from "@/lib/game/session"
-
-const rectOfAnchor = (anchor: string): DOMRect | null =>
-  (
-    document.querySelector(`[data-anchor="${anchor}"] [data-landing]`) ??
-    document.querySelector(`[data-anchor="${anchor}"]`)
-  )?.getBoundingClientRect() ?? null
-
-const rectOfOrigin = ({ card, from }: CardMove): DOMRect | null =>
-  (card &&
-    document
-      .querySelector(`[data-card-ids~="${card}"]`)
-      ?.getBoundingClientRect()) ||
-  rectOfAnchor(from)
-
-const planFlights = (moves: readonly CardMove[]): readonly FlightPlan[] =>
-  moves.flatMap((move) => {
-    const from = rectOfOrigin(move)
-    return from ? [{ card: move.card, from, toAnchor: move.to }] : []
-  })
 
 const shakeVictim = ({ victimId }: PileStolen) =>
   gsap.fromTo(
@@ -47,24 +28,6 @@ interface PendingChange {
   readonly flights: readonly FlightPlan[]
   readonly steal: PileStolen | null
   readonly notice: ScoreNotice | null
-}
-
-const dealCards = (delaySeconds: number) => {
-  const deck = rectOfAnchor(DECK_ANCHOR)
-  if (!deck) return
-  gsap.from("[data-deal]", {
-    delay: delaySeconds,
-    x: (_: number, element: Element) =>
-      deck.left - element.getBoundingClientRect().left,
-    y: (_: number, element: Element) =>
-      deck.top - element.getBoundingClientRect().top,
-    rotation: () => gsap.utils.random(-25, 25),
-    opacity: 0,
-    duration: 0.45,
-    ease: "back.out(1.4)",
-    stagger: 0.04,
-    clearProps: "transform,opacity",
-  })
 }
 
 const isFreshDeal = (game: GameState): boolean => game.turnNumber === 1

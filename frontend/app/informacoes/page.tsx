@@ -15,6 +15,9 @@ import { GAME_IDENTITY } from "@/components/game/game-identity"
 import { GameButton } from "@/components/game/game-button"
 import { InfoNav } from "@/components/game/info/info-nav"
 import type { InfoSectionLink } from "@/components/game/info/info-nav"
+import { EspadasExtras } from "@/components/game/info/espadas-extras"
+import { VideoBlock } from "@/components/game/info/video-block"
+import { VideoStructuredData } from "@/components/game/info/video-structured-data"
 import { SiteFooter } from "@/components/game/site-footer"
 import { SiteHeader } from "@/components/game/site-header"
 import type { HeaderLink } from "@/components/game/site-header"
@@ -32,16 +35,19 @@ import { rankOf, suitOf } from "@/lib/game/domain/cards"
 import { RULE_SECTIONS } from "@/lib/game/domain/how-to-play"
 import { BLACKJACK_RULE_SECTIONS } from "@/lib/game/domain/blackjack/how-to-play"
 import { CACHETA_RULE_SECTIONS } from "@/lib/game/domain/cacheta/how-to-play"
+import { ESPADAS_RULE_SECTIONS } from "@/lib/game/domain/espadas/how-to-play"
+import { MAU_MAU_RULE_SECTIONS } from "@/lib/game/domain/mau-mau/how-to-play"
 import { POKER_RULE_SECTIONS } from "@/lib/game/domain/poker/how-to-play"
 import { TRES_TRINCAS_RULE_SECTIONS } from "@/lib/game/domain/tres-trincas/how-to-play"
 import { TRUCO_RULE_SECTIONS } from "@/lib/game/domain/truco/how-to-play"
 import type { GameId } from "@/lib/game/domain/types"
+import { SITE_VIDEO, videoOf } from "@/lib/game/domain/videos"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Regras e informações · Naipe Real",
   description:
-    "Como jogar Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta e Blackjack, o que você precisa para começar e como o sistema funciona.",
+    "Como jogar Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas, o que você precisa para começar e como o sistema funciona.",
 }
 
 type RuleItem = { readonly title: string; readonly text: string }
@@ -53,6 +59,8 @@ const RULES: Readonly<Record<GameId, readonly RuleItem[]>> = {
   "poker-texas-holdem": POKER_RULE_SECTIONS,
   cacheta: CACHETA_RULE_SECTIONS,
   blackjack: BLACKJACK_RULE_SECTIONS,
+  "mau-mau": MAU_MAU_RULE_SECTIONS,
+  espadas: ESPADAS_RULE_SECTIONS,
 }
 
 const HEADER_LINKS: readonly HeaderLink[] = [
@@ -83,7 +91,7 @@ const GENERAL_STEPS = [
   {
     icon: Share2,
     title: "Chame os amigos",
-    text: "Mande o código ou o link. No Truco, quem criou a sala também forma os times ou sorteia.",
+    text: "Mande o código ou o link. No Truco e no Espadas, quem criou a sala também forma as duplas ou sorteia.",
   },
   {
     icon: DoorOpen,
@@ -106,7 +114,7 @@ const SYSTEM_INFO = [
   {
     icon: Lightbulb,
     title: "Dicas",
-    text: "No Rouba Monte, o jogo destaca a melhor jogada e as outras possíveis. No Truco, mostra a força das suas cartas e sugere o que jogar ou responder. No Três Trincas, organiza a mão por valor, destaca as trincas prontas e marca as cartas mortas. No Poker, mostra o seu jogo atual e quantas cartas ainda o melhoram. Na Cacheta, junta os jogos prontos na mão, avisa quando dá para bater e sugere o descarte. No Blackjack, sugere pedir, parar, dobrar ou dividir pela estratégia básica. Você pode desligar as dicas no menu da partida, e o anfitrião pode desligá-las para a sala toda.",
+    text: "No Rouba Monte, o jogo destaca a melhor jogada e as outras possíveis. No Truco, mostra a força das suas cartas e sugere o que jogar ou responder. No Três Trincas, organiza a mão por valor, destaca as trincas prontas e marca as cartas mortas. No Poker, mostra o seu jogo atual e quantas cartas ainda o melhoram. Na Cacheta, junta os jogos prontos na mão, avisa quando dá para bater e sugere o descarte. No Blackjack, sugere pedir, parar, dobrar ou dividir pela estratégia básica. No Mau-Mau, indica a carta para jogar ou a compra, o naipe a pedir com o Valete e avisa quando alguém está com uma carta só. No Espadas, sugere o lance pela sua mão, destaca as cartas jogáveis, conta as espadas que ainda estão em jogo e avisa quando um Zero está em risco. Você pode desligar as dicas no menu da partida, e o anfitrião pode desligá-las para a sala toda.",
   },
   {
     icon: ShieldCheck,
@@ -114,6 +122,8 @@ const SYSTEM_INFO = [
     text: "O navegador guarda o apelido, a chave para voltar à sala e as suas preferências, só neste aparelho. As salas ficam só na memória do servidor, sem banco de dados, e se perdem quando ele reinicia.",
   },
 ] as const
+
+const DECK_TILT_DEGREES = 1.8
 
 const SECTION_SCROLL = "scroll-mt-36 lg:scroll-mt-24"
 
@@ -150,27 +160,29 @@ function DeckLink({ game, index }: { game: GameInfo; index: number }) {
   return (
     <Link
       href={`#${game.rulesAnchor}`}
-      style={{ rotate: `${(index - 2.5) * 2.2}deg` }}
+      style={{
+        rotate: `${(index - (GAMES.length - 1) / 2) * DECK_TILT_DEGREES}deg`,
+      }}
       className={cn(
-        "playing-card group/deck relative flex aspect-[5/7] w-full flex-col justify-between rounded-xl p-2.5 ring-1 ring-black/15 transition-[translate,rotate,box-shadow] duration-300 ease-snap outline-none hover:-translate-y-2 hover:rotate-0 hover:shadow-lift focus-visible:-translate-y-2 focus-visible:ring-[3px] focus-visible:ring-sky-400 sm:p-3",
+        "playing-card group/deck relative flex aspect-[5/7] w-full flex-col justify-between rounded-xl p-1.5 ring-1 ring-black/15 transition-[translate,rotate,box-shadow] duration-300 ease-snap outline-none hover:-translate-y-2 hover:rotate-0 hover:shadow-lift focus-visible:-translate-y-2 focus-visible:ring-[3px] focus-visible:ring-sky-400 sm:p-2.5",
         red ? "text-suit-red" : "text-suit-black"
       )}
     >
       <span className="flex flex-col items-start gap-0.5 leading-none">
-        <span className="font-heading text-xl font-semibold sm:text-2xl">
+        <span className="font-heading text-lg font-semibold sm:text-2xl">
           {rankOf(card)}
         </span>
         <SuitIcon suit={suit} className="size-3.5 sm:size-4" />
       </span>
       <SuitIcon
         suit={suit}
-        className="mx-auto size-8 transition-transform duration-300 ease-snap group-hover/deck:scale-110 sm:size-10"
+        className="mx-auto size-6 transition-transform duration-300 ease-snap group-hover/deck:scale-110 sm:size-10 lg:size-8"
       />
       <span className="flex flex-col gap-0.5 text-suit-black">
-        <span className="font-heading text-sm leading-tight font-semibold sm:text-base">
+        <span className="font-heading text-xs leading-tight font-semibold sm:text-base lg:text-sm">
           {short}
         </span>
-        <span className="text-[0.7rem] leading-tight text-suit-black/70 sm:text-xs">
+        <span className="text-[0.65rem] leading-tight text-suit-black/70 sm:text-xs lg:text-[0.7rem]">
           {describePlayerCounts(game)}
         </span>
       </span>
@@ -186,7 +198,7 @@ function GameFacts({ game }: { game: GameInfo }) {
     { label: "Tempo da vez", value: `${game.turnSeconds} s, ajustável` },
   ]
   return (
-    <dl className="hairline grid grid-cols-2 gap-x-6 gap-y-3 border-y py-4 sm:grid-cols-4">
+    <dl className="hairline grid grid-cols-2 gap-x-6 gap-y-3 border-y py-4">
       {facts.map(({ label, value }) => (
         <div key={label} className="flex flex-col gap-0.5">
           <dt className="text-xs text-felt-muted">{label}</dt>
@@ -241,19 +253,28 @@ function GameRules({ game }: { game: GameInfo }) {
         </div>
       </header>
 
-      <GameFacts game={game} />
-
-      <ul className="flex flex-col gap-2 text-[0.95rem]/relaxed">
-        {game.highlights.map((highlight) => (
-          <li key={highlight} className="flex gap-2.5">
-            <SuitIcon
-              suit={suit}
-              className="mt-1.5 size-3 shrink-0 text-gold"
-            />
-            {highlight}
-          </li>
-        ))}
-      </ul>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-6">
+          <GameFacts game={game} />
+          <ul className="flex flex-col gap-2 text-[0.95rem]/relaxed">
+            {game.highlights.map((highlight) => (
+              <li key={highlight} className="flex gap-2.5">
+                <SuitIcon
+                  suit={suit}
+                  className="mt-1.5 size-3 shrink-0 text-gold"
+                />
+                {highlight}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <VideoBlock
+          video={videoOf(game.id)}
+          suit={suit}
+          sizes="(min-width: 1152px) 40vw, 100vw"
+          className="order-first lg:order-none"
+        />
+      </div>
 
       <dl className="grid gap-x-10 md:grid-cols-2">
         {RULES[game.id].map(({ title, text }) => (
@@ -266,6 +287,7 @@ function GameRules({ game }: { game: GameInfo }) {
           </div>
         ))}
       </dl>
+      {game.id === "espadas" && <EspadasExtras />}
     </section>
   )
 }
@@ -300,6 +322,7 @@ function IconRow({
 export default function InformationPage() {
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip">
+      <VideoStructuredData />
       <SiteHeader links={HEADER_LINKS} cta={HEADER_CTA} />
       <main className="flex-1">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pt-6 pb-16 sm:pt-10">
@@ -335,14 +358,15 @@ export default function InformationPage() {
               </h1>
               <p className="max-w-[60ch] text-lg/relaxed text-felt-muted">
                 Como começar, as regras de cada jogo do jeito que o Naipe Real
-                aplica e o que acontece por trás de cada partida. Escolha uma
-                carta para ir direto ao jogo.
+                aplica e o que acontece por trás de cada partida. Todo jogo tem
+                um vídeo de 2 a 3 minutos. Escolha uma carta para ir direto às
+                regras.
               </p>
             </div>
             <nav aria-label="Ir para as regras de um jogo">
-              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
+              <ul className="grid grid-cols-4 gap-2.5 sm:gap-4 lg:grid-cols-8 lg:gap-3">
                 {GAMES.map((game, index) => (
-                  <li key={game.id}>
+                  <li key={game.id} className="flex">
                     <DeckLink game={game} index={index} />
                   </li>
                 ))}
@@ -376,6 +400,12 @@ export default function InformationPage() {
                     />
                   ))}
                 </ol>
+                <VideoBlock
+                  video={SITE_VIDEO}
+                  suit={null}
+                  sizes="(min-width: 1152px) 60vw, 100vw"
+                  className="mt-6"
+                />
               </section>
 
               {GAMES.map((game) => (
@@ -418,7 +448,11 @@ export default function InformationPage() {
                 <p className="max-w-md text-felt-muted">
                   Crie uma sala em segundos e mande o link no grupo.
                 </p>
-                <GameButton asChild tone="gold" className="min-h-12 px-6 text-base">
+                <GameButton
+                  asChild
+                  tone="gold"
+                  className="min-h-12 px-6 text-base"
+                >
                   <Link href="/#entrar">
                     <Plus aria-hidden />
                     Criar uma sala

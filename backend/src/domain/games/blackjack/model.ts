@@ -140,6 +140,8 @@ export const getSeat = (game: BlackjackGame, playerId: PlayerId): Seat => {
   return seat
 }
 
+export const insuranceBetOf = (seat: Seat): number => Math.floor((seat.bet ?? 0) / 2)
+
 export const replaceSeat = (game: BlackjackGame, updated: Seat): BlackjackGame => ({
   ...game,
   players: game.players.map((seat) => (seat.id === updated.id ? updated : seat)),
