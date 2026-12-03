@@ -24,7 +24,7 @@ export const SITE_VIDEO: GameVideo = {
   summary:
     "Da sala criada ao link no grupo, da primeira carta dada às regras da casa.",
   durationSeconds: 146,
-  sizeMegabytes: 10,
+  sizeMegabytes: 8,
   chapters: [
     { time: 0, label: "Por que existe" },
     { time: 18, label: "Criar a sala" },
