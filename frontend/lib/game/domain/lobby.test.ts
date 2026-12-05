@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   lobbySeats,
+  needsMorePlayers,
   readiness,
   seatPosition,
   teamOf,
@@ -26,6 +27,16 @@ describe("saguão da sala", () => {
     expect(
       seats.map((seat) => (seat.kind === "player" ? seat.player.id : "livre"))
     ).toEqual(["c", "a", "b", "livre", "livre", "livre"])
+  })
+
+  it("só convida para a revanche quando ainda cabe mais gente", () => {
+    expect(needsMorePlayers(buildRoom({ players: [player("eu")] }))).toBe(true)
+    expect(
+      needsMorePlayers(
+        buildRoom({ gameId: "paciencia", players: [player("eu"), player("b")] })
+      )
+    ).toBe(false)
+    expect(needsMorePlayers(buildRoom({ startProblem: null }))).toBe(false)
   })
 
   it("respeita a lotação de cada jogo", () => {

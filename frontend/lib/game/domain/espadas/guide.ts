@@ -1,4 +1,5 @@
 import { plural, rankOf, suitOf } from "@/lib/game/domain/cards"
+import { sideKind, sideWords } from "@/lib/game/domain/espadas/sides"
 import type {
   EspadasPlayer,
   EspadasState,
@@ -11,12 +12,10 @@ import type { Card, PlayerId, Suit } from "@/lib/game/domain/types"
 
 export const TARGET_SCORE = 300
 export const BAG_LIMIT = 10
-export const MAX_BID = 13
 export const TEAMS: readonly TeamIndex[] = [0, 1]
-export const BIDS: readonly number[] = Array.from(
-  { length: MAX_BID + 1 },
-  (_, amount) => amount
-)
+
+export const bidChoices = (game: EspadasState): readonly number[] =>
+  Array.from({ length: game.tricksPerHand + 1 }, (_, amount) => amount)
 
 const SUIT_NAMES: Readonly<Record<Suit, string>> = {
   C: "paus",
@@ -76,7 +75,9 @@ export const teamNames = (game: EspadasState, team: TeamIndex): string =>
 
 export const sideLabel = (game: EspadasState, team: TeamIndex): string => {
   if (game.viewerTeam === null) return teamNames(game, team)
-  return team === game.viewerTeam ? "Nós" : "Eles"
+  const solo = sideKind(game) === "solo"
+  if (team === game.viewerTeam) return solo ? "Você" : "Nós"
+  return solo ? teamNames(game, team) : "Eles"
 }
 
 export const teamTricks = (game: EspadasState, team: TeamIndex): number =>
@@ -93,6 +94,11 @@ export const describeBid = (bid: number | null): string => {
 export const bidBadge = (bid: number | null): string => {
   if (bid === null) return "—"
   return bid === 0 ? "Zero" : String(bid)
+}
+
+export const seatScore = (bid: number | null, tricks: number): string => {
+  if (bid === null) return "Sem lance"
+  return bid === 0 ? `Zero, fez ${tricks}` : `Vazas ${tricks} de ${bid}`
 }
 
 export const trickWinnerOf = (
@@ -155,7 +161,7 @@ export const describeNextStep = (
     return `Aguarde a vez de ${nicknameOf(game, game.currentPlayerId)}.`
   }
   if (game.phase === "bidding") {
-    return "Quantas vazas você faz? Escolha de 0 a 13. O 0 é o Zero: arrisca 100 pontos."
+    return `Quantas vazas você faz? Escolha de 0 a ${game.tricksPerHand}. O 0 é o Zero: arrisca 100 pontos.`
   }
   if (game.ledSuit !== null) {
     return `Jogue uma carta de ${suitName(game.ledSuit)}, ou corte com espadas se não tiver.`
@@ -167,22 +173,66 @@ export const describeNextStep = (
 
 export const describeResult = (game: EspadasState): string => {
   if (game.winnerTeam === null) return "Partida encerrada"
-  if (game.viewerTeam === null) {
-    return `${teamNames(game, game.winnerTeam)} venceram`
-  }
-  return game.winnerTeam === game.viewerTeam
-    ? "Vocês venceram!"
-    : "A dupla adversária venceu"
+  const names = teamNames(game, game.winnerTeam)
+  const verb = sideKind(game) === "solo" ? "venceu" : "venceram"
+  if (game.viewerTeam === null) return `${names} ${verb}`
+  const words = sideWords(game)
+  return game.winnerTeam === game.viewerTeam ? words.won : words.lost(names)
 }
 
 export const explainEnd = (game: EspadasState): string => {
+  const words = sideWords(game)
   if (game.endReason === "abandoned") {
-    return "Um jogador saiu, e a partida terminou. Vence a dupla que ficou."
+    return `Um jogador saiu, e a partida terminou. ${words.stayed}`
   }
   if (game.endReason === "idle") {
-    return "A mesa ficou parada por três mãos seguidas. Vence a dupla com mais pontos."
+    return `A mesa ficou parada por três mãos seguidas. ${words.leader}`
   }
-  return `A dupla vencedora chegou a ${Math.max(...game.scores)} pontos, acima da meta de ${TARGET_SCORE}.`
+  return `${words.reached} ${Math.max(...game.scores)} pontos, acima da meta de ${TARGET_SCORE}.`
+}
+
+const joinBids = (bids: readonly number[]): string =>
+  listNames(bids.map((bid) => (bid === 0 ? "Zero" : String(bid))))
+
+export const describeContractPreview = (
+  game: EspadasState,
+  viewerId: PlayerId,
+  amount: number
+): string => {
+  const zero = "Zero: faça 0 vazas e ganhe 100 pontos. Com 1 vaza, perde 100."
+  const own = plural(amount, "vaza", "vazas")
+  const kind = sideKind(game)
+  if (kind === "solo") return amount === 0 ? zero : `Você pede ${own}.`
+  const partners = game.players.filter(
+    (player) => player.team === game.viewerTeam && player.id !== viewerId
+  )
+  const bids = partners.flatMap((player) =>
+    player.bid === null ? [] : [player.bid]
+  )
+  const missing = partners.length - bids.length
+  if (bids.length === 0) {
+    if (amount === 0) return zero
+    const waiting =
+      partners.length === 1
+        ? "Seu parceiro ainda não deu lance."
+        : "Seus parceiros ainda não deram lance."
+    return `${waiting} Você pede ${own}.`
+  }
+  const total = bids.reduce((sum, bid) => sum + bid, amount)
+  const side = kind === "pair" ? "da dupla" : "do trio"
+  if (total === 0) {
+    return kind === "pair"
+      ? "Os dois no Zero: a dupla fica sem contrato."
+      : "Todos no Zero até aqui: ainda sem contrato."
+  }
+  const said =
+    partners.length === 1
+      ? bids[0] === 0
+        ? "parceiro no Zero"
+        : `parceiro pediu ${bids[0]}`
+      : `parceiros: ${joinBids(bids)}`
+  const pending = missing > 0 ? ", falta 1 lance" : ""
+  return `Contrato ${side}: ${total} (${said}${pending}).`
 }
 
 export const signed = (value: number): string =>

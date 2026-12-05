@@ -22,7 +22,7 @@ const QUESTIONS = [
   {
     question: "Quantas pessoas podem jogar?",
     answer:
-      "No Rouba Monte, de 2 a 6 pessoas, cada uma por si. No Truco Paulista, 2, 4 ou 6 pessoas, divididas em dois times iguais. No Três Trincas, de 2 a 4 pessoas, cada uma por si. No Poker Texas Hold'em, de 2 a 6 pessoas, até sobrar uma com todas as fichas. Na Cacheta, de 2 a 4 pessoas, até sobrar uma com pontos. No Blackjack, de 1 a 6 pessoas contra a banca, inclusive sozinho. No Mau-Mau, de 2 a 5 pessoas, até alguém esvaziar a mão. No Espadas, sempre 4 pessoas em duas duplas, até uma dupla chegar a 300 pontos.",
+      "No Rouba Monte, de 2 a 6 pessoas, cada uma por si. No Truco Paulista e no Truco Mineiro, 2, 4 ou 6 pessoas, divididas em dois times iguais. No Três Trincas, de 2 a 4 pessoas, cada uma por si. No Poker Texas Hold'em, de 2 a 6 pessoas, até sobrar uma com todas as fichas. Na Cacheta, de 2 a 4 pessoas, até sobrar uma com pontos. No Blackjack, de 1 a 6 pessoas contra a banca, inclusive sozinho. No Mau-Mau, de 2 a 5 pessoas, até alguém esvaziar a mão. No Espadas, 2, 4 ou 6 pessoas em dois times iguais, até um time chegar a 300 pontos. Na Paciência, só você.",
   },
   {
     question: "Como convido meus amigos?",
@@ -37,7 +37,7 @@ const QUESTIONS = [
   {
     question: "Dá para mudar o tempo de cada jogada?",
     answer:
-      "Sim. No saguão, o anfitrião escolhe 15, 30 ou 60 segundos por vez. Sem escolha, vale o tempo padrão do jogo.",
+      "Sim. No saguão, o anfitrião escolhe 15, 30 ou 60 segundos por vez. Sem escolha, vale o tempo padrão do jogo. A Paciência não tem tempo por jogada.",
   },
   {
     question: "Posso ajustar sons, animações e o tamanho das cartas?",

@@ -28,6 +28,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   describePlayerCounts,
+  describeTurnTime,
   gameInfo,
   GAMES,
 } from "@/lib/game/domain/catalog"
@@ -113,7 +114,7 @@ function GameOption({
           </Badge>
           <Badge variant="secondary" className="h-6 gap-1 text-xs">
             <Clock aria-hidden className="size-3" />
-            {game.turnSeconds} s por jogada
+            {describeTurnTime(game)}
           </Badge>
           <Badge variant="outline" className="h-6 text-xs">
             {game.mode}
@@ -314,7 +315,7 @@ function SelectorTrigger({
           {game.name}
         </span>
         <span className={cn("text-sm", colors.detail)}>
-          {describePlayerCounts(game)}, {game.turnSeconds} s por jogada
+          {describePlayerCounts(game)}, {describeTurnTime(game).toLowerCase()}
         </span>
       </span>
       <span

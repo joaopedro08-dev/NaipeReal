@@ -16,6 +16,7 @@ export const buildEspadas = (
   bags: [3, 6],
   contracts: [3, 6],
   handNumber: 2,
+  tricksPerHand: 13,
   dealerId: "dora",
   phase: "playing",
   currentPlayerId: "eu",

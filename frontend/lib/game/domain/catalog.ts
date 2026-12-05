@@ -7,7 +7,7 @@ export interface GameInfo {
   readonly playerCounts: readonly number[]
   readonly teamCount: number | null
   readonly deck: string
-  readonly turnSeconds: number
+  readonly turnSeconds: number | null
   readonly mode: string
   readonly highlights: readonly string[]
   readonly sample: readonly Card[]
@@ -48,6 +48,23 @@ export const GAMES: readonly GameInfo[] = [
     ],
     sample: ["4C", "7H", "3D"],
     rulesAnchor: "regras-truco",
+  },
+  {
+    id: "truco-mineiro",
+    name: "Truco Mineiro",
+    tagline: "Manilhas fixas, carta encoberta e mão de dez até 12 pontos.",
+    playerCounts: [2, 4, 6],
+    teamCount: 2,
+    deck: "40 cartas, sem 8, 9 e 10",
+    turnSeconds: 30,
+    mode: "Em times",
+    highlights: [
+      "Zap, 7 de copas, espadilha e pica-fumo são sempre as manilhas",
+      "Da 2ª rodada em diante dá para jogar uma carta encoberta",
+      "Com 10 pontos, o time decide se joga a mão de dez",
+    ],
+    sample: ["4C", "7H", "AS"],
+    rulesAnchor: "regras-truco-mineiro",
   },
   {
     id: "tres-trincas",
@@ -139,20 +156,36 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: "espadas",
     name: "Espadas",
-    tagline:
-      "Dê o lance, cumpra o contrato com seu parceiro e quebre as espadas.",
-    playerCounts: [4],
+    tagline: "Dê o lance, cumpra o contrato do seu time e quebre as espadas.",
+    playerCounts: [2, 4, 6],
     teamCount: 2,
     deck: "52 cartas, espadas são trunfo",
     turnSeconds: 30,
-    mode: "Em duplas",
+    mode: "Em times",
     highlights: [
-      "Cada um diz quantas vazas faz, e a dupla soma o contrato",
+      "Cada um diz quantas vazas faz, e o time soma o contrato",
       "Espadas cortam qualquer naipe, mas só abrem depois de quebradas",
       "Zero vale 100 pontos, e 10 sacos custam 100",
     ],
     sample: ["AS", "KS", "QH"],
     rulesAnchor: "regras-espadas",
+  },
+  {
+    id: "paciencia",
+    name: "Paciência",
+    tagline: "Você contra o baralho: leve as 52 cartas para as fundações.",
+    playerCounts: [1],
+    teamCount: null,
+    deck: "52 cartas",
+    turnSeconds: null,
+    mode: "Para jogar só",
+    highlights: [
+      "Monte colunas descendo e alternando as cores",
+      "Desfaça jogadas e peça dica quando travar",
+      "Sem tempo limite: jogue no seu ritmo",
+    ],
+    sample: ["QS", "JH", "10C"],
+    rulesAnchor: "regras-paciencia",
   },
 ]
 
@@ -179,10 +212,16 @@ export const drawProblem = (
     : "Nenhum jogo aceita essa quantidade de jogadores."
 }
 
+export const describeTurnTime = ({ turnSeconds }: GameInfo): string =>
+  turnSeconds === null ? "Sem tempo por jogada" : `${turnSeconds} s por jogada`
+
+export const describeTurnSetting = ({ turnSeconds }: GameInfo): string =>
+  turnSeconds === null ? "Sem limite" : `${turnSeconds} s, ajustável`
+
 export const describePlayerCounts = ({ playerCounts }: GameInfo): string => {
   const first = playerCounts[0] ?? 0
   const last = playerCounts.at(-1) ?? 0
-  if (first === last) return `${first} jogadores`
+  if (first === last) return first === 1 ? "1 jogador" : `${first} jogadores`
   const consecutive = last - first + 1 === playerCounts.length
   if (consecutive) return `${first} a ${last} jogadores`
   return `${playerCounts.slice(0, -1).join(", ")} ou ${last} jogadores`

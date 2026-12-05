@@ -29,6 +29,7 @@ function Headline({ gameId }: { gameId: GameId }) {
           ease: "expo.out",
           stagger: 0.06,
           delay: 0.1,
+          onComplete: () => split.revert(),
         })
         return () => split.revert()
       })

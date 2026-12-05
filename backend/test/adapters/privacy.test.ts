@@ -4,19 +4,22 @@ import { blackjackAdapter } from "../../src/adapters/socket/games/blackjack/adap
 import { cachetaAdapter } from "../../src/adapters/socket/games/cacheta/adapter.js"
 import { espadasAdapter } from "../../src/adapters/socket/games/espadas/adapter.js"
 import { mauMauAdapter } from "../../src/adapters/socket/games/mau-mau/adapter.js"
+import { pacienciaAdapter } from "../../src/adapters/socket/games/paciencia/adapter.js"
 import { pokerAdapter } from "../../src/adapters/socket/games/poker/adapter.js"
 import { roubaMonteAdapter } from "../../src/adapters/socket/games/rouba-monte/adapter.js"
 import { tresTrincasAdapter } from "../../src/adapters/socket/games/tres-trincas/adapter.js"
-import { trucoAdapter } from "../../src/adapters/socket/games/truco/adapter.js"
+import { trucoAdapter, trucoMineiroAdapter } from "../../src/adapters/socket/games/truco/adapter.js"
 import type { GameAdapter } from "../../src/adapters/socket/game-adapter.js"
 import { blackjackRules } from "../../src/domain/games/blackjack/rules.js"
 import { cachetaRules } from "../../src/domain/games/cacheta/rules.js"
 import { espadasRules } from "../../src/domain/games/espadas/rules.js"
 import { mauMauRules } from "../../src/domain/games/mau-mau/rules.js"
+import type { PacienciaGame } from "../../src/domain/games/paciencia/model.js"
+import { pacienciaRules } from "../../src/domain/games/paciencia/rules.js"
 import { pokerRules } from "../../src/domain/games/poker/rules.js"
 import { roubaMonteRules } from "../../src/domain/games/rouba-monte/rules.js"
 import { tresTrincasRules } from "../../src/domain/games/tres-trincas/rules.js"
-import { trucoRules } from "../../src/domain/games/truco/rules.js"
+import { trucoMineiroRules, trucoRules } from "../../src/domain/games/truco/rules.js"
 import type { AnyGameRules } from "../../src/domain/room/game-rules.js"
 import type { RandomSource } from "../../src/domain/shared/random.js"
 import type { Seat } from "../../src/domain/shared/seat.js"
@@ -39,7 +42,11 @@ const playersOf = (count: number, teams = false): readonly Seat[] =>
     team: teams ? index % 2 : null,
   }))
 
-const startOf = (rules: AnyGameRules, count: number, random: RandomSource): Record<string, unknown> =>
+const startOf = (
+  rules: AnyGameRules,
+  count: number,
+  random: RandomSource
+): Record<string, unknown> =>
   unwrap(rules.start(playersOf(count, rules.teamCount !== null), "p0", random)) as Record<
     string,
     unknown
@@ -56,9 +63,7 @@ const playersHiddenOf = (game: Record<string, unknown>, viewerId: string): reado
     if (record.id === viewerId) return []
     const hands = Array.isArray(record.hands)
       ? record.hands.flatMap((hand) =>
-          hand && typeof hand === "object"
-            ? cardsOf((hand as Record<string, unknown>).cards)
-            : []
+          hand && typeof hand === "object" ? cardsOf((hand as Record<string, unknown>).cards) : []
         )
       : []
     return [...cardsOf(record.hand ?? record.hole), ...hands]
@@ -71,10 +76,7 @@ const cases: readonly HiddenCardsCase[] = [
     rules: roubaMonteRules,
     adapter: roubaMonteAdapter,
     playerCount: 3,
-    hiddenOf: (game, viewerId) => [
-      ...cardsOf(game.deck),
-      ...playersHiddenOf(game, viewerId),
-    ],
+    hiddenOf: (game, viewerId) => [...cardsOf(game.deck), ...playersHiddenOf(game, viewerId)],
     orderOf: (game) => cardsOf(game.deck),
   },
   {
@@ -86,14 +88,19 @@ const cases: readonly HiddenCardsCase[] = [
     orderOf: (game) => cardsOf((game.hand as Record<string, unknown>).table),
   },
   {
+    name: "Truco Mineiro",
+    rules: trucoMineiroRules,
+    adapter: trucoMineiroAdapter,
+    playerCount: 6,
+    hiddenOf: (game, viewerId) => playersHiddenOf(game, viewerId),
+    orderOf: (game) => cardsOf((game.hand as Record<string, unknown>).table),
+  },
+  {
     name: "Três Trincas",
     rules: tresTrincasRules,
     adapter: tresTrincasAdapter,
     playerCount: 3,
-    hiddenOf: (game, viewerId) => [
-      ...cardsOf(game.stock),
-      ...playersHiddenOf(game, viewerId),
-    ],
+    hiddenOf: (game, viewerId) => [...cardsOf(game.stock), ...playersHiddenOf(game, viewerId)],
     orderOf: (game) => cardsOf(game.stock),
   },
   {
@@ -112,10 +119,7 @@ const cases: readonly HiddenCardsCase[] = [
     rules: cachetaRules,
     adapter: cachetaAdapter,
     playerCount: 3,
-    hiddenOf: (game, viewerId) => [
-      ...cardsOf(game.stock),
-      ...playersHiddenOf(game, viewerId),
-    ],
+    hiddenOf: (game, viewerId) => [...cardsOf(game.stock), ...playersHiddenOf(game, viewerId)],
     orderOf: (game) => cardsOf(game.stock),
     publicOf: (game) => [game.vira as string, ...cardsOf(game.discard)],
   },
@@ -136,10 +140,7 @@ const cases: readonly HiddenCardsCase[] = [
     rules: mauMauRules,
     adapter: mauMauAdapter,
     playerCount: 4,
-    hiddenOf: (game, viewerId) => [
-      ...cardsOf(game.stock),
-      ...playersHiddenOf(game, viewerId),
-    ],
+    hiddenOf: (game, viewerId) => [...cardsOf(game.stock), ...playersHiddenOf(game, viewerId)],
     orderOf: (game) => cardsOf(game.stock),
     publicOf: (game) => cardsOf(game.discard),
   },
@@ -148,6 +149,14 @@ const cases: readonly HiddenCardsCase[] = [
     rules: espadasRules,
     adapter: espadasAdapter,
     playerCount: 4,
+    hiddenOf: (game, viewerId) => playersHiddenOf(game, viewerId),
+    orderOf: (game) => cardsOf(game.played),
+  },
+  {
+    name: "Espadas em trios",
+    rules: espadasRules,
+    adapter: espadasAdapter,
+    playerCount: 6,
     hiddenOf: (game, viewerId) => playersHiddenOf(game, viewerId),
     orderOf: (game) => cardsOf(game.played),
   },
@@ -185,5 +194,16 @@ describe("privacidade das visões dos jogos", () => {
       expect(view).not.toHaveProperty("stock")
       if (order.length >= 2) expect(JSON.stringify(view)).not.toContain(order.join(","))
     }
+  })
+})
+
+describe("PA-RN-13 privacidade da Paciência", () => {
+  it("não envia cartas fechadas, o monte nem a ordem do baralho", () => {
+    const game = startOf(pacienciaRules, 1, seededRandom(2028)) as unknown as PacienciaGame
+    const serialized = JSON.stringify(pacienciaAdapter.presenter(game)("p0"))
+    const hidden = [...game.layout.columns.flatMap((column) => column.down), ...game.layout.stock]
+    expect(hidden).toHaveLength(45)
+    for (const card of hidden) expect(serialized).not.toContain(`"${card}"`)
+    expect(serialized).not.toContain(game.layout.stock.slice(0, 3).join(","))
   })
 })

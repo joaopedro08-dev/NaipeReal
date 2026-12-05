@@ -31,6 +31,7 @@ import {
   describeStartProblem,
   drawProblem,
   gameInfo,
+  maxPlayersOf,
 } from "@/lib/game/domain/catalog"
 import { minimumPlayers, readiness } from "@/lib/game/domain/lobby"
 import type { RoomState } from "@/lib/game/domain/types"
@@ -214,6 +215,7 @@ export function LobbyScreen({
   const commands = useRoomCommands()
   const { refusal, busy, startMatch, kickPlayer } = commands
   const viewerIsHost = room.hostId === room.viewerId
+  const solo = maxPlayersOf(gameInfo(room.gameId)) === 1
 
   return (
     <main className="min-h-svh">
@@ -222,9 +224,11 @@ export function LobbyScreen({
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-x-8">
           <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-5">
-            <div className="order-1">
-              <RoomTicket code={room.code} inviteUrl={inviteUrl} />
-            </div>
+            {!solo && (
+              <div className="order-1">
+                <RoomTicket code={room.code} inviteUrl={inviteUrl} />
+              </div>
+            )}
             <Card className="order-3 shadow-lift">
               <CardContent className="flex flex-col gap-5">
                 <GameSection
@@ -241,14 +245,18 @@ export function LobbyScreen({
                   busy={busy}
                   onChange={commands.allowHints}
                 />
-                <Separator />
-                <TurnDurationSetting
-                  chosen={room.turnDurationSeconds}
-                  durationMs={room.turnDurationMs}
-                  editable={viewerIsHost}
-                  busy={busy}
-                  onChange={commands.setTurnDuration}
-                />
+                {room.turnDurationMs !== null && (
+                  <>
+                    <Separator />
+                    <TurnDurationSetting
+                      chosen={room.turnDurationSeconds}
+                      durationMs={room.turnDurationMs}
+                      editable={viewerIsHost}
+                      busy={busy}
+                      onChange={commands.setTurnDuration}
+                    />
+                  </>
+                )}
                 {room.teams && (
                   <>
                     <Separator />

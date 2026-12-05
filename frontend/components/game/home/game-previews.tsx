@@ -470,15 +470,89 @@ function EspadasPreview() {
   )
 }
 
+const MINEIRO_MANILHAS: readonly Card[] = ["4C", "7H", "AS", "7D"]
+const MINEIRO_CALLOUTS = [
+  "Zap manda em tudo",
+  "Pediu TRUCO!",
+  "Carta encoberta",
+  "Mão de dez",
+] as const
+
+function TrucoMineiroPreview() {
+  const [stage, step] = useLoopStep(4, 1500)
+  return (
+    <div ref={stage} className="absolute inset-0">
+      {MINEIRO_MANILHAS.map((card, index) => (
+        <Spot key={card} left={`${23 + index * 18}%`} top="36%">
+          <CardFace
+            card={card}
+            size="flying"
+            style={{ rotate: `${(index - 1.5) * 5}deg` }}
+            className={cn(
+              PREVIEW_CARD,
+              step === 0 && index === 0 && "hint-best"
+            )}
+          />
+        </Spot>
+      ))}
+      <Spot left="50%" top={step >= 2 ? "70%" : "130%"}>
+        <CardBack className={cn(PREVIEW_CARD, "rotate-3")} />
+      </Spot>
+      <span className="absolute bottom-3 left-3 rounded-full bg-felt-deep/80 px-2.5 py-1 text-xs font-semibold ring-1 ring-felt-line">
+        {step === 3 ? "10 a 8" : "Manilhas fixas"}
+      </span>
+      <Callout show>{MINEIRO_CALLOUTS[step] as string}</Callout>
+    </div>
+  )
+}
+
+const PACIENCIA_COLUMN: readonly Card[] = ["KH", "QS", "JD", "10C"]
+const PACIENCIA_CALLOUTS = [
+  "7 colunas",
+  "Desça alternando as cores",
+  "Ás abre a fundação",
+  "52 cartas e você vence",
+] as const
+
+function PacienciaPreview() {
+  const [stage, step] = useLoopStep(4, 1500)
+  return (
+    <div ref={stage} className="absolute inset-0">
+      {PACIENCIA_COLUMN.map((card, index) => (
+        <Spot
+          key={card}
+          left="34%"
+          top={index <= step ? `${30 + index * 13}%` : "130%"}
+        >
+          <CardFace card={card} size="flying" className={PREVIEW_CARD} />
+        </Spot>
+      ))}
+      <Spot left="68%" top="36%">
+        <CardFace
+          card={step >= 2 ? "2S" : "AS"}
+          size="flying"
+          className={cn(PREVIEW_CARD, step >= 2 && "hint-best")}
+        />
+      </Spot>
+      <Spot left="68%" top="70%">
+        <CardBack className={cn(PREVIEW_CARD, "-rotate-3")} />
+      </Spot>
+      <Callout show>{PACIENCIA_CALLOUTS[step] as string}</Callout>
+    </div>
+  )
+}
+
 const PREVIEWS: Readonly<Record<GameId, () => React.ReactNode>> = {
   "rouba-monte": RoubaMontePreview,
   "truco-paulista": TrucoPreview,
+  "truco-mineiro": TrucoMineiroPreview,
   "tres-trincas": TresTrincasPreview,
   "poker-texas-holdem": PokerPreview,
   cacheta: CachetaPreview,
   blackjack: BlackjackPreview,
   "mau-mau": MauMauPreview,
   espadas: EspadasPreview,
+  paciencia: PacienciaPreview,
 }
 
 export function GamePreview({

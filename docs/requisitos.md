@@ -4,12 +4,12 @@ Os códigos RF, RN e RNF citados no código, nos testes e na documentação vêm
 
 O assunto vem dos títulos dos testes e das tabelas de regras em [arquitetura-backend.md](arquitetura-backend.md). Quando um teste ou regra novo citar um código, acrescente a linha aqui.
 
-| Prefixo                                  | Significado                                                                                                       |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `RF`                                     | Requisito funcional: o que a tela ou o servidor fazem                                                             |
-| `RN`                                     | Regra de negócio: a regra do jogo                                                                                 |
-| `RNF`                                    | Requisito não funcional: segurança, desempenho, limpeza                                                           |
-| `TR`, `TT`, `PK`, `CA`, `BJ`, `MM`, `ES` | Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas. Sem prefixo, Rouba Monte e plataforma |
+| Prefixo                                              | Significado                                                                                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RF`                                                 | Requisito funcional: o que a tela ou o servidor fazem                                                                                       |
+| `RN`                                                 | Regra de negócio: a regra do jogo                                                                                                           |
+| `RNF`                                                | Requisito não funcional: segurança, desempenho, limpeza                                                                                     |
+| `TR`, `TM`, `TT`, `PK`, `CA`, `BJ`, `MM`, `ES`, `PA` | Truco Paulista, Truco Mineiro, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau, Espadas e Paciência. Sem prefixo, Rouba Monte e plataforma |
 
 ## Plataforma e Rouba Monte
 
@@ -316,40 +316,118 @@ Sem citação no projeto: MM-RF-05, MM-RF-16, MM-RF-17, MM-RF-18, MM-RN-02, MM-R
 
 Origem: Documento de requisitos do Espadas.
 
-| Código    | Assunto                                        | Verificado em                                                                                  |
-| --------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| ES-RF-01  | catálogo e sorteio com 4 jogadores             | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RF-02  | início exige 4 jogadores                       | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RF-03  | duplas montadas pela plataforma                | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RF-04  | lance e jogada por `game:action`               | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RF-05  | servidor valida toda ação                      | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RF-06  | estado da mesa enviado a todos                 | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RF-07  | cada jogador recebe só a própria mão           | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RF-08  | grade de lances de 0 a 13 com o Zero destacado | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
-| ES-RF-09  | cartas recusadas mostram o motivo              | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
-| ES-RF-10  | dicas só com a visão do jogador                | `backend/test/domain/espadas-hints.test.ts`, `backend/test/integration/espadas-socket.test.ts` |
-| ES-RF-11  | frases do histórico                            | `backend/test/adapters/espadas-messages.test.ts`                                               |
-| ES-RF-12  | resultado da mão por dupla                     | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
-| ES-RF-13  | fim da partida e vencedores                    | `frontend/lib/game/domain/espadas/guide.test.ts`                                               |
-| ES-RF-15  | reconexão                                      | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RF-18  | movimento das cartas na mesa                   | `frontend/lib/game/domain/espadas/flights.test.ts`                                             |
-| ES-RF-20  | relógio do turno e passos automáticos          | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RN-04  | fase de lances                                 | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RN-07  | seguir o naipe                                 | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RN-08  | espadas quebradas                              | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RN-09  | quem vence a vaza                              | `backend/test/domain/espadas.test.ts`, `frontend/lib/game/domain/espadas/guide.test.ts`        |
-| ES-RN-10  | contrato cumprido ou não                       | `backend/test/domain/espadas-scoring.test.ts`                                                  |
-| ES-RN-11  | Zero                                           | `backend/test/domain/espadas-scoring.test.ts`                                                  |
-| ES-RN-13  | sacos                                          | `backend/test/domain/espadas-scoring.test.ts`                                                  |
-| ES-RN-14  | fim da partida                                 | `backend/test/domain/espadas-scoring.test.ts`, `backend/test/domain/espadas.test.ts`           |
-| ES-RN-16  | visibilidade                                   | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RN-17  | estouro do tempo                               | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RN-18  | saída de jogador                               | `backend/test/domain/espadas.test.ts`, `backend/test/integration/espadas-socket.test.ts`       |
-| ES-RN-19  | ritmo da mesa                                  | `backend/test/domain/espadas.test.ts`                                                          |
-| ES-RN-20  | mesa parada                                    | `backend/test/domain/espadas-idle.test.ts`                                                     |
-| ES-RNF-02 | anti-cheat                                     | `backend/test/integration/espadas-socket.test.ts`                                              |
-| ES-RNF-07 | conservação de cartas                          | `backend/test/domain/espadas-simulation.test.ts`                                               |
-| ES-RNF-08 | terminação, inclusive de mesa parada           | `backend/test/domain/espadas-idle.test.ts`, `backend/test/domain/espadas-simulation.test.ts`   |
-| ES-RNF-10 | reconexão segura                               | `backend/test/integration/espadas-socket.test.ts`                                              |
+| Código    | Assunto                                    | Verificado em                                                                                                                                 |
+| --------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ES-RF-01  | catálogo e sorteio com 2, 4 ou 6 jogadores | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RF-02  | início exige 2, 4 ou 6 jogadores           | `backend/test/domain/espadas.test.ts`, `backend/test/domain/espadas-formats.test.ts`                                                          |
+| ES-RF-03  | times montados pela plataforma             | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RF-04  | lance e jogada por `game:action`           | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RF-05  | servidor valida toda ação                  | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RF-06  | estado da mesa enviado a todos             | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RF-07  | cada jogador recebe só a própria mão       | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RF-08  | grade de lances com o Zero destacado       | `frontend/lib/game/domain/espadas/guide.test.ts`, `frontend/lib/game/domain/espadas/teams.test.ts`                                            |
+| ES-RF-09  | cartas recusadas mostram o motivo          | `frontend/lib/game/domain/espadas/guide.test.ts`                                                                                              |
+| ES-RF-10  | dicas só com a visão do jogador            | `backend/test/domain/espadas-hints.test.ts`, `backend/test/integration/espadas-socket.test.ts`, `backend/test/domain/espadas-formats.test.ts` |
+| ES-RF-11  | frases do histórico                        | `backend/test/adapters/espadas-messages.test.ts`, `backend/test/domain/espadas-formats.test.ts`                                               |
+| ES-RF-12  | resultado da mão por time                  | `frontend/lib/game/domain/espadas/guide.test.ts`                                                                                              |
+| ES-RF-13  | fim da partida e vencedores                | `frontend/lib/game/domain/espadas/guide.test.ts`, `frontend/lib/game/domain/espadas/teams.test.ts`                                            |
+| ES-RF-15  | reconexão                                  | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RF-18  | movimento das cartas na mesa               | `frontend/lib/game/domain/espadas/flights.test.ts`                                                                                            |
+| ES-RF-20  | relógio do turno e passos automáticos      | `backend/test/domain/espadas.test.ts`                                                                                                         |
+| ES-RN-02  | cartas por formato e baralho dos trios     | `backend/test/domain/espadas-formats.test.ts`                                                                                                 |
+| ES-RN-04  | fase de lances                             | `backend/test/domain/espadas.test.ts`, `backend/test/domain/espadas-formats.test.ts`                                                          |
+| ES-RN-07  | seguir o naipe                             | `backend/test/domain/espadas.test.ts`                                                                                                         |
+| ES-RN-08  | espadas quebradas                          | `backend/test/domain/espadas.test.ts`                                                                                                         |
+| ES-RN-09  | quem vence a vaza                          | `backend/test/domain/espadas.test.ts`, `frontend/lib/game/domain/espadas/guide.test.ts`                                                       |
+| ES-RN-10  | contrato cumprido ou não                   | `backend/test/domain/espadas-scoring.test.ts`                                                                                                 |
+| ES-RN-11  | Zero                                       | `backend/test/domain/espadas-scoring.test.ts`                                                                                                 |
+| ES-RN-13  | sacos                                      | `backend/test/domain/espadas-scoring.test.ts`                                                                                                 |
+| ES-RN-14  | fim da partida                             | `backend/test/domain/espadas-scoring.test.ts`, `backend/test/domain/espadas.test.ts`                                                          |
+| ES-RN-16  | visibilidade                               | `backend/test/domain/espadas.test.ts`                                                                                                         |
+| ES-RN-17  | estouro do tempo                           | `backend/test/domain/espadas.test.ts`                                                                                                         |
+| ES-RN-18  | saída de jogador                           | `backend/test/domain/espadas.test.ts`, `backend/test/integration/espadas-socket.test.ts`                                                      |
+| ES-RN-19  | ritmo da mesa                              | `backend/test/domain/espadas.test.ts`                                                                                                         |
+| ES-RN-20  | mesa parada                                | `backend/test/domain/espadas-idle.test.ts`                                                                                                    |
+| ES-RNF-02 | anti-cheat                                 | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
+| ES-RNF-07 | conservação de cartas                      | `backend/test/domain/espadas-simulation.test.ts`                                                                                              |
+| ES-RNF-08 | terminação, inclusive de mesa parada       | `backend/test/domain/espadas-idle.test.ts`, `backend/test/domain/espadas-simulation.test.ts`                                                  |
+| ES-RNF-10 | reconexão segura                           | `backend/test/integration/espadas-socket.test.ts`                                                                                             |
 
-Sem citação no projeto: ES-RF-14, ES-RF-16, ES-RF-17, ES-RF-19, ES-RN-01, ES-RN-02, ES-RN-03, ES-RN-05, ES-RN-06, ES-RN-12, ES-RN-15, ES-RNF-01, ES-RNF-03, ES-RNF-04, ES-RNF-05, ES-RNF-06, ES-RNF-09, ES-RNF-11, ES-RNF-12, ES-RNF-13.
+Sem citação no projeto: ES-RF-14, ES-RF-16, ES-RF-17, ES-RF-19, ES-RN-01, ES-RN-03, ES-RN-05, ES-RN-06, ES-RN-12, ES-RN-15, ES-RNF-01, ES-RNF-03, ES-RNF-04, ES-RNF-05, ES-RNF-06, ES-RNF-09, ES-RNF-11, ES-RNF-12, ES-RNF-13.
+
+## Truco Mineiro
+
+Origem: Documento de requisitos do Truco Mineiro. O motor é o do Truco Paulista com outra variante, então parte das regras comuns é verificada nos testes do Paulista.
+
+| Código   | Assunto                           | Verificado em                                                                                                                                  |
+| -------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| TM-RF-01 | distribuição de 3 cartas sem vira | `backend/test/integration/truco-socket.test.ts`, `backend/test/domain/truco-mineiro.test.ts`                                                   |
+| TM-RF-02 | jogar carta aberta                | `backend/test/integration/truco-socket.test.ts`                                                                                                |
+| TM-RF-03 | jogar carta encoberta             | `backend/test/integration/truco-socket.test.ts`, `backend/test/domain/truco-mineiro.test.ts`, `frontend/lib/game/domain/truco/mineiro.test.ts` |
+| TM-RF-04 | pedido com o próximo valor        | `backend/test/integration/truco-socket.test.ts`                                                                                                |
+| TM-RF-05 | responder ao pedido               | `backend/test/integration/truco-socket.test.ts`                                                                                                |
+| TM-RF-06 | fechamento de rodada e mão        | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RF-07 | placar, valor da mão e rodadas    | `backend/test/integration/truco-socket.test.ts`                                                                                                |
+| TM-RF-08 | mão de dez                        | `backend/test/domain/truco-mineiro.test.ts`, `frontend/lib/game/domain/truco/mineiro.test.ts`                                                  |
+| TM-RF-09 | mão de ferro                      | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RF-10 | times formados ou sorteados       | `backend/test/integration/truco-socket.test.ts`, `frontend/lib/game/domain/truco/mineiro.test.ts`                                              |
+| TM-RF-11 | tela final                        | `backend/test/domain/truco.test.ts`                                                                                                            |
+| TM-RF-12 | limite de tempo da vez            | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RF-13 | frases do histórico               | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RF-14 | régua de força com as manilhas    | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RF-15 | dicas da vez                      | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-01 | jogadores e times                 | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-02 | 40 cartas, 3 para cada, sem vira  | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-03 | força das cartas e manilhas fixas | `backend/test/domain/truco-mineiro.test.ts`, `frontend/lib/game/domain/truco/mineiro.test.ts`                                                  |
+| TM-RN-04 | quem abre cada mão                | `backend/test/domain/truco.test.ts`                                                                                                            |
+| TM-RN-05 | rodadas e mão                     | `backend/test/domain/truco.test.ts`                                                                                                            |
+| TM-RN-06 | empates                           | `backend/test/domain/truco.test.ts`, `backend/test/domain/truco-mineiro.test.ts`                                                               |
+| TM-RN-07 | quem abre depois do empate        | `backend/test/domain/truco.test.ts`                                                                                                            |
+| TM-RN-08 | carta encoberta                   | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-09 | valores da mão                    | `backend/test/domain/truco.test.ts`                                                                                                            |
+| TM-RN-10 | pedidos de aumento                | `backend/test/domain/truco.test.ts`                                                                                                            |
+| TM-RN-11 | resposta ao pedido                | `backend/test/domain/truco.test.ts`                                                                                                            |
+| TM-RN-12 | mão de dez                        | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-13 | mão de ferro                      | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-14 | fim da partida em 12              | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-15 | visão de cada jogador             | `backend/test/adapters/privacy.test.ts`                                                                                                        |
+| TM-RN-16 | saída de jogador                  | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+| TM-RN-17 | estouro de tempo                  | `backend/test/domain/truco-mineiro.test.ts`                                                                                                    |
+
+## Paciência
+
+Origem: Documento de requisitos da Paciência. É a Paciência clássica (Klondike), para um jogador.
+
+| Código   | Assunto                                   | Verificado em                                                                                                                                    |
+| -------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PA-RF-01 | distribuir as cartas                      | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RF-02 | mover cartas, com recusa explicada        | `backend/test/domain/paciencia.test.ts`, `backend/test/integration/paciencia-socket.test.ts`                                                     |
+| PA-RF-03 | mover com toque ou clique                 | `backend/test/domain/paciencia.test.ts`, `frontend/lib/game/domain/paciencia/guide.test.ts`                                                      |
+| PA-RF-04 | comprar e reciclar                        | `backend/test/domain/paciencia.test.ts`, `frontend/lib/game/domain/paciencia/guide.test.ts`                                                      |
+| PA-RF-05 | virar a carta descoberta                  | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RF-06 | tela de vitória                           | `backend/test/domain/paciencia.test.ts`, `frontend/lib/game/domain/paciencia/guide.test.ts`                                                      |
+| PA-RF-07 | nova partida e desistir                   | `backend/test/domain/paciencia.test.ts`, `backend/test/integration/paciencia-socket.test.ts`                                                     |
+| PA-RF-08 | desfazer a última jogada                  | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RF-09 | contador de movimentos e tempo            | `backend/test/domain/paciencia.test.ts`, `frontend/lib/game/domain/paciencia/guide.test.ts`                                                      |
+| PA-RF-11 | completar sozinho                         | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RF-12 | destacar os destinos válidos              | `backend/test/domain/paciencia.test.ts`, `frontend/lib/game/domain/paciencia/guide.test.ts`                                                      |
+| PA-RF-13 | avisar quando não há jogadas              | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RF-14 | dica da próxima jogada                    | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-01 | um jogador                                | `backend/test/domain/paciencia.test.ts`, `backend/test/integration/paciencia-socket.test.ts`, `frontend/lib/game/domain/paciencia/guide.test.ts` |
+| PA-RN-02 | 52 cartas                                 | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-03 | preparação da mesa                        | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-04 | sequência decrescente alternando as cores | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-05 | mover cartas e sequências                 | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-06 | coluna vazia só recebe K                  | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-07 | fundações                                 | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-08 | virar a carta descoberta                  | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-09 | comprar 1 carta                           | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-10 | reciclar o descarte                       | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-11 | vitória                                   | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-12 | aviso sem jogadas                         | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-13 | cartas fechadas ficam no servidor         | `backend/test/adapters/privacy.test.ts`, `backend/test/domain/paciencia.test.ts`                                                                 |
+| PA-RN-14 | sem tempo por jogada                      | `backend/test/domain/paciencia.test.ts`, `backend/test/integration/paciencia-socket.test.ts`, `frontend/lib/game/domain/paciencia/guide.test.ts` |
+| PA-RN-15 | contador de movimentos e desfazer         | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+| PA-RN-16 | sair descarta a partida                   | `backend/test/domain/paciencia.test.ts`                                                                                                          |
+
+Sem citação no projeto: PA-RF-10.

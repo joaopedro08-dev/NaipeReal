@@ -5,12 +5,14 @@ import type { TrucoRank } from "./cards.js"
 export type { PlayerId }
 
 export const TRUCO_ID = "truco-paulista"
+export const MINEIRO_ID = "truco-mineiro"
 export const PLAYER_COUNTS = [2, 4, 6] as const
 export const TEAM_COUNT = 2
 export const HAND_SIZE = 3
 export const ROUNDS_PER_HAND = 3
 export const WINNING_SCORE = 12
 export const ELEVEN = 11
+export const TEN = 10
 export const ELEVEN_HAND_STAKE = 3
 export const ELEVEN_RUN_POINTS = 1
 export const STAKES = [1, 3, 6, 9, 12] as const
@@ -18,10 +20,24 @@ export const TURN_DURATION_MS = 30_000
 export const EVENT_LOG_LIMIT = 200
 
 export type TeamIndex = 0 | 1
+export type TrucoVariant = "paulista" | "mineiro"
 export type Stake = (typeof STAKES)[number]
 export type HandMode = "normal" | "eleven" | "iron"
 export type RoundResult = TeamIndex | "tie"
 export type Scores = readonly [number, number]
+
+export type TrucoKind = typeof TRUCO_ID | typeof MINEIRO_ID
+
+export interface VariantRules {
+  readonly kind: TrucoKind
+  readonly decisionScore: number
+  readonly turnsVira: boolean
+}
+
+export const VARIANTS: Readonly<Record<TrucoVariant, VariantRules>> = {
+  paulista: { kind: TRUCO_ID, decisionScore: ELEVEN, turnsVira: true },
+  mineiro: { kind: MINEIRO_ID, decisionScore: TEN, turnsVira: false },
+}
 
 export interface TrucoPlayer {
   readonly id: PlayerId
@@ -44,8 +60,8 @@ export interface RaiseRequest {
 export interface Hand {
   readonly number: number
   readonly mode: HandMode
-  readonly vira: Card
-  readonly manilha: TrucoRank
+  readonly vira: Card | null
+  readonly manilha: TrucoRank | null
   readonly openerId: PlayerId
   readonly roundOpenerId: PlayerId
   readonly currentPlayerId: PlayerId
@@ -88,7 +104,7 @@ export type TrucoEvent =
   | {
       readonly type: "handDealt"
       readonly number: number
-      readonly vira: Card
+      readonly vira: Card | null
       readonly mode: HandMode
     }
   | { readonly type: "played"; readonly playerId: PlayerId; readonly card: Card }
@@ -107,6 +123,7 @@ export type TrucoEvent =
 export type TrucoEndReason = "score" | "abandoned"
 
 export interface TrucoGame {
+  readonly variant: TrucoVariant
   readonly nicknames: Readonly<Record<PlayerId, string>>
   readonly players: readonly TrucoPlayer[]
   readonly scores: Scores

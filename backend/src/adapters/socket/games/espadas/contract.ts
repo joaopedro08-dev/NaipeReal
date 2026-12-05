@@ -24,6 +24,7 @@ export interface EspadasStateDto {
   readonly bags: Scores
   readonly contracts: Scores
   readonly handNumber: number
+  readonly tricksPerHand: number
   readonly dealerId: PlayerId
   readonly phase: Phase
   readonly currentPlayerId: PlayerId

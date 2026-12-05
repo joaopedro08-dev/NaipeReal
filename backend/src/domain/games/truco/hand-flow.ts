@@ -34,12 +34,12 @@ export const handOutcome = (rounds: readonly RoundResult[]): HandOutcome => {
 
 export const COVERED_STRENGTH = -1
 
-export const strengthOfPlay = (played: PlayedCard, manilha: TrucoRank): number =>
+export const strengthOfPlay = (played: PlayedCard, manilha: TrucoRank | null): number =>
   played.covered ? COVERED_STRENGTH : strengthOf(played.card, manilha)
 
 export const resolveRound = (
   table: readonly PlayedCard[],
-  manilha: TrucoRank,
+  manilha: TrucoRank | null,
   teamOfPlayer: (playerId: PlayerId) => TeamIndex
 ): RoundVerdict => {
   const best = Math.max(...table.map((played) => strengthOfPlay(played, manilha)))
@@ -55,6 +55,9 @@ const addPoints = (scores: Scores, team: TeamIndex, points: number): Scores => {
   return team === 0 ? [capped, scores[1]] : [scores[0], capped]
 }
 
+const awardFor = (game: TrucoGame, team: TeamIndex, points: number): number =>
+  game.hand.mode === "iron" ? WINNING_SCORE - game.scores[team] : points
+
 export const closeHand = (
   game: TrucoGame,
   winnerTeam: TeamIndex | null,
@@ -63,8 +66,8 @@ export const closeHand = (
   random: RandomSource,
   runner: RunnerHand | null = null
 ): TrucoGame => {
-  const scores = winnerTeam === null ? game.scores : addPoints(game.scores, winnerTeam, points)
-  const awarded = winnerTeam === null ? 0 : points
+  const awarded = winnerTeam === null ? 0 : awardFor(game, winnerTeam, points)
+  const scores = winnerTeam === null ? game.scores : addPoints(game.scores, winnerTeam, awarded)
   const closed = withEvents(
     {
       ...game,

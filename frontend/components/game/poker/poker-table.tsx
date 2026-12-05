@@ -52,7 +52,7 @@ export function PokerTable({
   )
 
   return (
-    <div className="relative mx-auto h-full max-h-[36rem] min-h-[15rem] w-full max-w-[52rem] lg:aspect-[16/10] lg:h-auto lg:max-h-full">
+    <div className="relative mx-auto h-full max-h-[36rem] min-h-[15rem] w-full max-w-[52rem] lg:aspect-[16/10] lg:h-auto lg:max-h-full short:h-[21rem] short:shrink-0">
       <div className="poker-felt absolute inset-x-[8%] inset-y-[13%]">
         <div className="poker-felt-line absolute inset-[7%]" />
         <span

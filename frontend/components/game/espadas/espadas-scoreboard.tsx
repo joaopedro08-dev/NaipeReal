@@ -58,7 +58,7 @@ function TeamTile({ game, team }: { game: EspadasState; team: TeamIndex }) {
     <div
       data-team={team}
       className={cn(
-        "relative flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-lg bg-felt px-3 py-2 ring-2",
+        "relative flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-lg bg-felt px-3 py-2 ring-2 short:gap-0.5 short:py-1",
         tone.ring,
         mine && "bg-felt-glow"
       )}
@@ -73,7 +73,7 @@ function TeamTile({ game, team }: { game: EspadasState; team: TeamIndex }) {
           initial={{ scale: 1.7, y: -6, color: "var(--gold)" }}
           animate={{ scale: 1, y: 0, color: "var(--felt-foreground)" }}
           transition={{ type: "spring", stiffness: 420, damping: 14 }}
-          className="font-heading text-2xl leading-none font-bold tabular-nums"
+          className="font-heading text-2xl leading-none font-bold tabular-nums short:text-lg"
         >
           {score}
         </m.span>
@@ -107,7 +107,7 @@ export function EspadasScoreboard({ game }: { game: EspadasState }) {
   return (
     <section
       aria-label="Placar"
-      className="flex items-stretch gap-2 border-b border-felt-line bg-felt-deep px-3 py-2"
+      className="flex items-stretch gap-2 border-b border-felt-line bg-felt-deep px-3 py-2 short:py-1"
     >
       {TEAMS.map((team) => (
         <TeamTile key={team} game={game} team={team} />

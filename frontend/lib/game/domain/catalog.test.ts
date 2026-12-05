@@ -20,19 +20,24 @@ const players = (count: number): readonly RoomPlayer[] =>
   }))
 
 describe("RF-25 catálogo de jogos", () => {
-  it("lista os oito jogos com o número de jogadores", () => {
+  it("lista os jogos com o número de jogadores", () => {
     expect(GAMES.map((game) => game.id)).toEqual([
       "rouba-monte",
       "truco-paulista",
+      "truco-mineiro",
       "tres-trincas",
       "poker-texas-holdem",
       "cacheta",
       "blackjack",
       "mau-mau",
       "espadas",
+      "paciencia",
     ])
+    expect(describePlayerCounts(gameInfo("paciencia"))).toBe("1 jogador")
     expect(describePlayerCounts(gameInfo("mau-mau"))).toBe("2 a 5 jogadores")
-    expect(describePlayerCounts(gameInfo("espadas"))).toBe("4 jogadores")
+    expect(describePlayerCounts(gameInfo("espadas"))).toBe(
+      "2, 4 ou 6 jogadores"
+    )
     expect(describePlayerCounts(gameInfo("blackjack"))).toBe("1 a 6 jogadores")
     expect(describePlayerCounts(gameInfo("cacheta"))).toBe("2 a 4 jogadores")
     expect(describePlayerCounts(gameInfo("poker-texas-holdem"))).toBe(
@@ -76,9 +81,13 @@ describe("RF-25 catálogo de jogos", () => {
 
 describe("sorteio de jogos", () => {
   it("só sorteia quando outro jogo além do atual aceita a mesa", () => {
-    expect(gamesForPlayers(1).map((game) => game.id)).toEqual(["blackjack"])
-    expect(drawProblem(1, "blackjack")).toBe(
-      "Com 1 jogador, só Blackjack serve. O sorteio volta quando entrar mais gente."
+    expect(gamesForPlayers(1).map((game) => game.id)).toEqual([
+      "blackjack",
+      "paciencia",
+    ])
+    expect(drawProblem(1, "blackjack")).toBeNull()
+    expect(drawProblem(7, "rouba-monte")).toBe(
+      "Nenhum jogo aceita essa quantidade de jogadores."
     )
     expect(drawProblem(1, "rouba-monte")).toBeNull()
     expect(drawProblem(2, "rouba-monte")).toBeNull()

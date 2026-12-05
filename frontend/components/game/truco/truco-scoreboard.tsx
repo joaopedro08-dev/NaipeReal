@@ -67,13 +67,13 @@ export function TrucoScoreboard({ game }: { game: TrucoState }) {
   return (
     <section
       aria-label="Placar"
-      className="flex flex-col gap-2 border-b border-felt-line bg-felt-deep px-3 py-2"
+      className="flex flex-col gap-2 border-b border-felt-line bg-felt-deep px-3 py-2 short:flex-row short:items-center short:py-1.5"
     >
-      <div className="flex items-stretch gap-2">
+      <div className="flex items-stretch gap-2 short:min-w-0 short:flex-1">
         <TeamScore game={game} team={0} />
         <TeamScore game={game} team={1} />
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-sm short:flex-nowrap">
         <m.span
           key={game.stake}
           initial={{ scale: 1.5, rotate: -6 }}

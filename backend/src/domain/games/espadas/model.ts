@@ -4,10 +4,11 @@ import type { PlayerId } from "../../shared/seat.js"
 export type { PlayerId }
 
 export const ESPADAS_ID = "espadas"
-export const PLAYER_COUNTS = [4] as const
+export const PLAYER_COUNTS = [2, 4, 6] as const
 export const TEAM_COUNT = 2
 export const HAND_SIZE = 13
-export const MAX_BID = 13
+export const TRIO_TABLE = 6
+export const TRIO_HAND_SIZE = 8
 export const TARGET_SCORE = 300
 export const POINTS_PER_TRICK = 10
 export const OVERTRICK_POINTS = 1
@@ -17,6 +18,9 @@ export const BAG_PENALTY = 100
 export const TURN_DURATION_MS = 30_000
 export const EVENT_LOG_LIMIT = 200
 export const IDLE_HAND_LIMIT = 3
+
+export const handSizeFor = (playerCount: number): number =>
+  playerCount === TRIO_TABLE ? TRIO_HAND_SIZE : HAND_SIZE
 
 export type TeamIndex = 0 | 1
 export type Scores = readonly [number, number]

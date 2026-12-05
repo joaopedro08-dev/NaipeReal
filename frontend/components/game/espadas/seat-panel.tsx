@@ -5,7 +5,7 @@ import { Crown, WifiOff } from "lucide-react"
 import { CardBack } from "@/components/game/cards/card-face"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { Badge } from "@/components/ui/badge"
-import { bidBadge } from "@/lib/game/domain/espadas/guide"
+import { bidBadge, seatScore } from "@/lib/game/domain/espadas/guide"
 import type {
   EspadasPlayer,
   EspadasState,
@@ -46,6 +46,39 @@ function BidLine({ player }: { player: EspadasPlayer }) {
   )
 }
 
+function CompactBidLine({
+  player,
+  cards,
+}: {
+  player: EspadasPlayer
+  cards: string | null
+}) {
+  const nil = player.bid === 0
+  return (
+    <p
+      className={cn(
+        "text-xs text-felt-muted tabular-nums sm:hidden",
+        nil && (player.tricks > 0 ? "font-semibold text-rose-300" : "text-gold")
+      )}
+    >
+      {seatScore(player.bid, player.tricks)}
+      {cards && <span className="sr-only">, {cards}</span>}
+    </p>
+  )
+}
+
+function Dealer() {
+  return (
+    <span
+      title="Carteador"
+      aria-label="carteador"
+      className="absolute -right-2 -bottom-1.5 grid size-3.5 place-items-center rounded-full bg-felt-line font-heading text-[0.6rem] font-bold text-felt-foreground ring-1 ring-felt-deep"
+    >
+      D
+    </span>
+  )
+}
+
 export function SeatPanel({
   game,
   player,
@@ -72,43 +105,42 @@ export function SeatPanel({
       data-player={player.nickname}
       data-anchor={playerAnchor(player.id)}
       className={cn(
-        "flex min-w-0 flex-col gap-1.5 rounded-xl bg-felt-deep/90 p-2 ring-1 transition-shadow",
+        "relative flex min-w-0 flex-col gap-1.5 rounded-xl bg-felt-deep/90 p-2 ring-1 transition-shadow",
         ally ? "ring-sky-400/60" : "ring-rose-400/60",
         current && "suggest-pulse shadow-[0_0_0_2px_var(--gold)]",
         className
       )}
     >
       <div className="flex min-w-0 items-center gap-1.5">
-        <PlayerAvatar
-          playerId={player.id}
-          nickname={player.nickname}
-          size="sm"
-        />
+        <span data-landing className="relative inline-flex shrink-0">
+          <PlayerAvatar
+            playerId={player.id}
+            nickname={player.nickname}
+            size="sm"
+          />
+          {dealer && <Dealer />}
+        </span>
         <span className="min-w-0 truncate text-sm font-semibold">
           {mine ? "Você" : player.nickname}
         </span>
-        {dealer && (
-          <span
-            title="Carteador"
-            aria-label="carteador"
-            className="grid size-5 shrink-0 place-items-center rounded-full bg-felt-line font-heading text-[0.65rem] font-bold text-felt-foreground"
-          >
-            D
-          </span>
-        )}
         {!connected && (
           <WifiOff aria-label="caiu" className="size-3.5 shrink-0" />
         )}
       </div>
-      <BidLine player={player} />
-      <div className="flex min-h-6 items-center justify-between gap-1">
+      <CompactBidLine
+        player={player}
+        cards={mine ? null : plural(player.handSize, "carta", "cartas")}
+      />
+      <div className="max-sm:hidden">
+        <BidLine player={player} />
+      </div>
+      <div className="flex min-h-6 items-center justify-between gap-1 max-sm:absolute max-sm:-top-2 max-sm:right-1 max-sm:min-h-0">
         {mine ? (
-          <span data-landing className="block h-6 w-6" />
+          <span className="block h-6 w-6 max-sm:hidden" />
         ) : (
           <span
-            data-landing
             aria-label={plural(player.handSize, "carta", "cartas")}
-            className="flex h-6 items-end pl-1.5"
+            className="flex h-6 items-end pl-1.5 max-sm:hidden"
           >
             {Array.from({ length: backs }, (_, index) => (
               <span key={index} data-deal className="-ml-2 block">

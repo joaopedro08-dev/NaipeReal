@@ -5,6 +5,7 @@ import { CardBack, CardFace } from "@/components/game/cards/card-face"
 import { PlayerAvatar } from "@/components/game/room/player-avatar"
 import { Badge } from "@/components/ui/badge"
 import { cardName, rankName } from "@/lib/game/domain/cards"
+import { FIXED_MANILHAS } from "@/lib/game/domain/truco/cards"
 import { describeRound, stakeName } from "@/lib/game/domain/truco/guide"
 import { nicknameOf, seatsFromViewer } from "@/lib/game/domain/truco/teams"
 import type {
@@ -13,6 +14,7 @@ import type {
   TrucoPlayer,
   TrucoState,
 } from "@/lib/game/domain/truco/types"
+import { trucoWords } from "@/lib/game/domain/truco/variant"
 import type { Card, PlayerId } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
 
@@ -22,9 +24,13 @@ const SLOT_BOX = "h-16 w-12 lg:h-20 lg:w-14"
 
 export const playedCardLayoutId = (card: Card): string => `truco-carta-${card}`
 
-const describePlay = (label: string, play: PlayedCard): string => {
-  if (!play.card) return `${label}: carta escondida`
-  const hidden = play.covered ? ", escondida" : ""
+const describePlay = (
+  label: string,
+  play: PlayedCard,
+  covered: string
+): string => {
+  if (!play.card) return `${label}: carta ${covered}`
+  const hidden = play.covered ? `, ${covered}` : ""
   return `${label}: ${cardName(play.card)}${hidden}`
 }
 
@@ -60,10 +66,12 @@ function PlayedFace({ play }: { play: PlayedCard }) {
 function PlayedSlot({
   play,
   label,
+  covered,
   winner,
 }: {
   play: PlayedCard | null
   label: string
+  covered: string
   winner: boolean
 }) {
   return (
@@ -78,7 +86,7 @@ function PlayedSlot({
             key={`${play.playerId}:${play.card ?? "escondida"}`}
             layoutId={play.card ? playedCardLayoutId(play.card) : undefined}
             role="img"
-            aria-label={describePlay(label, play)}
+            aria-label={describePlay(label, play, covered)}
             className={cn(
               "absolute inset-0 rounded-lg",
               winner && "ring-4 ring-gold"
@@ -179,6 +187,73 @@ function TableCaption({
   )
 }
 
+function ViraPile({ game, dealing }: { game: TrucoState; dealing: boolean }) {
+  if (game.vira === null || game.manilha === null) {
+    return <FixedManilhas dealing={dealing} />
+  }
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <span className="text-xs font-semibold text-felt-muted">Vira</span>
+      {dealing ? (
+        <ShufflingDeck />
+      ) : (
+        <m.div
+          key={game.handNumber}
+          role="img"
+          aria-label={`Vira: ${cardName(game.vira)}`}
+          initial={{ rotateY: 90, y: -20, opacity: 0 }}
+          animate={{ rotateY: 0, y: 0, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+        >
+          <CardFace card={game.vira} size="pile" />
+        </m.div>
+      )}
+      <span className="text-sm font-semibold">
+        {dealing ? (
+          "Embaralhando..."
+        ) : (
+          <>
+            Manilha: <span className="text-gold">{rankName(game.manilha)}</span>
+          </>
+        )}
+      </span>
+    </div>
+  )
+}
+
+const STRONGEST_FIRST = [...FIXED_MANILHAS].reverse()
+
+function FixedManilhas({ dealing }: { dealing: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <span className="text-xs font-semibold text-felt-muted">
+        Manilhas fixas
+      </span>
+      {dealing ? (
+        <ShufflingDeck />
+      ) : (
+        <ol
+          aria-label="Manilhas fixas, da mais forte à mais fraca"
+          className="flex gap-1"
+        >
+          {STRONGEST_FIRST.map((card) => (
+            <li key={card} role="img" aria-label={cardName(card)}>
+              <CardFace
+                card={card}
+                size="pile"
+                className="h-16 w-11 ring-1 ring-gold/70 lg:h-20 lg:w-14"
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+      <span className="text-sm font-semibold">
+        {dealing ? "Embaralhando..." : "Da mais forte à mais fraca"}
+      </span>
+    </div>
+  )
+}
+
 function SeatSpot({
   game,
   player,
@@ -201,7 +276,7 @@ function SeatSpot({
     <m.li
       layout="position"
       className={cn(
-        "flex flex-col items-center gap-1.5 rounded-lg border-2 bg-felt-deep/70 p-2 text-center transition-shadow",
+        "flex min-w-0 flex-col items-center gap-1.5 rounded-lg border-2 bg-felt-deep/70 p-1.5 text-center transition-shadow sm:p-2",
         TEAM_BORDERS[player.team],
         acting && "suggest-pulse ring-2 ring-gold"
       )}
@@ -223,15 +298,19 @@ function SeatSpot({
         play={play}
         winner={winner}
         label={`Carta de ${player.nickname}`}
+        covered={trucoWords(game.kind).covered}
       />
       {partnerCards && !dealing ? (
-        <ul aria-label={`Cartas de ${player.nickname}`} className="flex gap-1">
+        <ul
+          aria-label={`Cartas de ${player.nickname}`}
+          className="flex -space-x-1 sm:space-x-1"
+        >
           {partnerCards.map((card) => (
             <li key={card} role="img" aria-label={cardName(card)}>
               <CardFace
                 card={card}
                 size="pile"
-                className="h-12 w-9 lg:h-12 lg:w-9"
+                className="h-10 w-7 sm:h-12 sm:w-9 lg:h-12 lg:w-9"
               />
             </li>
           ))}
@@ -279,7 +358,7 @@ export function TrucoTable({
       <ul
         className={cn(
           "grid gap-2",
-          others.length === 1 ? "grid-cols-1" : "grid-cols-3 max-sm:grid-cols-2"
+          others.length === 1 ? "grid-cols-1" : "grid-cols-3"
         )}
       >
         {others.map((player) => (
@@ -297,34 +376,8 @@ export function TrucoTable({
 
       <TableCaption game={game} held={held} />
 
-      <div className="flex items-end justify-center gap-6">
-        <div className="flex flex-col items-center gap-1">
-          <span className="text-xs font-semibold text-felt-muted">Vira</span>
-          {dealing ? (
-            <ShufflingDeck />
-          ) : (
-            <m.div
-              key={game.handNumber}
-              role="img"
-              aria-label={`Vira: ${cardName(game.vira)}`}
-              initial={{ rotateY: 90, y: -20, opacity: 0 }}
-              animate={{ rotateY: 0, y: 0, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 18 }}
-            >
-              <CardFace card={game.vira} size="pile" />
-            </m.div>
-          )}
-          <span className="text-sm font-semibold">
-            {dealing ? (
-              "Embaralhando..."
-            ) : (
-              <>
-                Manilha:{" "}
-                <span className="text-gold">{rankName(game.manilha)}</span>
-              </>
-            )}
-          </span>
-        </div>
+      <div className="flex flex-wrap items-end justify-center gap-x-6 gap-y-3">
+        <ViraPile game={game} dealing={dealing} />
         <div className="flex flex-col items-center gap-1">
           <span className="text-xs font-semibold text-felt-muted">
             Sua carta
@@ -333,6 +386,7 @@ export function TrucoTable({
             play={playedBy.get(viewerId) ?? null}
             winner={winnerId === viewerId}
             label="Sua carta na rodada"
+            covered={trucoWords(game.kind).covered}
           />
         </div>
       </div>

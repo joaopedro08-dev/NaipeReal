@@ -32,3 +32,38 @@ export const TRUCO_RULE_SECTIONS = [
     text: "Cada jogada ou resposta tem 30 segundos. Se o tempo acabar, o sistema joga uma carta aleatória; se era uma resposta, o time corre. Quem sai da partida pelo botão faz o próprio time perder.",
   },
 ] as const
+
+export const TRUCO_MINEIRO_RULE_SECTIONS = [
+  {
+    title: "Objetivo",
+    text: "Vence o primeiro time a chegar a 12 pontos. Com 2 jogadores cada um joga por si; com 4 são duas duplas e com 6, dois trios, sentados alternados.",
+  },
+  {
+    title: "Cartas e manilhas fixas",
+    text: "O baralho tem 40 cartas, sem 8, 9 e 10, e não há vira. As manilhas são sempre as mesmas, da mais forte à mais fraca: o 4 de paus (zap), o 7 de copas, o ás de espadas (espadilha) e o 7 de ouros (pica-fumo). Depois vêm 3, 2, ás, K, J, Q, 7, 6, 5 e 4.",
+  },
+  {
+    title: "Rodadas e mão",
+    text: "Cada um recebe 3 cartas. Em cada rodada todos jogam uma carta, e vence o time da carta mais forte; quem a jogou abre a próxima. Ganha a mão quem vencer 2 rodadas.",
+  },
+  {
+    title: "Empates",
+    text: "Cartas comuns de mesmo valor empatam, sem olhar o naipe. Se a 1ª rodada empata, vale a 2ª; se a 2ª ou a 3ª empata, vence quem ganhou a 1ª. Com as três empatadas, ninguém marca. Depois de um empate, abre quem abriu a rodada empatada.",
+  },
+  {
+    title: "Truco, seis, nove e doze",
+    text: "A mão vale 1 ponto. Na sua vez, antes de jogar, você pode pedir truco (3). O adversário seguinte responde: aceita, corre (seu time marca o valor anterior) ou aumenta para seis, nove ou doze. O time que fez o último pedido espera o outro pedir de novo.",
+  },
+  {
+    title: "Carta encoberta",
+    text: "Na 2ª e na 3ª rodada você pode jogar uma carta virada para baixo. Ela perde para qualquer carta aberta e, se só houver encobertas, a rodada empata. Ninguém mais fica sabendo qual era, nem no fim da mão.",
+  },
+  {
+    title: "Mão de dez e mão de ferro",
+    text: "Quando só um time tem 10 pontos ou mais, ele vê as cartas, inclusive as do parceiro, e decide: jogar vale 3 pontos, correr dá 1 ponto aos adversários. Quando os dois chegam a 10, ninguém vê as cartas, não há pedidos e quem vencer a mão vence a partida.",
+  },
+  {
+    title: "Tempo e saída",
+    text: "Cada jogada ou resposta tem 30 segundos. Se o tempo acabar, o sistema joga uma carta aberta aleatória; se era uma resposta, o time corre. Quem sai da partida pelo botão faz o próprio time perder.",
+  },
+] as const

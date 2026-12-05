@@ -1,7 +1,7 @@
 import type { Card, Suit } from "../../cards/card.js"
 import { ledSuitOf, legalCards } from "./tricks.js"
 import { contractOf } from "./scoring.js"
-import { findPlayer, isFinished, teamMembers } from "./model.js"
+import { findPlayer, handSizeFor, isFinished, teamMembers } from "./model.js"
 import type {
   EspadasEndReason,
   EspadasEvent,
@@ -38,6 +38,7 @@ export interface EspadasView {
   readonly bags: Scores
   readonly contracts: Scores
   readonly handNumber: number
+  readonly tricksPerHand: number
   readonly dealerId: PlayerId
   readonly phase: Phase
   readonly currentPlayerId: PlayerId
@@ -95,6 +96,7 @@ export const toEspadasView = (game: EspadasGame, viewerId: PlayerId): EspadasVie
     bags: game.bags,
     contracts: contractsOf(game),
     handNumber: game.handNumber,
+    tricksPerHand: handSizeFor(game.players.length),
     dealerId: game.dealerId,
     phase: game.phase,
     currentPlayerId: game.currentPlayerId,

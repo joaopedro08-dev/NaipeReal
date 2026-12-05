@@ -17,7 +17,7 @@ import { loadConfig } from "../../src/main/config.js"
 type RoomStateDto = Omit<AnyRoomStateDto, "game"> & { readonly game: EspadasStateDto | null }
 
 const ESPADAS = "espadas"
-const NICKNAMES = ["Ana", "Beto", "Caio", "Duda"] as const
+const NICKNAMES = ["Ana", "Beto", "Caio", "Duda", "Edu", "Fia"] as const
 const silentLogger = { info: () => undefined, error: () => undefined }
 
 let app: RunningApp
@@ -91,8 +91,10 @@ const createTable = async (count: number): Promise<Table> => {
   return { host, sockets, seats, code: hostSeat.code }
 }
 
-const startTable = async (): Promise<Table & { readonly states: readonly RoomStateDto[] }> => {
-  const table = await createTable(4)
+const startTable = async (
+  count = 4
+): Promise<Table & { readonly states: readonly RoomStateDto[] }> => {
+  const table = await createTable(count)
   await expectData(request(table.host, "game:start"))
   const states = await Promise.all(
     table.sockets.map((socket) => nextState(socket, (state) => state.status === "playing"))
@@ -104,12 +106,13 @@ const indexOfTurn = (states: readonly RoomStateDto[]): number =>
   states.findIndex((state) => state.game?.currentPlayerId === state.viewerId)
 
 const bidAround = async (table: Table, states: readonly RoomStateDto[], amount: number) => {
+  const bidders = table.sockets.length
   let current = indexOfTurn(states)
-  for (let bidder = 0; bidder < 4; bidder++) {
+  for (let bidder = 0; bidder < bidders; bidder++) {
     await expectData(
       request(table.sockets[current] as Socket, "game:action", { type: "bid", amount })
     )
-    current = (current + 1) % 4
+    current = (current + 1) % bidders
   }
   const first = indexOfTurn(states)
   return nextState(table.sockets[first] as Socket, (state) => state.game?.phase === "playing")
@@ -145,7 +148,7 @@ afterAll(async () => {
 })
 
 describe("ES-RF-01 a ES-RF-03 sala do Espadas (AC-01)", () => {
-  it("a sala aceita só 4 jogadores em 2 duplas e o parceiro fica em frente", async () => {
+  it("a sala aceita 2, 4 ou 6 jogadores em 2 times", async () => {
     const { host, sockets } = await createTable(3)
     const lobby = latest.get(host) as RoomStateDto
     expect(lobby.gameId).toBe(ESPADAS)
@@ -159,13 +162,6 @@ describe("ES-RF-01 a ES-RF-03 sala do Espadas (AC-01)", () => {
     expect(full.canStart).toBe(true)
     expect(full.teams?.map((team) => team.length)).toEqual([2, 2])
 
-    const fifth = await connect()
-    expect(
-      await expectErrorCode(
-        request(fifth, "room:join", { code: lobby.code, nickname: "Edu" })
-      )
-    ).toBe("ROOM_FULL")
-
     const [, second] = full.players
     const moved = nextState(host, (state) => state.startProblem === "TEAMS_UNBALANCED")
     await expectData(request(host, "room:team", { playerId: second?.id, team: 0 }))
@@ -174,12 +170,35 @@ describe("ES-RF-01 a ES-RF-03 sala do Espadas (AC-01)", () => {
     expect(sockets).toHaveLength(3)
   })
 
-  it("o sorteio de jogos não escolhe o Espadas com menos de 4 jogadores", async () => {
+  it("recusa o sétimo jogador", async () => {
+    const { code } = await createTable(6)
+    const seventh = await connect()
+    expect(await expectErrorCode(request(seventh, "room:join", { code, nickname: "Gil" }))).toBe(
+      "ROOM_FULL"
+    )
+  })
+
+  it.each([
+    [2, 13],
+    [6, 8],
+  ])("com %i jogadores cada um recebe %i cartas e os lances abrem o jogo", async (count, size) => {
+    const table = await startTable(count)
+    for (const state of table.states) {
+      expect(state.game?.hand).toHaveLength(size)
+      expect(state.game?.tricksPerHand).toBe(size)
+    }
+    const playing = await bidAround(table, table.states, 1)
+    expect(playing.game?.moves.play.length).toBeGreaterThan(0)
+  })
+
+  it("o sorteio de jogos não escolhe o Espadas com 3 jogadores", async () => {
     const host = await connect()
     const seat = await expectData(request<SeatDto>(host, "room:create", { nickname: "Ana" }))
     const guest = await connect()
     await expectData(request<SeatDto>(guest, "room:join", { code: seat.code, nickname: "Beto" }))
-    await nextState(host, (state) => state.players.length === 2)
+    const third = await connect()
+    await expectData(request<SeatDto>(third, "room:join", { code: seat.code, nickname: "Caio" }))
+    await nextState(host, (state) => state.players.length === 3)
     for (let draw = 0; draw < 12; draw++) {
       await expectData(request(host, "room:random-game"))
       const drawn = await nextState(host, (state) => state.gameId !== ESPADAS)

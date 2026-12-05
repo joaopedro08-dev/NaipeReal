@@ -19,6 +19,11 @@ import type {
   MauMauState,
 } from "@/lib/game/domain/mau-mau/types"
 import type {
+  PacienciaAction,
+  PacienciaHints,
+  PacienciaState,
+} from "@/lib/game/domain/paciencia/types"
+import type {
   PokerAction,
   PokerHints,
   PokerState,
@@ -58,12 +63,14 @@ export type PlayerId = string
 export type GameId =
   | "rouba-monte"
   | "truco-paulista"
+  | "truco-mineiro"
   | "tres-trincas"
   | "poker-texas-holdem"
   | "cacheta"
   | "blackjack"
   | "mau-mau"
   | "espadas"
+  | "paciencia"
 
 export type TurnAction =
   | {
@@ -131,10 +138,11 @@ export interface RoomState {
   readonly hintsAllowed: boolean
   readonly recentGames: readonly GameId[]
   readonly matchWins?: Readonly<Record<PlayerId, number>>
-  readonly turnDurationMs: number
+  readonly turnDurationMs: number | null
   readonly turnDurationSeconds: 15 | 30 | 60 | null
   readonly turnDeadlineAt: number | null
   readonly matchStartsAt: number | null
+  readonly matchEndedAt: number | null
   readonly pausedUntil: number | null
   readonly pausedAt: number | null
   readonly pauseEndsAt: number | null
@@ -148,6 +156,7 @@ export interface RoomState {
     | BlackjackState
     | MauMauState
     | EspadasState
+    | PacienciaState
     | null
 }
 
@@ -194,6 +203,7 @@ export type AnyAction =
   | BlackjackAction
   | MauMauAction
   | EspadasAction
+  | PacienciaAction
 
 export type AnyHints =
   | Hints
@@ -204,3 +214,4 @@ export type AnyHints =
   | BlackjackHints
   | MauMauHints
   | EspadasHints
+  | PacienciaHints

@@ -39,6 +39,18 @@ const useActiveSection = (ids: readonly string[]): string | null => {
   return active
 }
 
+const centerItem = (container: HTMLElement | null, id: string | null) => {
+  const item = container?.querySelector<HTMLElement>(`[data-section="${id}"]`)
+  if (!container || !item) return
+  container.scrollTo({
+    left: item.offsetLeft - (container.clientWidth - item.clientWidth) / 2,
+    top: item.offsetTop - (container.clientHeight - item.clientHeight) / 2,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+  })
+}
+
 function NavItem({
   section,
   active,
@@ -55,7 +67,7 @@ function NavItem({
       aria-current={active ? "location" : undefined}
       className={cn(
         "flex min-h-11 shrink-0 items-center gap-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-gold",
-        compact ? "px-3.5" : "rounded-lg px-3",
+        compact ? "px-3.5" : "rounded-lg px-3 pointer-fine:min-h-9",
         active
           ? "bg-gold text-gold-foreground"
           : "text-felt-muted hover:bg-felt-deep hover:text-felt-foreground"
@@ -82,19 +94,11 @@ export function InfoNav({
   const ids = useMemo(() => sections.map((section) => section.id), [sections])
   const active = useActiveSection(ids)
   const strip = useRef<HTMLDivElement>(null)
+  const index = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const container = strip.current
-    const chip = container?.querySelector<HTMLElement>(
-      `[data-section="${active}"]`
-    )
-    if (!container || !chip) return
-    container.scrollTo({
-      left: chip.offsetLeft - container.clientWidth / 2 + chip.clientWidth / 2,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    })
+    centerItem(strip.current, active)
+    centerItem(index.current, active)
   }, [active])
 
   return (
@@ -119,19 +123,24 @@ export function InfoNav({
       </nav>
       <nav
         aria-label="Índice"
-        className="sticky top-24 hidden flex-col gap-1 self-start lg:flex"
+        className="sticky top-24 hidden max-h-[calc(100svh-7rem)] flex-col gap-2 self-start lg:flex"
       >
-        <p className="mb-2 px-3 font-heading text-base font-semibold text-felt-foreground">
+        <p className="px-3 font-heading text-base font-semibold text-felt-foreground">
           Nesta página
         </p>
-        {sections.map((section) => (
-          <NavItem
-            key={section.id}
-            section={section}
-            active={section.id === active}
-            compact={false}
-          />
-        ))}
+        <div
+          ref={index}
+          className="relative flex min-h-0 [scrollbar-width:thin] flex-col gap-0.5 overflow-y-auto overscroll-contain p-0.5"
+        >
+          {sections.map((section) => (
+            <NavItem
+              key={section.id}
+              section={section}
+              active={section.id === active}
+              compact={false}
+            />
+          ))}
+        </div>
       </nav>
     </>
   )

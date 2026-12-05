@@ -65,11 +65,9 @@ const nextState = (socket: Socket, predicate: (state: RoomStateDto) => boolean) 
     socket.on("room:state", listener)
   })
 
-const createTable = async (count: number) => {
+const createTable = async (count: number, gameId = TRUCO) => {
   const host = await connect()
-  const seat = await expectData(
-    request<SeatDto>(host, "room:create", { nickname: "Ana", gameId: TRUCO })
-  )
+  const seat = await expectData(request<SeatDto>(host, "room:create", { nickname: "Ana", gameId }))
   const guests: Socket[] = []
   for (const nickname of ["Beto", "Caio", "Duda", "Edu", "Fia"].slice(0, count - 1)) {
     const socket = await connect()
@@ -258,6 +256,73 @@ describe("TR-RF-01 a TR-RF-06 partida de 4 jogadores", () => {
       expect(teamOfPlayer(finished, player.id)).toBe(
         teamOfPlayer(states[0] as RoomStateDto, player.id)
       )
+    }
+  })
+})
+
+describe("TM-RF-01 a TM-RF-05 partida de Truco Mineiro", () => {
+  const MINEIRO = "truco-mineiro"
+
+  const start = async () => {
+    const table = await createTable(4, MINEIRO)
+    await expectData(request(table.host, "game:start"))
+    const states = await Promise.all(
+      table.sockets.map((socket) => nextState(socket, (state) => state.status === "playing"))
+    )
+    return { ...table, states }
+  }
+
+  const actorOf = (sockets: readonly Socket[]) => {
+    const index = sockets.findIndex((socket) => {
+      const state = latest.get(socket)
+      return state?.game?.actorId === state?.viewerId
+    })
+    const socket = sockets[index] as Socket
+    return { socket, state: latest.get(socket) as RoomStateDto }
+  }
+
+  const act = async (sockets: readonly Socket[], action: object) => {
+    const { socket, state } = actorOf(sockets)
+    const turn = state.game?.turnNumber ?? 0
+    const moved = Promise.all(
+      sockets.map((peer) => nextState(peer, (next) => (next.game?.turnNumber ?? 0) > turn))
+    )
+    await expectData(request(socket, "game:action", action))
+    await moved
+  }
+
+  it("distribui 3 cartas sem vira e esconde as mãos dos outros", async () => {
+    const { states } = await start()
+    for (const state of states) {
+      expect(state.game?.kind).toBe(MINEIRO)
+      expect(state.game?.hand).toHaveLength(3)
+      expect(state.game?.vira).toBeNull()
+      expect(state.teams?.map((team) => team.length)).toEqual([2, 2])
+      const frame = JSON.stringify(state)
+      for (const other of states.filter((peer) => peer !== state)) {
+        for (const card of other.game?.hand ?? []) expect(frame).not.toContain(`"${card}"`)
+      }
+    }
+  })
+
+  it("pede, aceita, joga a rodada e esconde a carta encoberta dos outros", async () => {
+    const { sockets } = await start()
+    await act(sockets, { type: "raise" })
+    await act(sockets, { type: "accept" })
+    for (let play = 0; play < 4; play++) {
+      await act(sockets, { type: "play", card: actorOf(sockets).state.game?.hand[0] })
+    }
+
+    const { socket, state } = actorOf(sockets)
+    const card = state.game?.hand[0]
+    expect(state.game?.moves.cover).toBe(true)
+    await act(sockets, { type: "cover", card })
+
+    for (const peer of sockets) {
+      const seen = latest.get(peer) as RoomStateDto
+      const covered = seen.game?.table.find((play) => play.covered)
+      expect(covered?.card).toBe(peer === socket ? card : null)
+      if (peer !== socket) expect(JSON.stringify(seen)).not.toContain(`"${card}"`)
     }
   })
 })

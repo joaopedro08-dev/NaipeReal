@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -11,6 +11,7 @@ import {
   GAME_VIDEOS,
   isoDuration,
   SITE_VIDEO,
+  videoCaptions,
   videoPoster,
   videoOf,
   videoSource,
@@ -19,12 +20,11 @@ import {
 const ALL_VIDEOS = [SITE_VIDEO, ...Object.values(GAME_VIDEOS)]
 
 describe("catálogo de vídeos", () => {
-  it("tem um vídeo para cada jogo do catálogo", () => {
-    expect(Object.keys(GAME_VIDEOS).sort()).toEqual(
-      GAMES.map((game) => game.id).sort()
-    )
-    for (const game of GAMES) {
-      expect(videoOf(game.id).id).toBe(game.id)
+  it("todo jogo do catálogo tem vídeo", () => {
+    const missing = GAMES.filter((game) => videoOf(game.id) === null)
+    expect(missing).toEqual([])
+    for (const [id, video] of Object.entries(GAME_VIDEOS)) {
+      expect(video.id).toBe(id)
     }
   })
 
@@ -43,6 +43,19 @@ describe("catálogo de vídeos", () => {
     const publicFile = (path: string) => join(process.cwd(), "public", path)
     expect(existsSync(publicFile(videoSource(video)))).toBe(true)
     expect(existsSync(publicFile(videoPoster(video)))).toBe(true)
+  })
+
+  it.each(ALL_VIDEOS)("$id: tem legenda dentro da duração", (video) => {
+    const text = readFileSync(
+      join(process.cwd(), "public", videoCaptions(video)),
+      "utf8"
+    )
+    expect(text.startsWith("WEBVTT")).toBe(true)
+    const ends = [...text.matchAll(/--> (\d+):(\d+\.\d+)/g)].map(
+      ([, minutes, seconds]) => Number(minutes) * 60 + Number(seconds)
+    )
+    expect(ends.length).toBeGreaterThan(20)
+    expect(ends.at(-1)).toBeLessThanOrEqual(video.durationSeconds + 1)
   })
 
   it.each(ALL_VIDEOS)("$id: dura mais de 2 minutos", (video) => {

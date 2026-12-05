@@ -8,8 +8,8 @@ import { advancePending } from "./hand-flow.js"
 import {
   findPlayer,
   getPlayer,
+  handSizeFor,
   isFinished,
-  MAX_BID,
   otherTeam,
   replacePlayer,
   seatAfter,
@@ -29,7 +29,7 @@ const TIMEOUT_BID = 1
 
 const placeBid = (game: EspadasGame, playerId: PlayerId, amount: number): Outcome => {
   if (game.phase !== "bidding") return err("WRONG_PHASE")
-  if (!Number.isInteger(amount) || amount < 0 || amount > MAX_BID) {
+  if (!Number.isInteger(amount) || amount < 0 || amount > handSizeFor(game.players.length)) {
     return err("BID_OUT_OF_RANGE")
   }
   const player = getPlayer(game, playerId)

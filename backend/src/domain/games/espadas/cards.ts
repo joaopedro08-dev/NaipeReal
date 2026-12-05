@@ -1,8 +1,17 @@
-import { rankOf, suitOf } from "../../cards/card.js"
+import { createFullDeck, rankOf, suitOf } from "../../cards/card.js"
 import type { Card, Rank, Suit } from "../../cards/card.js"
+import { TRIO_TABLE } from "./model.js"
 
 export const TRUMP: Suit = "S"
 export const SUIT_ORDER: readonly Suit[] = ["S", "H", "D", "C"]
+const TRIO_DROPPED_RANK: Rank = "2"
+
+export const deckFor = (playerCount: number): readonly Card[] => {
+  const full = createFullDeck()
+  return playerCount === TRIO_TABLE
+    ? full.filter((card) => rankOf(card) !== TRIO_DROPPED_RANK)
+    : full
+}
 
 const RANK_VALUES: Readonly<Record<Rank, number>> = {
   "2": 2,

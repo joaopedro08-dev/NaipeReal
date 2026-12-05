@@ -23,7 +23,7 @@ export function EspadasExtras() {
           id="exemplo-pontuacao"
           className="font-heading text-2xl font-semibold"
         >
-          Exemplo de pontuação
+          Exemplo de pontuação em duplas
         </h3>
         <dl>
           {EXAMPLE.map(({ title, text }) => (

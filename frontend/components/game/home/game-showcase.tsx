@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   DEFAULT_GAME_ID,
   describePlayerCounts,
+  describeTurnSetting,
   GAMES,
 } from "@/lib/game/domain/catalog"
 import type { GameInfo } from "@/lib/game/domain/catalog"
@@ -23,7 +24,7 @@ function GameFacts({ game }: { game: GameInfo }) {
     { label: "Jogadores", value: describePlayerCounts(game) },
     { label: "Formato", value: game.mode },
     { label: "Baralho", value: game.deck },
-    { label: "Tempo da vez", value: `${game.turnSeconds} s, ajustável` },
+    { label: "Tempo da vez", value: describeTurnSetting(game) },
   ]
   return (
     <dl className="hairline grid grid-cols-2 gap-x-6 gap-y-3 border-t pt-4">
@@ -94,7 +95,7 @@ export function GameShowcase({ onPick }: { onPick: (gameId: GameId) => void }) {
       aria-labelledby="jogos-titulo"
       className="flex scroll-mt-20 flex-col gap-8"
     >
-      <SectionIntro id="jogos-titulo" title="Oito jogos, um link só">
+      <SectionIntro id="jogos-titulo" title="Dez jogos, um link só">
         Toque num jogo para ver uma rodada de mentira. Quem cria a sala escolhe
         o jogo e pode trocar enquanto a turma espera no saguão.
       </SectionIntro>

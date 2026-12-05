@@ -75,7 +75,7 @@ describe("ES-RF-02 início da partida (AC-01)", () => {
   })
 
   it("anuncia as regras do formato", () => {
-    expect(espadasRules.playerCounts).toEqual([4])
+    expect(espadasRules.playerCounts).toEqual([2, 4, 6])
     expect(espadasRules.teamCount).toBe(2)
     expect(espadasRules.turnDurationMs).toBe(30_000)
   })

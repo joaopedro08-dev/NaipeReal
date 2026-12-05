@@ -112,7 +112,7 @@ export function GameScreen({
 
         <aside
           aria-label="Histórico de jogadas"
-          className="hairline hidden min-h-0 overflow-y-auto border-l bg-felt-abyss/80 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block [&_.text-muted-foreground]:text-felt-muted"
+          className="hairline hidden min-h-0 overflow-y-auto border-l bg-felt-abyss/80 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block short:hidden [&_.text-muted-foreground]:text-felt-muted"
         >
           <h2 className="mb-3 font-heading text-base font-semibold">
             Histórico de jogadas

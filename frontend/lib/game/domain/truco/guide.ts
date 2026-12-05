@@ -4,6 +4,7 @@ import {
   sideLabel,
   teamNames,
 } from "@/lib/game/domain/truco/teams"
+import { trucoWords } from "@/lib/game/domain/truco/variant"
 import type {
   HandSummary,
   RoundSummary,
@@ -47,7 +48,10 @@ export const describeTurn = (game: TrucoState, viewerId: PlayerId): string => {
       : `Responda ao ${stakeName(game.request.stake)}`
   }
   if (game.elevenDeciderId) {
-    return actor ? `${actor} decide a mão de onze` : "Decida a mão de onze"
+    const { decisionHand } = trucoWords(game.kind)
+    return actor
+      ? `${actor} decide a ${decisionHand}`
+      : `Decida a ${decisionHand}`
   }
   return actor ? `Vez de ${actor}` : "Sua vez"
 }
@@ -78,7 +82,7 @@ const waitingPrompt = (game: TrucoState): string => {
   if (game.request)
     return `Aguardando ${actor} responder ao ${stakeName(game.request.stake)}.`
   if (game.elevenDeciderId)
-    return `Mão de onze: aguardando ${actor} decidir se o time joga.`
+    return `${trucoWords(game.kind).decisionTitle}: aguardando ${actor} decidir se o time joga.`
   return `Aguardando ${actor} jogar.`
 }
 
@@ -87,7 +91,8 @@ export const describeNextStep = (game: TrucoState): string => {
   if (game.moves.decideEleven) {
     const partners =
       game.partnerHands.length > 0 ? " Veja as cartas do parceiro e" : ""
-    return `Mão de onze: seu time tem 11 pontos.${partners} decida: jogar vale 3 pontos, correr dá 1 ponto aos adversários.`
+    const words = trucoWords(game.kind)
+    return `${words.decisionTitle}: seu time ${words.decisionReached}.${partners} decida: jogar vale 3 pontos, correr dá 1 ponto aos adversários.`
   }
   if (game.moves.answer) return answerPrompt(game)
   if (game.moves.play) return playPrompt(game)
@@ -104,7 +109,7 @@ export const describeHandSummary = (
     summary.ending === "ran"
       ? " (o outro time correu)"
       : summary.ending === "elevenRan"
-        ? " (correram da mão de onze)"
+        ? ` (correram da ${trucoWords(game.kind).decisionHand})`
         : ""
   return `${who} ${scored(game, summary.winnerTeam)} ${pointsLabel(summary.points)}${how}.`
 }
@@ -145,7 +150,7 @@ export const explainTrucoEnd = (game: TrucoState): string | null => {
 }
 
 export const modeLabel = (game: TrucoState): string | null => {
-  if (game.mode === "eleven") return "Mão de onze"
+  if (game.mode === "eleven") return trucoWords(game.kind).decisionTitle
   if (game.mode === "iron") return "Mão de ferro"
   return null
 }

@@ -89,10 +89,10 @@ export function PokerScreen({
       />
       <BlindsStrip game={game} />
 
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_20rem] short:grid-cols-[minmax(0,1fr)_22rem] short:grid-rows-1">
         <main
           tabIndex={0}
-          className="flex min-h-0 items-center justify-center overflow-hidden px-3 py-5 outline-none focus-visible:ring-1 focus-visible:ring-felt-line/50 sm:px-8 lg:col-start-1 lg:row-start-1"
+          className="flex min-h-0 items-center justify-center overflow-hidden px-3 py-5 outline-none focus-visible:ring-1 focus-visible:ring-felt-line/50 sm:px-8 lg:col-start-1 lg:row-start-1 short:items-start short:overflow-y-auto short:px-3 short:py-6"
         >
           <PokerTable room={room} game={game} held={held} />
         </main>
@@ -110,7 +110,7 @@ export function PokerScreen({
 
         <aside
           aria-label="Histórico da partida"
-          className="hairline hidden min-h-0 overflow-y-auto border-l bg-felt-abyss/80 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block [&_.text-muted-foreground]:text-felt-muted"
+          className="hairline hidden min-h-0 overflow-y-auto border-l bg-felt-abyss/80 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block short:hidden [&_.text-muted-foreground]:text-felt-muted"
         >
           <h2 className="mb-3 font-heading text-base font-semibold">
             Histórico da partida

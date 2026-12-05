@@ -1,6 +1,12 @@
-import { suitOf } from "../../cards/card.js"
 import type { Card } from "../../cards/card.js"
-import { isManilha, MANILHA_SUITS, strengthOf, TRUCO_RANKS, trucoRankOf } from "./cards.js"
+import {
+  isManilha,
+  MANILHA_SUITS,
+  manilhasOf,
+  strengthOf,
+  TRUCO_RANKS,
+  trucoRankOf,
+} from "./cards.js"
 import type { ManilhaSuit, TrucoRank } from "./cards.js"
 import type { TrucoAction } from "./actions.js"
 import type { Stake, TeamIndex } from "./model.js"
@@ -13,6 +19,8 @@ export type TrucoAdvice =
   | "beatCheapest"
   | "partnerWinning"
   | "cannotBeat"
+  | "tieRound"
+  | "coverWeak"
   | "blindPick"
   | "raise"
   | "accept"
@@ -35,13 +43,14 @@ export interface RulerCard {
 
 export interface TrucoHints {
   readonly order: readonly TrucoRank[]
-  readonly manilha: TrucoRank
-  readonly manilhaSuits: typeof MANILHA_SUITS
+  readonly manilha: TrucoRank | null
+  readonly manilhaSuits: readonly ManilhaSuit[]
+  readonly manilhas: readonly Card[]
   readonly hand: readonly RulerCard[]
   readonly suggestions: readonly TrucoSuggestion[]
 }
 
-const byStrength = (cards: readonly Card[], manilha: TrucoRank): readonly Card[] =>
+const byStrength = (cards: readonly Card[], manilha: TrucoRank | null): readonly Card[] =>
   [...cards].sort((a, b) => strengthOf(a, manilha) - strengthOf(b, manilha))
 
 const strongCards = (view: TrucoView): number =>
@@ -49,7 +58,7 @@ const strongCards = (view: TrucoView): number =>
 
 const COVERED_STRENGTH = -1
 
-const playStrength = (play: VisiblePlay, manilha: TrucoRank): number =>
+const playStrength = (play: VisiblePlay, manilha: TrucoRank | null): number =>
   play.covered || play.card === null ? COVERED_STRENGTH : strengthOf(play.card, manilha)
 
 const winningPlay = (view: TrucoView): VisiblePlay | null => {
@@ -62,6 +71,9 @@ const winningPlay = (view: TrucoView): VisiblePlay | null => {
 const teamOfPlay = (view: TrucoView, play: VisiblePlay): TeamIndex | null =>
   view.players.find((player) => player.id === play.playerId)?.team ?? null
 
+const tieHoldsHand = (view: TrucoView): boolean =>
+  view.rounds[0] === "tie" || (view.rounds.length > 0 && view.rounds[0] === view.viewerTeam)
+
 const suggestCard = (view: TrucoView): TrucoSuggestion => {
   const sorted = byStrength(view.hand, view.manilha)
   const weakest = sorted[0] as Card
@@ -72,11 +84,17 @@ const suggestCard = (view: TrucoView): TrucoSuggestion => {
     advice,
     stake: null,
   })
+  const hideWeakest = (otherwise: TrucoAdvice): TrucoSuggestion =>
+    view.variant === "mineiro" && view.moves.cover
+      ? { action: { type: "cover", card: weakest }, advice: "coverWeak", stake: null }
+      : play(weakest, otherwise)
   if (!best) return play(strongest, "leadStrongest")
   if (teamOfPlay(view, best) === view.viewerTeam) return play(weakest, "partnerWinning")
   const bestStrength = playStrength(best, view.manilha)
   const beater = sorted.find((card) => strengthOf(card, view.manilha) > bestStrength)
-  return beater ? play(beater, "beatCheapest") : play(weakest, "cannotBeat")
+  if (beater) return play(beater, "beatCheapest")
+  const tier = sorted.find((card) => strengthOf(card, view.manilha) === bestStrength)
+  return tier && tieHoldsHand(view) ? play(tier, "tieRound") : hideWeakest("cannotBeat")
 }
 
 const answerSuggestions = (view: TrucoView): readonly TrucoSuggestion[] => {
@@ -119,14 +137,16 @@ const suggestionsOf = (view: TrucoView): readonly TrucoSuggestion[] => {
 
 export const computeTrucoHints = (view: TrucoView): TrucoHints => {
   const order = TRUCO_RANKS.filter((rank) => rank !== view.manilha)
+  const manilhas = manilhasOf(view.manilha)
   const levelOf = (card: Card): number =>
     isManilha(card, view.manilha)
-      ? order.length + MANILHA_SUITS.indexOf(suitOf(card) as ManilhaSuit)
+      ? order.length + manilhas.indexOf(card)
       : order.indexOf(trucoRankOf(card))
   return {
     order,
     manilha: view.manilha,
-    manilhaSuits: MANILHA_SUITS,
+    manilhaSuits: view.manilha === null ? [] : MANILHA_SUITS,
+    manilhas,
     hand: byStrength(view.hand, view.manilha)
       .map((card) => ({
         card,

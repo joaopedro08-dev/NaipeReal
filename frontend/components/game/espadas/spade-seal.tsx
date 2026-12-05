@@ -8,7 +8,13 @@ import { cn } from "@/lib/utils"
 
 const CRACK = "M26 4 L21 17 L30 24 L19 36 L27 44"
 
-export function SpadeSeal({ broken }: { broken: boolean }) {
+export function SpadeSeal({
+  broken,
+  compact = false,
+}: {
+  broken: boolean
+  compact?: boolean
+}) {
   const seal = useRef<HTMLSpanElement>(null)
   const crack = useRef<SVGPathElement>(null)
   const previous = useRef(broken)
@@ -82,7 +88,12 @@ export function SpadeSeal({ broken }: { broken: boolean }) {
           />
         </svg>
       </span>
-      <span className="max-w-[5.5rem] text-[0.7rem] leading-tight font-medium text-felt-muted">
+      <span
+        className={cn(
+          "max-w-[5.5rem] text-[0.7rem] leading-tight font-medium text-felt-muted",
+          compact && "max-sm:sr-only"
+        )}
+      >
         {broken ? "Espadas quebradas" : "Espadas intactas"}
       </span>
     </div>

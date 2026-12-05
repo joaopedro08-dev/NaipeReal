@@ -2,8 +2,8 @@ import { z } from "zod"
 import type { Card } from "../../../../domain/cards/card.js"
 import { createTrucoDeck } from "../../../../domain/games/truco/cards.js"
 import { computeTrucoHints } from "../../../../domain/games/truco/hints.js"
-import { HAND_SIZE, TRUCO_ID } from "../../../../domain/games/truco/model.js"
-import type { PlayerId, TrucoGame } from "../../../../domain/games/truco/model.js"
+import { HAND_SIZE, VARIANTS } from "../../../../domain/games/truco/model.js"
+import type { PlayerId, TrucoGame, TrucoVariant } from "../../../../domain/games/truco/model.js"
 import { toTrucoView } from "../../../../domain/games/truco/player-view.js"
 import type { GameAdapter } from "../../game-adapter.js"
 import type { TrucoHintsDto, TrucoStateDto } from "./contract.js"
@@ -33,27 +33,33 @@ export const trucoActionSchema = z.discriminatedUnion("type", [
 const presenter = (game: TrucoGame) => {
   const history = describeTrucoHistory(game, HISTORY_LIMIT)
   return (viewerId: PlayerId): TrucoStateDto => {
-    const { viewerId: _viewer, events: _events, ...view } = toTrucoView(game, viewerId)
-    return { kind: "truco-paulista", ...view, history }
+    const { viewerId: _viewer, events: _events, variant, ...view } = toTrucoView(game, viewerId)
+    return { kind: VARIANTS[variant].kind, ...view, history }
   }
 }
 
 const hints = (game: TrucoGame, viewerId: PlayerId): TrucoHintsDto => {
   const { suggestions, ...ruler } = computeTrucoHints(toTrucoView(game, viewerId))
   return {
-    kind: "truco-paulista",
+    kind: VARIANTS[game.variant].kind,
     ...ruler,
     suggestions: suggestions.map((suggestion) => ({
       action: suggestion.action,
-      sentence: describeSuggestion(suggestion),
+      sentence: describeSuggestion(suggestion, game.variant),
     })),
   }
 }
 
-export const trucoAdapter: GameAdapter<TrucoGame, TrucoStateDto, TrucoHintsDto> = {
-  id: TRUCO_ID,
+const createTrucoAdapter = (
+  variant: TrucoVariant
+): GameAdapter<TrucoGame, TrucoStateDto, TrucoHintsDto> => ({
+  id: VARIANTS[variant].kind,
   actionSchema: trucoActionSchema,
   errorMessages: TRUCO_ERRORS,
   presenter,
   hints,
-}
+})
+
+export const trucoAdapter = createTrucoAdapter("paulista")
+
+export const trucoMineiroAdapter = createTrucoAdapter("mineiro")

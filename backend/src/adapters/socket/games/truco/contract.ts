@@ -10,6 +10,7 @@ import type {
   Stake,
   TeamIndex,
   TrucoEndReason,
+  TrucoKind,
 } from "../../../../domain/games/truco/model.js"
 import type {
   HandSummaryView,
@@ -21,7 +22,7 @@ import type {
 } from "../../../../domain/games/truco/player-view.js"
 
 export interface TrucoStateDto {
-  readonly kind: "truco-paulista"
+  readonly kind: TrucoKind
   readonly viewerTeam: TeamIndex | null
   readonly hand: readonly Card[]
   readonly handSize: number
@@ -31,8 +32,8 @@ export interface TrucoStateDto {
   readonly scores: Scores
   readonly handNumber: number
   readonly mode: HandMode
-  readonly vira: Card
-  readonly manilha: TrucoRank
+  readonly vira: Card | null
+  readonly manilha: TrucoRank | null
   readonly stake: Stake
   readonly table: readonly VisiblePlay[]
   readonly rounds: readonly RoundResult[]
@@ -56,10 +57,11 @@ export interface TrucoSuggestionDto {
 }
 
 export interface TrucoHintsDto {
-  readonly kind: "truco-paulista"
+  readonly kind: TrucoKind
   readonly order: readonly TrucoRank[]
-  readonly manilha: TrucoRank
+  readonly manilha: TrucoRank | null
   readonly manilhaSuits: readonly ManilhaSuit[]
+  readonly manilhas: readonly Card[]
   readonly hand: readonly {
     readonly card: Card
     readonly position: number

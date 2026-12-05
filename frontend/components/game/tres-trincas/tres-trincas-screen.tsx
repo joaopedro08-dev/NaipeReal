@@ -60,7 +60,7 @@ export function TresTrincasScreen({
         }
       />
 
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_20rem] short:grid-cols-[minmax(0,1fr)_22rem] short:grid-rows-1">
         <m.main
           layoutScroll
           tabIndex={0}
@@ -86,7 +86,7 @@ export function TresTrincasScreen({
 
         <aside
           aria-label="Histórico da partida"
-          className="hairline hidden min-h-0 overflow-y-auto border-l bg-felt-abyss/80 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block [&_.text-muted-foreground]:text-felt-muted"
+          className="hairline hidden min-h-0 overflow-y-auto border-l bg-felt-abyss/80 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block short:hidden [&_.text-muted-foreground]:text-felt-muted"
         >
           <h2 className="mb-3 font-heading text-base font-semibold">
             Histórico da partida

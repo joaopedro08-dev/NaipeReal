@@ -28,7 +28,7 @@ A carta do topo da tela inicial é um modelo procedural em Three.js (`lib/three/
 
 Todas as animações respeitam `prefers-reduced-motion` e a opção de animações reduzidas do painel de preferências. O GSAP lê as duas pelo mesmo `prefersReducedMotion()` de `lib/animation/reduced-motion.ts`.
 
-A tela final dos 8 jogos usa a mesma casca (`components/game/room/match-end.tsx`): pódio de cartas para os 3 primeiros, contagem da pontuação e confete de naipes quando você vence, numa única timeline em `use-victory-show.ts`. Cada jogo só monta as entradas do pódio e a própria classificação.
+A tela final dos 10 jogos usa a mesma casca (`components/game/room/match-end.tsx`): pódio de cartas para os 3 primeiros, contagem da pontuação e confete de naipes quando você vence, numa única timeline em `use-victory-show.ts`. Cada jogo só monta as entradas do pódio e a própria classificação.
 
 ## Avisos
 
@@ -48,11 +48,11 @@ A pausa do anfitrião tem limite no servidor (`TABLE_PAUSE_LIMIT_SECONDS`, 300 s
 
 ## Vídeos das regras
 
-A página `/informacoes` mostra um vídeo do site e um de cada jogo. Título, resumo, duração e capítulos ficam em `lib/game/domain/videos.ts`; os arquivos ficam em `public/videos/<id>.mp4` e `<id>.jpg`, no mesmo domínio, porque a política de segurança em `next.config.ts` só aceita mídia de `'self'`.
+A página `/informacoes` mostra um vídeo do site e um de cada jogo. Título, resumo, duração e capítulos ficam em `lib/game/domain/videos.ts`; os arquivos ficam em `public/videos/<id>.mp4`, `<id>.jpg` e `<id>.vtt`, no mesmo domínio, porque a política de segurança em `next.config.ts` só aceita mídia de `'self'`.
 
-O `<video>` usa `preload="none"` e começa atrás de um pôster com botão Assistir: nada baixa antes do clique, e não há reprodução automática. Os capítulos são botões que pulam para o trecho. O teste `videos.test.ts` confere que cada arquivo existe, que os capítulos crescem dentro da duração e que todo vídeo passa de 2 minutos.
+O `<video>` usa `preload="none"` e começa atrás de um pôster com botão Assistir: nada baixa antes do clique, e não há reprodução automática. Os capítulos são botões que pulam para o trecho. Cada vídeo tem legenda em português, ligada por padrão, que pode ser desligada nos controles do navegador. O teste `videos.test.ts` confere que cada arquivo existe, que todo jogo tem vídeo, que os capítulos e as legendas cabem na duração e que todo vídeo passa de 2 minutos.
 
-Para gerar um MP4 leve (cerca de 10 MB) a partir do render original:
+Para gerar um MP4 leve (de 11 a 14 MB nos vídeos narrados atuais) a partir do render original:
 
 ```powershell
 ffmpeg -i original.mp4 -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k public/videos/<id>.mp4
@@ -68,7 +68,7 @@ O Fraunces carrega só o eixo SOFT (os títulos usam `font-variation-settings: S
 pnpm e2e
 ```
 
-O Playwright sobe o servidor (porta 4100) e a tela (porta 3100), cria uma sala pela interface com cada um dos 8 jogos, põe um bot do saguão para entrar, inicia a partida e confere que não há rolagem horizontal na mesa e, quando o jogo termina com a saída do oponente, na tela final, em 360 e 1440 px. O Blackjack segue com 1 jogador depois que o outro sai, então só a mesa dele é conferida. Na primeira vez, instale o navegador com `pnpm exec playwright install chromium`.
+O Playwright sobe o servidor (porta 4100) e a tela (porta 3100), cria uma sala pela interface com cada um dos 10 jogos, põe bots no saguão, inicia a partida e confere que não há rolagem horizontal na mesa e na tela final, em 360 e 1440 px. A tela final vem da saída do oponente ou, na Paciência, de desistir. O Blackjack segue com 1 jogador depois que o outro sai, então só a mesa dele é conferida. Na primeira vez, instale o navegador com `pnpm exec playwright install chromium`.
 
 ## Verificação
 
