@@ -1,4 +1,5 @@
 import type { Card } from "../../cards/card.js"
+import { widenDeficits } from "../../shared/comeback.js"
 import type { RandomSource } from "../../shared/random.js"
 import type { TrucoRank } from "./cards.js"
 import { strengthOf } from "./cards.js"
@@ -72,6 +73,7 @@ export const closeHand = (
     {
       ...game,
       scores,
+      deficits: widenDeficits(game.deficits, scores),
       lastHand: {
         number: game.hand.number,
         winnerTeam,

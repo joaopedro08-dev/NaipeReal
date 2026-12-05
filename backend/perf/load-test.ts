@@ -3,14 +3,14 @@ import { dirname, resolve } from "node:path"
 import { monitorEventLoopDelay } from "node:perf_hooks"
 import { setTimeout as sleep } from "node:timers/promises"
 import { fileURLToPath } from "node:url"
-import { io } from "socket.io-client"
-import type { Socket } from "socket.io-client"
-import type { Ack, HintsDto, RoomStateDto, SeatDto } from "../src/adapters/socket/contract.js"
+import type { HintsDto, RoomStateDto, SeatDto } from "../src/adapters/socket/contract.js"
 import { gameCatalog } from "../src/main/container.js"
-import { canAct, chooseBotAction, tableOpensAt } from "./bot-strategy.js"
+import { chooseBotAction } from "./bot-strategy.js"
 import type { BotAction } from "./bot-strategy.js"
 import { percentile, readServerSample } from "./server-sample.js"
 import type { ServerSample } from "./server-sample.js"
+import { connectBot, request } from "./table-client.js"
+import type { Bot } from "./table-client.js"
 
 const env = process.env
 const TARGET = env["TARGET_URL"] ?? "http://localhost:3000"
@@ -27,7 +27,6 @@ const GAMES = (env["GAMES"] || gameCatalog.games.map((game) => game.id).join(","
   .map((gameId) => gameId.trim())
   .filter((gameId) => gameId.length > 0)
 const SLO_BROADCAST_P95_MS = 1000
-const ACK_TIMEOUT_MS = 10_000
 
 interface GameRecord {
   broadcastMs: number[]
@@ -60,38 +59,6 @@ const gameRecordOf = (recorder: Recorder, gameId: string): GameRecord => {
   return recorder.byGame[gameId]
 }
 
-const request = <T>(socket: Socket, event: string, payload?: unknown): Promise<Ack<T>> =>
-  new Promise((resolve) => {
-    const client = socket.timeout(ACK_TIMEOUT_MS)
-    const settle = (failure: Error | null, ack: Ack<T>) =>
-      resolve(
-        failure ? { ok: false, error: { code: "ACK_TIMEOUT", message: failure.message } } : ack
-      )
-    if (payload === undefined) client.emit(event, settle)
-    else client.emit(event, payload, settle)
-  })
-
-class Bot {
-  state: RoomStateDto | null = null
-  playerId = ""
-  private opensAt = 0
-
-  constructor(readonly socket: Socket) {}
-
-  receive(state: RoomStateDto): void {
-    this.state = state
-    this.opensAt = tableOpensAt(state, Date.now())
-  }
-
-  get myTurn(): boolean {
-    return (
-      this.state?.status === "playing" &&
-      Date.now() >= this.opensAt &&
-      canAct(this.state.game, this.playerId)
-    )
-  }
-}
-
 class BotRoom {
   readonly bots: Bot[] = []
   private pending: { sentAt: number; baseVersion: number; waiting: Set<Bot> } | null = null
@@ -109,7 +76,7 @@ class BotRoom {
   async join(index: number): Promise<void> {
     const seats = seatsFor(this.gameId)
     for (let seat = 0; seat < seats; seat++) {
-      const bot = await this.connectBot()
+      const bot = await connectBot(TARGET, (peer, state) => this.markDelivered(peer, state))
       this.bots.push(bot)
       const nickname = `B${index}-${seat}`
       const first = this.bots[0] as Bot
@@ -148,25 +115,6 @@ class BotRoom {
   stop(): void {
     this.stopped = true
     for (const bot of this.bots) bot.socket.disconnect()
-  }
-
-  private async connectBot(): Promise<Bot> {
-    const socket = io(TARGET, {
-      transports: ["websocket"],
-      forceNew: true,
-      reconnection: false,
-      timeout: 60_000,
-    })
-    const bot = new Bot(socket)
-    socket.on("room:state", (state: RoomStateDto) => {
-      bot.receive(state)
-      this.markDelivered(bot, state)
-    })
-    await new Promise<void>((done, fail) => {
-      socket.once("connect", done)
-      socket.once("connect_error", fail)
-    })
-    return bot
   }
 
   private markDelivered(bot: Bot, state: RoomStateDto): void {

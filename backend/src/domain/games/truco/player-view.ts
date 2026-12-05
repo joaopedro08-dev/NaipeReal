@@ -1,4 +1,6 @@
 import type { Card } from "../../cards/card.js"
+import { comebackOf } from "../../shared/comeback.js"
+import type { Comeback } from "../../shared/comeback.js"
 import { canShow } from "./actions.js"
 import type { TrucoRank } from "./cards.js"
 import { actorOf, findPlayer, isFinished, nextStake, teamOf, VARIANTS } from "./model.js"
@@ -88,6 +90,7 @@ export interface TrucoView {
   readonly canShowHand: boolean
   readonly winnerTeam: TeamIndex | null
   readonly endReason: TrucoEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly events: readonly TrucoEvent[]
 }
@@ -205,6 +208,7 @@ export const toTrucoView = (game: TrucoGame, viewerId: PlayerId): TrucoView => {
     canShowHand: canShowHand(game, viewerId),
     winnerTeam: game.winnerTeam,
     endReason: game.endReason,
+    comeback: game.endReason === "score" ? comebackOf(game.deficits, game.winnerTeam) : null,
     turnNumber: game.step,
     events: game.events,
   }

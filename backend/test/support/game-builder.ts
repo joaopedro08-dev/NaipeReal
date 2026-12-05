@@ -40,6 +40,7 @@ export const buildGame = (spec: GameSpec): Game => {
     table: spec.table ?? ["9C", "9D", "9H", "8C"],
     turn: { number: 1, playerId: ids[0] as string, drew: false, ...spec.turn },
     events: [],
+    biggestSteal: null,
     endReason: null,
     winnerIds: [],
   }

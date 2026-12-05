@@ -1,4 +1,6 @@
 import type { Card, Suit } from "../../cards/card.js"
+import { comebackOf } from "../../shared/comeback.js"
+import type { Comeback } from "../../shared/comeback.js"
 import { ledSuitOf, legalCards } from "./tricks.js"
 import { contractOf } from "./scoring.js"
 import { findPlayer, handSizeFor, isFinished, teamMembers } from "./model.js"
@@ -54,6 +56,7 @@ export interface EspadasView {
   readonly lastHand: HandSummary | null
   readonly winnerTeam: TeamIndex | null
   readonly endReason: EspadasEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly events: readonly EspadasEvent[]
 }
@@ -112,6 +115,7 @@ export const toEspadasView = (game: EspadasGame, viewerId: PlayerId): EspadasVie
     lastHand: game.lastHand,
     winnerTeam: game.winnerTeam,
     endReason: game.endReason,
+    comeback: game.endReason === "abandoned" ? null : comebackOf(game.deficits, game.winnerTeam),
     turnNumber: game.step,
     events: game.events,
   }

@@ -1,4 +1,5 @@
 import type { Card } from "../../cards/card.js"
+import type { TeamPair } from "../../shared/comeback.js"
 import type { PlayerId } from "../../shared/seat.js"
 import type { TrucoRank } from "./cards.js"
 
@@ -127,6 +128,7 @@ export interface TrucoGame {
   readonly nicknames: Readonly<Record<PlayerId, string>>
   readonly players: readonly TrucoPlayer[]
   readonly scores: Scores
+  readonly deficits: TeamPair
   readonly hand: Hand
   readonly step: number
   readonly events: readonly TrucoEvent[]

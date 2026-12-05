@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest"
 
 import { buildBlackjack } from "@/lib/game/domain/blackjack/test-fixtures"
 import { buildCacheta } from "@/lib/game/domain/cacheta/test-fixtures"
+import { buildEspadas } from "@/lib/game/domain/espadas/test-fixtures"
 import {
   blackjackHighlights,
   cachetaHighlights,
+  espadasHighlights,
   mauMauHighlights,
   MAX_HIGHLIGHTS,
   pokerHighlights,
@@ -89,9 +91,15 @@ describe("destaques da partida", () => {
     ])
   })
 
-  it("Poker mostra mãos, pote e o melhor jogo mostrado", () => {
+  it("Poker mostra a melhor mão da partida, as mãos jogadas e o pote", () => {
     const game = buildPoker({
       handNumber: 9,
+      bestHand: {
+        nickname: "Ana",
+        handNumber: 3,
+        category: "fullHouse",
+        cards: [],
+      },
       lastHand: {
         number: 9,
         board: [],
@@ -113,9 +121,9 @@ describe("destaques da partida", () => {
       },
     })
     expect(pokerHighlights(game)).toEqual([
+      { label: "Melhor mão da partida", value: "Ana, com full house" },
       { label: "Mãos jogadas", value: "9" },
       { label: "Pote da última mão", value: "400 fichas" },
-      { label: "Melhor jogo mostrado no fim", value: "Beto, com flush" },
     ])
   })
 
@@ -162,6 +170,30 @@ describe("destaques da partida", () => {
       { label: "Esvaziou a mão primeiro", value: "Ana" },
       { label: "Mão mais cheia no fim", value: "Beto, com 6 cartas" },
     ])
+  })
+
+  it("Rouba Monte começa pelo maior roubo da partida", () => {
+    const game = buildGame({
+      players: [
+        buildPlayer("eu", { pileSize: 12 }),
+        buildPlayer("ana", { pileSize: 1 }),
+      ],
+      biggestSteal: { thief: "Ana", target: "Beto", count: 7 },
+    })
+    expect(roubaMonteHighlights(game)[0]).toEqual({
+      label: "Maior roubo",
+      value: "Ana levou 7 cartas de Beto",
+    })
+  })
+
+  it("Truco e Espadas começam pela virada de quem venceu", () => {
+    const comeback = { team: 0 as const, deficit: 1 }
+    const expected = {
+      label: "Maior virada",
+      value: "Quem venceu chegou a ficar 1 ponto atrás",
+    }
+    expect(trucoHighlights(buildTruco({ comeback }))[0]).toEqual(expected)
+    expect(espadasHighlights(buildEspadas({ comeback }))[0]).toEqual(expected)
   })
 
   it("nunca passa do limite de destaques", () => {

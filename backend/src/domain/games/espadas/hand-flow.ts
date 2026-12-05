@@ -1,3 +1,4 @@
+import { widenDeficits } from "../../shared/comeback.js"
 import type { RandomSource } from "../../shared/random.js"
 import { shuffle } from "../../shared/random.js"
 import { deckFor, sortHand } from "./cards.js"
@@ -92,7 +93,14 @@ const closeHand = (game: EspadasGame): EspadasGame => {
   const scores = scoresAfter(summary)
   const idleHands = game.handActed ? 0 : game.idleHands + 1
   const scored = withEvents(
-    { ...game, scores, bags: bagsAfter(summary), lastHand: summary, idleHands },
+    {
+      ...game,
+      scores,
+      deficits: widenDeficits(game.deficits, scores),
+      bags: bagsAfter(summary),
+      lastHand: summary,
+      idleHands,
+    },
     ...summary.teams.flatMap(teamEvents)
   )
   const winner = winnerOf(scores)

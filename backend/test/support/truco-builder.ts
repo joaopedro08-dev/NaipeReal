@@ -35,6 +35,7 @@ export const buildTruco = (spec: TrucoSpec): TrucoGame => {
       hand: spec.players[id]?.hand ?? [],
     })),
     scores: spec.scores ?? [0, 0],
+    deficits: [0, 0],
     hand: {
       number: 1,
       mode: "normal",

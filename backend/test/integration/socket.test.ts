@@ -194,6 +194,33 @@ describe("RF-09 validação das mensagens", () => {
     expect(await expectErrorCode(request(socket, "game:start"))).toBe("NOT_IN_ROOM")
   })
 
+  it("aceita repetir a volta do mesmo lugar na mesma conexão e reenvia a sala", async () => {
+    const { guestSocket, host, guest } = await createLobby()
+    const resent = nextState(guestSocket, (state) => idleSocketViewerId(state) === guest.playerId)
+    const again = await expectData(
+      request<SeatDto>(guestSocket, "room:reconnect", {
+        code: host.code,
+        nickname: "Beto",
+        reconnectToken: guest.reconnectToken,
+      })
+    )
+    expect(again.playerId).toBe(guest.playerId)
+    expect((await resent).code).toBe(host.code)
+  })
+
+  it("recusa voltar para outro lugar em uma conexão que já tem um", async () => {
+    const { guestSocket, host } = await createLobby()
+    expect(
+      await expectErrorCode(
+        request(guestSocket, "room:reconnect", {
+          code: host.code,
+          nickname: "Ana",
+          reconnectToken: host.reconnectToken,
+        })
+      )
+    ).toBe("ALREADY_IN_ROOM")
+  })
+
   it("recusa entrar em duas salas pela mesma conexão", async () => {
     const { hostSocket } = await createLobby()
     expect(await expectErrorCode(request(hostSocket, "room:create", { nickname: "Ana" }))).toBe(

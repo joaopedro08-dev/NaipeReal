@@ -23,6 +23,7 @@ export const buildGame = (changes: Partial<GameState> = {}): GameState => ({
   drewThisTurn: false,
   endReason: null,
   winnerIds: [],
+  biggestSteal: null,
   history: [],
   ...changes,
 })

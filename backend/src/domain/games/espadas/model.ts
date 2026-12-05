@@ -1,5 +1,6 @@
 import type { Card } from "../../cards/card.js"
 import type { PlayerId } from "../../shared/seat.js"
+import type { TeamPair } from "../../shared/comeback.js"
 
 export type { PlayerId }
 
@@ -108,6 +109,7 @@ export interface EspadasGame {
   readonly nicknames: Readonly<Record<PlayerId, string>>
   readonly players: readonly EspadasPlayer[]
   readonly scores: Scores
+  readonly deficits: TeamPair
   readonly bags: Scores
   readonly handActed: boolean
   readonly idleHands: number

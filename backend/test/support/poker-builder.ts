@@ -46,6 +46,7 @@ export const buildPoker = (spec: PokerSpec): PokerGame => {
     pending: null,
     events: [],
     lastHand: null,
+    bestHand: null,
     eliminatedIds: [],
     winnerId: null,
     endReason: null,

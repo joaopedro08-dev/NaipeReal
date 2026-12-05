@@ -32,6 +32,7 @@ export const buildEspadas = (
   lastHand: null,
   winnerTeam: null,
   endReason: null,
+  comeback: null,
   turnNumber: 12,
   history: [],
   ...changes,

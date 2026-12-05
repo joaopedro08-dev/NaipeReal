@@ -26,9 +26,10 @@ const compressedSize = async (body: string): Promise<number> => {
 }
 
 const page = await fetchAsset(TARGET)
+const modernMarkup = page.body.replace(/<script[^>]*\snoModule=""[^>]*><\/script>/g, "")
 const assetUrls = [
   ...new Set(
-    [...page.body.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+\.(?:js|css|woff2))"/g)].map(
+    [...modernMarkup.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+\.(?:js|css|woff2))"/g)].map(
       (match) => match[1] as string
     )
   ),

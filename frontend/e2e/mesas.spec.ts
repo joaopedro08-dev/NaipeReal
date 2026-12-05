@@ -1,21 +1,24 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { TableBot } from "./bot"
+import { MATCH_TIMEOUT_MS, seatMatchBots } from "./match-bots"
+import type { MatchBots } from "./match-bots"
 
 const BOT_NAMES = ["Bia", "Caio", "Dani"] as const
+const SEAT_STORAGE_KEY = "naipe-real:assento"
+const SCREEN_TIMEOUT_MS = 90_000
 
 const GAMES = [
-  { name: "Rouba Monte", bots: 1, ending: "opponentLeaves" },
-  { name: "Truco Paulista", bots: 1, ending: "opponentLeaves" },
-  { name: "Truco Mineiro", bots: 1, ending: "opponentLeaves" },
-  { name: "Três Trincas", bots: 1, ending: "opponentLeaves" },
-  { name: "Poker Texas Hold'em", bots: 1, ending: "opponentLeaves" },
-  { name: "Cacheta", bots: 1, ending: "opponentLeaves" },
-  { name: "Blackjack", bots: 1, ending: "none" },
-  { name: "Mau-Mau", bots: 1, ending: "opponentLeaves" },
-  { name: "Espadas", bots: 3, ending: "opponentLeaves" },
-  { name: "Paciência", bots: 0, ending: "giveUp" },
+  { name: "Rouba Monte", bots: 1 },
+  { name: "Truco Paulista", bots: 1 },
+  { name: "Truco Mineiro", bots: 1 },
+  { name: "Três Trincas", bots: 1 },
+  { name: "Poker Texas Hold'em", bots: 1 },
+  { name: "Cacheta", bots: 1 },
+  { name: "Blackjack", bots: 1 },
+  { name: "Mau-Mau", bots: 1 },
+  { name: "Espadas", bots: 3 },
+  { name: "Paciência", bots: 0 },
 ] as const
 
 const expectNoHorizontalScroll = async (page: Page) => {
@@ -43,16 +46,29 @@ const giveUp = async (page: Page) => {
     .click()
 }
 
+const letBotsFinish = async (page: Page, bots: MatchBots) => {
+  const seat = await page.evaluate(
+    (key) => localStorage.getItem(key),
+    SEAT_STORAGE_KEY
+  )
+  if (!seat) throw new Error("O lugar não ficou salvo no navegador")
+  const room = page.url()
+  await page.goto("/informacoes")
+  await bots.playMatchAs(seat)
+  await page.goto(room)
+}
+
 const roomCodeOf = (page: Page): string => {
   const code = new URL(page.url()).searchParams.get("sala")
   if (!code) throw new Error("A sala não apareceu no endereço")
   return code
 }
 
-for (const { name: game, bots: botCount, ending } of GAMES) {
+for (const { name: game, bots: botCount } of GAMES) {
   test(`${game}: lobby, mesa e tela final sem rolagem lateral`, async ({
     page,
   }, testInfo) => {
+    test.setTimeout(MATCH_TIMEOUT_MS + SCREEN_TIMEOUT_MS)
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.addInitScript(() =>
@@ -75,12 +91,10 @@ for (const { name: game, bots: botCount, ending } of GAMES) {
     await expect(page).toHaveURL(/sala=/)
     await expectNoHorizontalScroll(page)
 
-    const bots = await Promise.all(
-      BOT_NAMES.slice(0, botCount).map((nickname) =>
-        TableBot.join(roomCodeOf(page), nickname)
-      )
-    )
-    const [bot] = bots
+    const bots =
+      botCount > 0
+        ? await seatMatchBots(roomCodeOf(page), BOT_NAMES.slice(0, botCount))
+        : null
     try {
       await page.getByRole("button", { name: `Iniciar ${game}` }).click()
       await expect(page.getByRole("main")).toBeVisible()
@@ -90,22 +104,23 @@ for (const { name: game, bots: botCount, ending } of GAMES) {
         path: testInfo.outputPath(`mesa-${testInfo.project.name}.png`),
       })
 
-      if (ending === "giveUp") await giveUp(page)
-      else await bot?.leave()
-      if (ending === "none") {
-        await expectNoHorizontalScroll(page)
-        return
-      }
+      if (bots) await letBotsFinish(page, bots)
+      else await giveUp(page)
       const share = page.getByRole("button", { name: "Compartilhar resultado" })
       await expect(share).toBeVisible({ timeout: 30_000 })
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+      if (bots) {
+        await expect(
+          page.getByRole("heading", { name: "Destaques da partida" })
+        ).toBeVisible()
+      }
       await expectNoHorizontalScroll(page)
       await page.screenshot({
         path: testInfo.outputPath(`final-${testInfo.project.name}.png`),
         fullPage: true,
       })
     } finally {
-      bots.forEach((joined) => joined.close())
+      bots?.close()
     }
     expect(errors).toEqual([])
   })

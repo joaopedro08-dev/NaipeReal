@@ -92,6 +92,17 @@ export const createGameSession = ({
     update({ seat: null, room: null, restoring: false, inviteCode, notice })
   }
 
+  let restartedFor: Seat | null = null
+
+  const restoreOnNewConnection = (seat: Seat): void => {
+    if (state.room || restartedFor === seat) {
+      return update({ restoring: false })
+    }
+    restartedFor = seat
+    gateway.restart()
+    update({ restoring: true })
+  }
+
   const restoreSeat = async (seat: Seat): Promise<void> => {
     update({ restoring: true })
     const { code, nickname, reconnectToken } = seat
@@ -103,7 +114,7 @@ export const createGameSession = ({
     if (state.seat !== seat) return
     if (result.ok) return takeSeat(result.data, nickname)
     if (result.error.code === "ALREADY_IN_ROOM") {
-      return update({ restoring: false })
+      return restoreOnNewConnection(seat)
     }
     if (result.error.code === "ROOM_NOT_FOUND") {
       return dropSeat(ROOM_CLOSED_NOTICE)

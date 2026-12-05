@@ -47,6 +47,12 @@ export interface Turn {
 
 export type GameEndReason = "noPlaysLeft" | "handsEmpty" | "abandoned"
 
+export interface StealRecord {
+  readonly thiefId: PlayerId
+  readonly targetId: PlayerId
+  readonly count: number
+}
+
 export interface Game {
   readonly nicknames: Readonly<Record<PlayerId, string>>
   readonly players: readonly GamePlayer[]
@@ -54,6 +60,7 @@ export interface Game {
   readonly table: readonly Card[]
   readonly turn: Turn
   readonly events: readonly GameEvent[]
+  readonly biggestSteal: StealRecord | null
   readonly endReason: GameEndReason | null
   readonly winnerIds: readonly PlayerId[]
 }

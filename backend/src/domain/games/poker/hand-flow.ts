@@ -16,6 +16,7 @@ import {
   withEvents,
 } from "./model.js"
 import type {
+  BestHandRecord,
   HandSummary,
   PlayerId,
   PokerEvent,
@@ -175,6 +176,18 @@ const winnersOf = (
   }
 }
 
+const bestHandAfter = (
+  game: PokerGame,
+  ranked: ReadonlyMap<PlayerId, RankedHand>
+): BestHandRecord | null =>
+  [...ranked].reduce<BestHandRecord | null>(
+    (best, [playerId, hand]) =>
+      best && compareHands(hand, best) <= 0
+        ? best
+        : { ...hand, playerId, handNumber: game.deal.number },
+    game.bestHand
+  )
+
 const showdown = (game: PokerGame): PokerGame => {
   const contenders = seatsAfter(game.players, game.deal.buttonId).filter(isContender)
   const ranked = new Map(
@@ -185,7 +198,10 @@ const showdown = (game: PokerGame): PokerGame => {
     return { playerId: player.id, hole: player.hole, category: hand.category, cards: hand.cards }
   })
   const pots = buildPots(contributionsOf(game)).map((pot) => winnersOf(game, pot, ranked))
-  return closeHand(game, { showdown: true, shown, pots })
+  return closeHand(
+    { ...game, bestHand: bestHandAfter(game, ranked) },
+    { showdown: true, shown, pots }
+  )
 }
 
 const awardUncontested = (game: PokerGame): PokerGame => {

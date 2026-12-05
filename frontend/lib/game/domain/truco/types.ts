@@ -1,4 +1,5 @@
 import type { Card, PlayerId, Rank, Suit } from "@/lib/game/domain/types"
+import type { Comeback } from "@/lib/game/domain/types"
 
 export type TrucoKind = "truco-paulista" | "truco-mineiro"
 export type TeamIndex = 0 | 1
@@ -98,6 +99,7 @@ export interface TrucoState {
   readonly canShowHand: boolean
   readonly winnerTeam: TeamIndex | null
   readonly endReason: TrucoEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly history: readonly string[]
 }

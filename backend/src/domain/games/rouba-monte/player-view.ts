@@ -11,6 +11,12 @@ export interface PublicPlayer {
   readonly pileTop: Card | null
 }
 
+export interface BiggestSteal {
+  readonly thief: string
+  readonly target: string
+  readonly count: number
+}
+
 export interface PlayerView {
   readonly viewerId: PlayerId
   readonly hand: readonly Card[]
@@ -22,8 +28,16 @@ export interface PlayerView {
   readonly drewThisTurn: boolean
   readonly endReason: GameEndReason | null
   readonly winnerIds: readonly PlayerId[]
+  readonly biggestSteal: BiggestSteal | null
   readonly events: readonly GameEvent[]
 }
+
+const biggestStealOf = ({ biggestSteal, nicknames }: Game): BiggestSteal | null =>
+  biggestSteal && {
+    thief: nicknames[biggestSteal.thiefId] ?? "",
+    target: nicknames[biggestSteal.targetId] ?? "",
+    count: biggestSteal.count,
+  }
 
 export const toPlayerView = (game: Game, viewerId: PlayerId): PlayerView => ({
   viewerId,
@@ -42,6 +56,7 @@ export const toPlayerView = (game: Game, viewerId: PlayerId): PlayerView => ({
   drewThisTurn: game.turn.drew,
   endReason: game.endReason,
   winnerIds: game.winnerIds,
+  biggestSteal: biggestStealOf(game),
   events: game.events,
 })
 

@@ -4,6 +4,7 @@ const FRONTEND_PORT = 3100
 const BACKEND_PORT = 4100
 const FRONTEND_URL = `http://localhost:${FRONTEND_PORT}`
 const BACKEND_URL = `http://localhost:${BACKEND_PORT}`
+const reuseExistingServer = !process.env.CI
 
 export default defineConfig({
   testDir: "e2e",
@@ -27,7 +28,7 @@ export default defineConfig({
     {
       command: "pnpm --dir ../backend exec tsx src/main/server.ts",
       url: `${BACKEND_URL}/readyz`,
-      reuseExistingServer: true,
+      reuseExistingServer,
       timeout: 60_000,
       env: {
         PORT: String(BACKEND_PORT),
@@ -46,10 +47,10 @@ export default defineConfig({
       },
     },
     {
-      command: `pnpm exec next dev --port ${FRONTEND_PORT}`,
+      command: `pnpm build && pnpm exec next start --port ${FRONTEND_PORT}`,
       url: FRONTEND_URL,
-      reuseExistingServer: true,
-      timeout: 120_000,
+      reuseExistingServer,
+      timeout: 300_000,
       env: { NEXT_PUBLIC_SERVER_URL: BACKEND_URL },
     },
   ],

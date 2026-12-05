@@ -1,5 +1,6 @@
 import type { Card, Rank } from "../../../../domain/cards/card.js"
 import type { GameEndReason, PlayerId } from "../../../../domain/games/rouba-monte/model.js"
+import type { BiggestSteal } from "../../../../domain/games/rouba-monte/player-view.js"
 import type { TurnAction } from "../../../../domain/games/rouba-monte/turn-actions.js"
 
 export interface RoubaMontePlayerDto {
@@ -21,6 +22,7 @@ export interface RoubaMonteStateDto {
   readonly drewThisTurn: boolean
   readonly endReason: GameEndReason | null
   readonly winnerIds: readonly PlayerId[]
+  readonly biggestSteal: BiggestSteal | null
   readonly history: readonly string[]
 }
 

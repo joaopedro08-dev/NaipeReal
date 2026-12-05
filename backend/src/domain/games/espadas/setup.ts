@@ -1,3 +1,4 @@
+import { NO_DEFICITS } from "../../shared/comeback.js"
 import type { RandomSource } from "../../shared/random.js"
 import { err, ok } from "../../shared/result.js"
 import type { Result } from "../../shared/result.js"
@@ -42,6 +43,7 @@ export const startGame = (
         nicknames: Object.fromEntries(seats.map((seat) => [seat.id, seat.nickname])),
         players,
         scores: [0, 0],
+        deficits: NO_DEFICITS,
         bags: [0, 0],
         idleHands: 0,
         step: 1,

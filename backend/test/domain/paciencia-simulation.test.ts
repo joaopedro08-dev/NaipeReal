@@ -32,6 +32,14 @@ const expectSound = (layout: Layout): void => {
   }
 }
 
+const expectTargetsAccepted = (layout: Layout): void => {
+  for (const [card, targets] of Object.entries(legalTargets(layout))) {
+    for (const to of targets) {
+      expect(moveCards(layout, card as never, to).ok).toBe(true)
+    }
+  }
+}
+
 const nextAction = (game: PacienciaGame): PacienciaAction => {
   if (canComplete(game.layout)) return { type: "complete" }
   const advice = findAdvice(game.layout)
@@ -64,11 +72,7 @@ describe("simulação da Paciência", () => {
       const random = seededRandom(seed)
       let game = unwrap(pacienciaRules.start([SEAT], SEAT.id, random))
       for (let step = 0; step < 120 && !pacienciaRules.isFinished(game); step++) {
-        for (const [card, targets] of Object.entries(legalTargets(game.layout))) {
-          for (const to of targets) {
-            expect(moveCards(game.layout, card as never, to).ok).toBe(true)
-          }
-        }
+        expectTargetsAccepted(game.layout)
         game = unwrap(pacienciaRules.play(game, SEAT.id, nextAction(game), random))
       }
     }

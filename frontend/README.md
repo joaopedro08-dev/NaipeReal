@@ -68,7 +68,7 @@ O Fraunces carrega só o eixo SOFT (os títulos usam `font-variation-settings: S
 pnpm e2e
 ```
 
-O Playwright sobe o servidor (porta 4100) e a tela (porta 3100), cria uma sala pela interface com cada um dos 10 jogos, põe bots no saguão, inicia a partida e confere que não há rolagem horizontal na mesa e na tela final, em 360 e 1440 px. A tela final vem da saída do oponente ou, na Paciência, de desistir. O Blackjack segue com 1 jogador depois que o outro sai, então só a mesa dele é conferida. Na primeira vez, instale o navegador com `pnpm exec playwright install chromium`.
+O Playwright sobe o servidor (porta 4100), compila a tela e a serve em modo de produção (porta 3100). Para cada um dos 10 jogos, ele cria uma sala pela interface, põe bots no saguão, inicia a partida e confere que a mesa não tem rolagem horizontal, em 360 e 1440 px. Depois o navegador sai da sala, o script `backend/perf/play-table.ts` assume o lugar dele e joga todos os lugares até o fim, e o teste volta para a sala para conferir a tela final com os destaques. A Paciência termina pela desistência. Fora da CI, o que já estiver nas portas 3100 e 4100 é reaproveitado, então encerre um build antigo antes de rodar. Na primeira vez, instale o navegador com `pnpm exec playwright install chromium`.
 
 ## Verificação
 

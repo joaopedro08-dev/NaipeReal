@@ -14,6 +14,7 @@ import type {
   EspadasMoves,
   EspadasPublicPlayer,
 } from "../../../../domain/games/espadas/player-view.js"
+import type { Comeback } from "../../../../domain/shared/comeback.js"
 
 export interface EspadasStateDto {
   readonly kind: "espadas"
@@ -40,6 +41,7 @@ export interface EspadasStateDto {
   readonly lastHand: HandSummary | null
   readonly winnerTeam: TeamIndex | null
   readonly endReason: EspadasEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly history: readonly string[]
 }

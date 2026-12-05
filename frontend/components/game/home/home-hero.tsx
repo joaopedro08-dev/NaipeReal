@@ -1,52 +1,51 @@
 "use client"
 
-import { useRef } from "react"
+import { Fragment } from "react"
 
 import { GAME_IDENTITY } from "@/components/game/game-identity"
 import { GameSelector } from "@/components/game/game-selector"
 import { HeroCardStage } from "@/components/game/home/hero-card-stage"
-import { gsap, SplitText, useGSAP } from "@/lib/animation/landing-gsap"
 import type { GameId } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
 
+const FIRST_WORD_DELAY_MS = 100
+const WORD_STAGGER_MS = 60
+
+function RevealLine({
+  words,
+  start,
+}: {
+  words: readonly string[]
+  start: number
+}) {
+  return (
+    <span aria-hidden className="block">
+      {words.map((word, index) => (
+        <Fragment key={word}>
+          {index > 0 && " "}
+          <span className="-mb-[0.2em] inline-block overflow-hidden pb-[0.2em] align-bottom">
+            <span
+              className="inline-block duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] fill-mode-both motion-safe:animate-in motion-safe:slide-in-from-bottom-[130%]"
+              style={{
+                animationDelay: `${FIRST_WORD_DELAY_MS + (start + index) * WORD_STAGGER_MS}ms`,
+              }}
+            >
+              {word}
+            </span>
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  )
+}
+
 function Headline({ gameId }: { gameId: GameId }) {
-  const heading = useRef<HTMLHeadingElement>(null)
   const { short } = GAME_IDENTITY[gameId]
 
-  useGSAP(
-    () => {
-      const target = heading.current
-      if (!target) return
-      const media = gsap.matchMedia()
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        const split = SplitText.create(target.querySelectorAll("[data-line]"), {
-          type: "words",
-          mask: "words",
-        })
-        gsap.from(split.words, {
-          yPercent: 110,
-          duration: 0.9,
-          ease: "expo.out",
-          stagger: 0.06,
-          delay: 0.1,
-          onComplete: () => split.revert(),
-        })
-        return () => split.revert()
-      })
-      return () => media.revert()
-    },
-    { scope: heading }
-  )
-
   return (
-    <h1
-      ref={heading}
-      className="font-heading text-[clamp(2.5rem,8vw,5rem)] leading-[1.02] font-semibold tracking-[-0.025em] [font-variation-settings:'SOFT'_50] short:text-4xl"
-    >
+    <h1 className="font-heading text-[clamp(2.5rem,8vw,5rem)] leading-[1.02] font-semibold tracking-[-0.025em] [font-variation-settings:'SOFT'_50] short:text-4xl">
       <span className="sr-only">Naipe Real: hoje tem {short} na mesa.</span>
-      <span aria-hidden className="block" data-line>
-        Hoje tem
-      </span>
+      <RevealLine words={["Hoje", "tem"]} start={0} />
       <span aria-hidden className="relative block overflow-hidden pb-[0.08em]">
         <span
           key={gameId}
@@ -55,9 +54,7 @@ function Headline({ gameId }: { gameId: GameId }) {
           {short}
         </span>
       </span>
-      <span aria-hidden className="block" data-line>
-        na mesa.
-      </span>
+      <RevealLine words={["na", "mesa."]} start={2} />
     </h1>
   )
 }

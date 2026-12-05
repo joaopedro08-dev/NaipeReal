@@ -20,6 +20,7 @@ import type {
   TrucoPublicPlayer,
   VisiblePlay,
 } from "../../../../domain/games/truco/player-view.js"
+import type { Comeback } from "../../../../domain/shared/comeback.js"
 
 export interface TrucoStateDto {
   readonly kind: TrucoKind
@@ -47,6 +48,7 @@ export interface TrucoStateDto {
   readonly canShowHand: boolean
   readonly winnerTeam: TeamIndex | null
   readonly endReason: TrucoEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly history: readonly string[]
 }

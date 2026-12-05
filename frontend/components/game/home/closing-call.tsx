@@ -1,104 +1,27 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, useState } from "react"
+import dynamic from "next/dynamic"
 import { DoorOpen, Plus, Shuffle } from "lucide-react"
 
 import { CardBack, CardFace } from "@/components/game/cards/card-face"
 import { GameButton } from "@/components/game/game-button"
-import {
-  gsap,
-  prefersReducedMotion,
-  useGSAP,
-} from "@/lib/animation/landing-gsap"
 import type { Card } from "@/lib/game/domain/types"
 
 const ACES: readonly Card[] = ["AC", "AH", "AD", "AS"]
 
-const fanX = (index: number) => (index - 1.5) * 48
-const fanY = (index: number) => Math.abs(index - 1.5) * 9
-const fanRotation = (index: number) => (index - 1.5) * 11
-const stackY = (index: number) => -index * 2
+const DeckMotion = dynamic(
+  () =>
+    import("@/components/game/home/deck-motion").then((mod) => mod.DeckMotion),
+  { ssr: false }
+)
 
 function Deck({ onReady }: { onReady: (shuffle: () => void) => void }) {
-  const stage = useRef<HTMLDivElement>(null)
-
-  useGSAP(
-    (_, contextSafe) => {
-      const cards = gsap.utils.toArray<HTMLElement>("[data-deck-card]")
-      const reduced = prefersReducedMotion()
-      gsap.set(cards, { transformPerspective: 800 })
-
-      if (reduced || !contextSafe) {
-        gsap.set(cards, {
-          x: fanX,
-          y: fanY,
-          rotation: fanRotation,
-          rotationY: 0,
-        })
-        onReady(() => undefined)
-        return
-      }
-
-      gsap.set(cards, { x: 0, y: stackY, rotation: 0, rotationY: 180 })
-
-      const shuffle = contextSafe(() => {
-        gsap
-          .timeline()
-          .to(cards, {
-            x: 0,
-            y: stackY,
-            rotation: 0,
-            rotationY: 180,
-            duration: 0.3,
-            ease: "power2.inOut",
-          })
-          .to(cards, {
-            x: (index: number) => (index % 2 ? 74 : -74),
-            rotation: (index: number) => (index % 2 ? 12 : -12),
-            duration: 0.32,
-            ease: "power2.out",
-            stagger: 0.04,
-          })
-          .to(cards, {
-            x: 0,
-            y: stackY,
-            rotation: 0,
-            duration: 0.28,
-            ease: "power2.in",
-            stagger: 0.06,
-          })
-          .to(cards, {
-            x: fanX,
-            y: fanY,
-            rotation: fanRotation,
-            duration: 0.6,
-            ease: "back.out(1.7)",
-            stagger: 0.07,
-          })
-          .to(
-            cards,
-            { rotationY: 0, duration: 0.45, ease: "power2.out", stagger: 0.08 },
-            "-=0.35"
-          )
-      })
-      onReady(shuffle)
-
-      const watcher = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry?.isIntersecting) return
-          shuffle()
-          watcher.disconnect()
-        },
-        { threshold: 0.5 }
-      )
-      if (stage.current) watcher.observe(stage.current)
-      return () => watcher.disconnect()
-    },
-    { scope: stage }
-  )
+  const [stage, setStage] = useState<HTMLDivElement | null>(null)
 
   return (
-    <div ref={stage} aria-hidden className="relative h-48 w-full sm:h-56">
+    <div ref={setStage} aria-hidden className="relative h-48 w-full sm:h-56">
+      {stage && <DeckMotion stage={stage} onReady={onReady} />}
       {ACES.map((card) => (
         <div
           key={card}

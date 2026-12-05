@@ -35,3 +35,31 @@ jobs:
         run: pnpm exec prettier --check README.md ${{ matrix.project == 'backend' && '../README.md ../SECURITY.md "../docs/*.md"' || '' }}
       - run: pnpm test
       - run: pnpm build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+      - run: npm install --global pnpm@12.25.1
+      - run: pnpm install --frozen-lockfile
+        working-directory: shared
+      - run: pnpm build
+        working-directory: shared
+      - run: pnpm install --frozen-lockfile
+        working-directory: backend
+      - run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: frontend
+      - run: pnpm e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rastros-e2e
+          path: frontend/test-results
+          retention-days: 7

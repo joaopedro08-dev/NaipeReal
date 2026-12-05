@@ -107,6 +107,17 @@ export interface GamePlayer {
   readonly pileTop: Card | null
 }
 
+export interface BiggestSteal {
+  readonly thief: string
+  readonly target: string
+  readonly count: number
+}
+
+export interface Comeback {
+  readonly team: 0 | 1
+  readonly deficit: number
+}
+
 export interface GameState {
   readonly kind: "rouba-monte"
   readonly hand: readonly Card[]
@@ -118,6 +129,7 @@ export interface GameState {
   readonly drewThisTurn: boolean
   readonly endReason: GameEndReason | null
   readonly winnerIds: readonly PlayerId[]
+  readonly biggestSteal: BiggestSteal | null
   readonly history: readonly string[]
 }
 

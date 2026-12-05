@@ -79,7 +79,8 @@ pnpm --dir frontend dev
 
 Os comandos do backend abaixo verificam os oito motores. Troque `backend` por
 `frontend` para verificar o typecheck, lint e testes do frontend. A CI do GitHub roda
-os mesmos passos nas duas pastas a cada push na `main` e em cada pull request:
+os mesmos passos nas duas pastas, mais os testes de ponta a ponta, a cada push na
+`main` e em cada pull request:
 
 ```bash
 pnpm --dir backend typecheck

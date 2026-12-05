@@ -1,4 +1,5 @@
 import type { Card, PlayerId, Suit } from "@/lib/game/domain/types"
+import type { Comeback } from "@/lib/game/domain/types"
 
 export type TeamIndex = 0 | 1
 export type Scores = readonly [number, number]
@@ -90,6 +91,7 @@ export interface EspadasState {
   readonly lastHand: HandSummary | null
   readonly winnerTeam: TeamIndex | null
   readonly endReason: EspadasEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly history: readonly string[]
 }

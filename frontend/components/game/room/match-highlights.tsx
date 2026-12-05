@@ -24,7 +24,7 @@ export function MatchHighlights({
         {highlights.map((highlight) => (
           <div
             key={highlight.label}
-            className="rounded-xl bg-muted px-3 py-2.5 ring-1 ring-border"
+            className="rounded-xl bg-muted px-3 py-2.5 text-foreground ring-1 ring-border"
           >
             <dt className="text-xs text-muted-foreground">{highlight.label}</dt>
             <dd className="font-heading text-base font-semibold text-balance">

@@ -1,8 +1,4 @@
 import { io, type Socket } from "socket.io-client"
-import {
-  clientCommandPayloadSchemas,
-  roomRemovedSchema,
-} from "@naipe-real/contracts"
 
 import type {
   Ack,
@@ -33,6 +29,21 @@ interface AckEmitter {
 const failure = (code: string, message: string) =>
   ({ ok: false, error: { code, message } }) as const
 
+const offline = () =>
+  failure("OFFLINE", "Sem conexão com o servidor. Tentando voltar...")
+
+const loadContracts = () => import("@naipe-real/contracts").catch(() => null)
+
+const confirmRemoval = async (
+  payload: unknown,
+  listeners: GatewayListeners
+): Promise<void> => {
+  const contracts = await loadContracts()
+  if (contracts?.roomRemovedSchema.safeParse(payload).success) {
+    listeners.onRemoved()
+  }
+}
+
 const openSocket = (listeners: GatewayListeners): Socket<ServerEvents> => {
   const socket: Socket<ServerEvents> = SERVER_URL
     ? io(SERVER_URL, SOCKET_OPTIONS)
@@ -46,9 +57,10 @@ const openSocket = (listeners: GatewayListeners): Socket<ServerEvents> => {
   )
   socket.on("room:state", listeners.onRoomState)
   socket.on("room:removed", (payload) => {
-    if (roomRemovedSchema.safeParse(payload).success) listeners.onRemoved()
+    void confirmRemoval(payload, listeners)
   })
   socket.connect()
+  void loadContracts()
   return socket
 }
 
@@ -72,14 +84,10 @@ export const createSocketGateway = (): GameGateway => {
     isConnected: () => socket?.connected ?? false,
 
     async send(command, ...args) {
-      if (!socket?.connected) {
-        return failure(
-          "OFFLINE",
-          "Sem conexão com o servidor. Tentando voltar..."
-        )
-      }
+      const contracts = await loadContracts()
+      if (!contracts || !socket?.connected) return offline()
       const payload = args[0]
-      const schema = clientCommandPayloadSchemas[command]
+      const schema = contracts.clientCommandPayloadSchemas[command]
       if (!schema.safeParse(payload).success) {
         return failure("INVALID_PAYLOAD", "Dados inválidos.")
       }

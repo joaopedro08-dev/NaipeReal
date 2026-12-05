@@ -52,6 +52,7 @@ export const buildPoker = (changes: Partial<PokerState> = {}): PokerState => ({
     raise: { min: 40, max: 1000 },
   },
   lastHand: null,
+  bestHand: null,
   eliminatedIds: [],
   winnerId: null,
   endReason: null,
