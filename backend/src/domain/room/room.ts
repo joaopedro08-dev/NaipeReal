@@ -26,6 +26,7 @@ export interface Room<State = unknown> {
   readonly game: State | null
   readonly lastStarterId: PlayerId | null
   readonly matchStartsAt: number | null
+  readonly matchEndedAt: number | null
   readonly pausedUntil: number | null
   readonly pausedAt: number | null
   readonly pauseEndsAt: number | null
@@ -74,6 +75,17 @@ export const startProblemOf = <State>(
 export const canStart = <State>(room: Room<State>, rules: RoomRules<State>): boolean =>
   startProblemOf(room, rules) === null
 
+export const turnDurationOf = (
+  room: Room,
+  format: GameFormat,
+  overrideMs: number | null
+): number | null => {
+  if (format.turnDurationMs === null) return null
+  return room.turnDurationSeconds === null
+    ? (overrideMs ?? format.turnDurationMs)
+    : room.turnDurationSeconds * 1000
+}
+
 export const findRoomPlayer = (room: Room, playerId: PlayerId): RoomPlayer | undefined =>
   room.players.find((player) => player.id === playerId)
 
@@ -88,6 +100,7 @@ export const createRoom = <State>(code: string, gameId: string, host: RoomPlayer
   game: null,
   lastStarterId: null,
   matchStartsAt: null,
+  matchEndedAt: null,
   pausedUntil: null,
   pausedAt: null,
   pauseEndsAt: null,
@@ -118,7 +131,15 @@ export const addPlayer = <State>(
 export const switchGame = <State>(room: Room<State>, gameId: string): Room<State> =>
   room.gameId === gameId
     ? room
-    : { ...room, gameId, game: null, teamAssignments: null, lastStarterId: null, matchWins: {} }
+    : {
+        ...room,
+        gameId,
+        game: null,
+        teamAssignments: null,
+        lastStarterId: null,
+        matchWins: {},
+        matchEndedAt: null,
+      }
 
 export const allowHints = <State>(room: Room<State>, allowed: boolean): Room<State> =>
   room.hintsAllowed === allowed ? room : { ...room, hintsAllowed: allowed }

@@ -37,7 +37,7 @@ function PosterCard({ art, hidden }: { art: CardArt; hidden: boolean }) {
     <div
       aria-hidden
       className={cn(
-        "playing-card absolute top-1/2 left-1/2 aspect-[5/7] w-[min(58%,15rem)] -translate-x-1/2 -translate-y-1/2 -rotate-3 rounded-2xl ring-[3px] ring-gold-deep/70 transition-opacity duration-500",
+        "playing-card @container absolute top-1/2 left-1/2 aspect-[5/7] w-[min(58%,15rem)] -translate-x-1/2 -translate-y-1/2 -rotate-3 rounded-2xl ring-[3px] ring-gold-deep/70 transition-opacity duration-500",
         red ? "text-suit-red" : "text-suit-black",
         hidden && "opacity-0"
       )}
@@ -59,7 +59,7 @@ function PosterCard({ art, hidden }: { art: CardArt; hidden: boolean }) {
         suit={art.suit}
         className="absolute top-[46%] left-1/2 size-[42%] -translate-x-1/2 -translate-y-1/2"
       />
-      <span className="absolute inset-x-0 bottom-[17%] text-center font-heading text-lg text-suit-black/80 italic">
+      <span className="absolute inset-x-[22%] bottom-[17%] text-center font-heading text-[clamp(0.75rem,8.5cqw,1.125rem)] leading-tight text-balance text-suit-black/80 italic">
         {art.label}
       </span>
     </div>

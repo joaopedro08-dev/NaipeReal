@@ -1,6 +1,7 @@
 import { stakeName } from "@/lib/game/domain/truco/guide"
 import { nicknameOf } from "@/lib/game/domain/truco/teams"
 import type { HandSummary, TrucoState } from "@/lib/game/domain/truco/types"
+import { trucoWords } from "@/lib/game/domain/truco/variant"
 
 export type CallTone = "raise" | "accept" | "run" | "special"
 
@@ -52,7 +53,9 @@ const describeRun = (
   next: TrucoState,
   summary: HandSummary
 ): string => {
-  if (summary.ending === "elevenRan") return "O time correu da mão de onze"
+  if (summary.ending === "elevenRan") {
+    return `O time correu da ${trucoWords(next.kind).decisionHand}`
+  }
   const runner = summary.runner
   if (!runner) return "A mão acabou"
   const who = nicknameOf(next, runner.playerId)
@@ -78,12 +81,13 @@ const special = (previous: TrucoState, next: TrucoState): TrucoCall | null => {
     return null
   }
   const eleven = next.mode === "eleven"
+  const words = trucoWords(next.kind)
   return {
     key: keyOf(next, "mode"),
-    shout: eleven ? "MÃO DE ONZE!" : "MÃO DE FERRO!",
-    caption: eleven
-      ? "Um dos times está a 1 ponto da vitória"
-      : "Os dois times estão a 1 ponto: ninguém vê as próprias cartas",
+    shout: eleven
+      ? `${words.decisionHand.toLocaleUpperCase("pt-BR")}!`
+      : "MÃO DE FERRO!",
+    caption: eleven ? words.decisionCaption : words.ironCaption,
     tone: "special",
   }
 }

@@ -23,12 +23,12 @@ const RULES = [
   {
     icon: Timer,
     title: "Relógio em cada vez",
-    text: "Quem demora não trava a mesa: quando o tempo acaba, o jogo faz uma jogada automática e segue.",
+    text: "Quem demora não trava a mesa: quando o tempo acaba, o jogo faz uma jogada automática e segue. Só a Paciência não tem relógio.",
   },
   {
     icon: Lightbulb,
     title: "Dicas para quem está aprendendo",
-    text: "Força das cartas no Truco, melhor captura no Rouba Monte, jogos prontos na Cacheta, estratégia básica no Blackjack, jogada certa no Mau-Mau, lance sugerido no Espadas. Desliga quando quiser.",
+    text: "Força das cartas no Truco, melhor captura no Rouba Monte, jogos prontos na Cacheta, estratégia básica no Blackjack, jogada certa no Mau-Mau, lance sugerido no Espadas, próximo movimento na Paciência. Desliga quando quiser.",
   },
   {
     icon: RefreshCw,

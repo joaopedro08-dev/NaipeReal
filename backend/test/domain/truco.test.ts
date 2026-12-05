@@ -43,7 +43,7 @@ const seatsOf = (teams: readonly (number | null)[]): readonly Seat[] =>
   teams.map((team, index) => ({ id: `p${index}`, nickname: `P${index}`, team }))
 
 const allDealtCards = (game: TrucoGame): readonly Card[] => [
-  game.hand.vira,
+  game.hand.vira as Card,
   ...game.players.flatMap((player) => player.hand),
 ]
 
@@ -102,7 +102,7 @@ describe("TR-RN-02 baralho de 40 cartas e distribuição", () => {
     const dealt = allDealtCards(game)
     expect(new Set(dealt).size).toBe(dealt.length)
     expect(dealt.every(isTrucoCard)).toBe(true)
-    expect(game.hand.manilha).toBe(manilhaOf(game.hand.vira))
+    expect(game.hand.manilha).toBe(manilhaOf(game.hand.vira as Card))
   })
 })
 

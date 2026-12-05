@@ -11,7 +11,7 @@ export interface TurnInfo {
 export interface GameFormat {
   readonly playerCounts: readonly number[]
   readonly teamCount: number | null
-  readonly turnDurationMs: number
+  readonly turnDurationMs: number | null
 }
 
 export interface GameRules<State, Action, ErrorCode extends string> extends GameFormat {

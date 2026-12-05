@@ -7,19 +7,21 @@ import {
   isFinished,
   PLAYER_COUNTS,
   TEAM_COUNT,
-  TRUCO_ID,
   TURN_DURATION_MS,
+  VARIANTS,
 } from "./model.js"
-import type { TrucoGame } from "./model.js"
+import type { TrucoGame, TrucoVariant } from "./model.js"
 import { trucoPauseAfter } from "./pacing.js"
 import { startGame } from "./setup.js"
 
-export const trucoRules: GameRules<TrucoGame, TrucoAction, TrucoErrorCode> = {
-  id: TRUCO_ID,
+const createTrucoRules = (
+  variant: TrucoVariant
+): GameRules<TrucoGame, TrucoAction, TrucoErrorCode> => ({
+  id: VARIANTS[variant].kind,
   playerCounts: PLAYER_COUNTS,
   teamCount: TEAM_COUNT,
   turnDurationMs: TURN_DURATION_MS,
-  start: startGame,
+  start: (seats, starterId, random) => startGame(seats, starterId, random, variant),
   play: playTruco,
   expireTurn: expireTruco,
   removePlayer: removeTrucoPlayer,
@@ -31,4 +33,8 @@ export const trucoRules: GameRules<TrucoGame, TrucoAction, TrucoErrorCode> = {
   isFinished,
   pauseAfter: trucoPauseAfter,
   playsDuringPause,
-}
+})
+
+export const trucoRules = createTrucoRules("paulista")
+
+export const trucoMineiroRules = createTrucoRules("mineiro")

@@ -1,7 +1,9 @@
 import type { Card } from "../../cards/card.js"
+import { comebackOf } from "../../shared/comeback.js"
+import type { Comeback } from "../../shared/comeback.js"
 import { canShow } from "./actions.js"
 import type { TrucoRank } from "./cards.js"
-import { actorOf, findPlayer, isFinished, nextStake, teamOf } from "./model.js"
+import { actorOf, findPlayer, isFinished, nextStake, teamOf, VARIANTS } from "./model.js"
 import type {
   HandMode,
   HandSummary,
@@ -16,6 +18,7 @@ import type {
   TrucoEndReason,
   TrucoEvent,
   TrucoGame,
+  TrucoVariant,
 } from "./model.js"
 
 export interface TrucoPublicPlayer {
@@ -61,6 +64,7 @@ export interface TrucoMoves {
 }
 
 export interface TrucoView {
+  readonly variant: TrucoVariant
   readonly viewerId: PlayerId
   readonly viewerTeam: TeamIndex | null
   readonly hand: readonly Card[]
@@ -71,8 +75,8 @@ export interface TrucoView {
   readonly scores: Scores
   readonly handNumber: number
   readonly mode: HandMode
-  readonly vira: Card
-  readonly manilha: TrucoRank
+  readonly vira: Card | null
+  readonly manilha: TrucoRank | null
   readonly stake: Stake
   readonly table: readonly VisiblePlay[]
   readonly rounds: readonly RoundResult[]
@@ -86,6 +90,7 @@ export interface TrucoView {
   readonly canShowHand: boolean
   readonly winnerTeam: TeamIndex | null
   readonly endReason: TrucoEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly events: readonly TrucoEvent[]
 }
@@ -157,7 +162,7 @@ const canShowHand = (game: TrucoGame, viewerId: PlayerId): boolean => {
 const sharesElevenHand = (game: TrucoGame, viewerTeam: TeamIndex | null): boolean =>
   game.hand.mode === "eleven" &&
   viewerTeam !== null &&
-  game.scores[viewerTeam] > game.scores[viewerTeam === 0 ? 1 : 0]
+  game.scores[viewerTeam] >= VARIANTS[game.variant].decisionScore
 
 const partnerHandsOf = (game: TrucoGame, viewerId: PlayerId): readonly PartnerHand[] => {
   const viewerTeam = findPlayer(game, viewerId)?.team ?? null
@@ -172,6 +177,7 @@ export const toTrucoView = (game: TrucoGame, viewerId: PlayerId): TrucoView => {
   const blind = game.hand.mode === "iron" && !isFinished(game)
   const { hand } = game
   return {
+    variant: game.variant,
     viewerId,
     viewerTeam: viewer ? teamOf(game, viewerId) : null,
     hand: blind ? [] : (viewer?.hand ?? []),
@@ -202,6 +208,7 @@ export const toTrucoView = (game: TrucoGame, viewerId: PlayerId): TrucoView => {
     canShowHand: canShowHand(game, viewerId),
     winnerTeam: game.winnerTeam,
     endReason: game.endReason,
+    comeback: game.endReason === "score" ? comebackOf(game.deficits, game.winnerTeam) : null,
     turnNumber: game.step,
     events: game.events,
   }

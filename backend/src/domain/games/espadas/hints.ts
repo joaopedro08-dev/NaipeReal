@@ -1,8 +1,8 @@
 import { suitOf } from "../../cards/card.js"
 import type { Card } from "../../cards/card.js"
-import { highestOf, isTrump, lowestOf, rankValue } from "./cards.js"
+import { deckFor, highestOf, isTrump, lowestOf, rankValue } from "./cards.js"
 import type { EspadasAction } from "./actions.js"
-import { HAND_SIZE, MAX_BID } from "./model.js"
+import { handSizeFor } from "./model.js"
 import type { PlayerId } from "./model.js"
 import type { EspadasView } from "./player-view.js"
 import { beats, ledSuitOf, winningPlay } from "./tricks.js"
@@ -40,6 +40,18 @@ const NIL_SAFE_TOP = 11
 const NIL_SAFE_SPADE_TOP = 8
 const NIL_SAFE_SPADES = 3
 const LONG_SPADES = 4
+const DUEL_TABLE = 2
+const TEAM_TABLE = 4
+const DUEL_SPADE_WEIGHT = 0.75
+const DUEL_LOW_WEIGHT = 0.05
+const DUEL_HIGH_WEIGHTS: Readonly<Record<number, number>> = {
+  14: 0.9,
+  13: 0.75,
+  12: 0.6,
+  11: 0.45,
+  10: 0.35,
+  9: 0.25,
+}
 
 const bySuit = (hand: readonly Card[]): ReadonlyMap<string, readonly Card[]> =>
   hand.reduce((groups, card) => {
@@ -75,16 +87,24 @@ const nilIsSafe = (hand: readonly Card[]): boolean => {
   )
 }
 
-export const suggestBid = (hand: readonly Card[]): number => {
-  const estimate = estimateTricks(hand)
+const duelWeight = (card: Card): number =>
+  isTrump(card) ? DUEL_SPADE_WEIGHT : (DUEL_HIGH_WEIGHTS[rankValue(card)] ?? DUEL_LOW_WEIGHT)
+
+export const estimateDuelTricks = (hand: readonly Card[]): number =>
+  Math.round(hand.reduce((total, card) => total + duelWeight(card), 0))
+
+export const suggestBid = (hand: readonly Card[], playerCount: number = TEAM_TABLE): number => {
+  const estimate = playerCount === DUEL_TABLE ? estimateDuelTricks(hand) : estimateTricks(hand)
   if (estimate === 0) return nilIsSafe(hand) ? 0 : 1
-  return Math.min(MAX_BID, estimate)
+  return Math.min(handSizeFor(playerCount), estimate)
 }
 
 const myPlayer = (view: EspadasView) => view.players.find((player) => player.id === view.viewerId)
 
 const spadesLeftOf = (view: EspadasView): number =>
-  HAND_SIZE - view.played.filter(isTrump).length - view.hand.filter(isTrump).length
+  deckFor(view.players.length).filter(isTrump).length -
+  view.played.filter(isTrump).length -
+  view.hand.filter(isTrump).length
 
 const nilAtRiskOf = (view: EspadasView): PlayerId | null => {
   const best = winningPlay(view.trick)
@@ -139,7 +159,7 @@ const followSuggestion = (view: EspadasView): EspadasSuggestion | null => {
 }
 
 const bidSuggestions = (view: EspadasView): readonly EspadasSuggestion[] => {
-  const amount = suggestBid(view.hand)
+  const amount = suggestBid(view.hand, view.players.length)
   return [
     {
       action: { type: "bid", amount },
@@ -167,7 +187,7 @@ const suggestionsOf = (view: EspadasView): readonly EspadasSuggestion[] => {
 }
 
 export const computeEspadasHints = (view: EspadasView): EspadasHints => ({
-  suggestedBid: view.phase === "bidding" ? suggestBid(view.hand) : null,
+  suggestedBid: view.phase === "bidding" ? suggestBid(view.hand, view.players.length) : null,
   playable: view.moves.play,
   spadesLeft: spadesLeftOf(view),
   spadesBroken: view.spadesBroken,

@@ -92,18 +92,20 @@ export function MatchHeader({
           <TurnClock
             deadlineAt={room.turnDeadlineAt}
             pausedAt={room.pausedAt}
-            durationMs={room.turnDurationMs}
+            durationMs={room.turnDurationMs ?? undefined}
           />
         ) : (
           <PausedSeal endsAt={room.pauseEndsAt} />
         )}
         {menu}
       </div>
-      <TurnProgress
-        deadlineAt={room.turnDeadlineAt}
-        pausedAt={room.pausedAt}
-        durationMs={room.turnDurationMs}
-      />
+      {room.turnDurationMs !== null && (
+        <TurnProgress
+          deadlineAt={room.turnDeadlineAt}
+          pausedAt={room.pausedAt}
+          durationMs={room.turnDurationMs}
+        />
+      )}
     </header>
   )
 }

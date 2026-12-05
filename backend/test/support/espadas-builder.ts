@@ -44,6 +44,7 @@ export const buildEspadas = (spec: EspadasSpec = {}): EspadasGame => {
       tricks: specs[id]?.tricks ?? 0,
     })),
     scores: spec.scores ?? [0, 0],
+    deficits: [0, 0],
     bags: spec.bags ?? [0, 0],
     handActed: spec.handActed ?? true,
     idleHands: spec.idleHands ?? 0,

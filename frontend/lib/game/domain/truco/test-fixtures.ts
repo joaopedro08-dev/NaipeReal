@@ -40,6 +40,7 @@ export const buildTruco = (changes: Partial<TrucoState> = {}): TrucoState => ({
   canShowHand: false,
   winnerTeam: null,
   endReason: null,
+  comeback: null,
   turnNumber: 1,
   history: [],
   ...changes,

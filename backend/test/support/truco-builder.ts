@@ -1,6 +1,12 @@
 import type { Card } from "../../src/domain/cards/card.js"
 import { manilhaOf } from "../../src/domain/games/truco/cards.js"
-import type { Hand, Scores, TeamIndex, TrucoGame } from "../../src/domain/games/truco/model.js"
+import type {
+  Hand,
+  Scores,
+  TeamIndex,
+  TrucoGame,
+  TrucoVariant,
+} from "../../src/domain/games/truco/model.js"
 
 interface TrucoPlayerSpec {
   readonly team: TeamIndex
@@ -10,6 +16,7 @@ interface TrucoPlayerSpec {
 interface TrucoSpec {
   readonly players: Readonly<Record<string, TrucoPlayerSpec>>
   readonly vira?: Card
+  readonly variant?: TrucoVariant
   readonly scores?: Scores
   readonly hand?: Partial<Hand>
 }
@@ -17,8 +24,10 @@ interface TrucoSpec {
 export const buildTruco = (spec: TrucoSpec): TrucoGame => {
   const ids = Object.keys(spec.players)
   const first = ids[0] as string
-  const vira = spec.vira ?? "4C"
+  const variant = spec.variant ?? "paulista"
+  const vira = variant === "mineiro" ? null : (spec.vira ?? "4C")
   return {
+    variant,
     nicknames: Object.fromEntries(ids.map((id) => [id, id.toUpperCase()])),
     players: ids.map((id) => ({
       id,
@@ -26,11 +35,12 @@ export const buildTruco = (spec: TrucoSpec): TrucoGame => {
       hand: spec.players[id]?.hand ?? [],
     })),
     scores: spec.scores ?? [0, 0],
+    deficits: [0, 0],
     hand: {
       number: 1,
       mode: "normal",
       vira,
-      manilha: manilhaOf(vira),
+      manilha: vira === null ? null : manilhaOf(vira),
       openerId: first,
       roundOpenerId: first,
       currentPlayerId: first,

@@ -21,6 +21,8 @@ import { cardName } from "@/lib/game/domain/cards"
 import { isManilha, sortByStrength } from "@/lib/game/domain/truco/cards"
 import { describeNextStep, raiseLabel } from "@/lib/game/domain/truco/guide"
 import type { TrucoAction, TrucoState } from "@/lib/game/domain/truco/types"
+import { trucoWords } from "@/lib/game/domain/truco/variant"
+import type { TrucoWords } from "@/lib/game/domain/truco/variant"
 import type { Card } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
 
@@ -32,6 +34,7 @@ function HandCard({
   manilha,
   suggested,
   covering,
+  words,
   disabled,
   onPlay,
 }: {
@@ -39,6 +42,7 @@ function HandCard({
   manilha: boolean
   suggested: boolean
   covering: boolean
+  words: TrucoWords
   disabled: boolean
   onPlay?: () => void
 }) {
@@ -59,7 +63,7 @@ function HandCard({
       {covering && (
         <span className="absolute inset-x-1 bottom-1 flex items-center justify-center gap-1 rounded bg-black/75 py-0.5 text-[0.65rem] font-bold text-white">
           <EyeOff aria-hidden className="size-3" />
-          escondida
+          {words.covered}
         </span>
       )}
     </m.div>
@@ -74,7 +78,9 @@ function HandCard({
   return (
     <button
       type="button"
-      aria-label={covering ? `Jogar escondida: ${label}` : `Jogar ${label}`}
+      aria-label={
+        covering ? `Jogar ${words.covered}: ${label}` : `Jogar ${label}`
+      }
       disabled={disabled}
       onClick={onPlay}
       className={cn(
@@ -176,6 +182,7 @@ function PlayToolbar({
   onAction: (action: TrucoAction) => void
 }) {
   const { moves } = game
+  const words = trucoWords(game.kind)
   const raiseTo = moves.play ? moves.raiseTo : null
   return (
     <div className="flex flex-wrap gap-2 sm:justify-center">
@@ -198,14 +205,16 @@ function PlayToolbar({
             disabled={!moves.cover || busy}
             onPressedChange={onCoveringChange}
             aria-describedby="esconder-explicacao"
-            className="h-11 flex-1 gap-2 border-felt-line bg-felt-deep px-3 text-sm text-felt-foreground hover:bg-felt-line/40 aria-pressed:bg-gold aria-pressed:text-gold-foreground aria-pressed:hover:bg-gold/85 sm:flex-none"
+            className={cn(
+              "h-11 flex-1 gap-2 border-felt-line bg-felt-deep px-3 text-sm text-felt-foreground hover:bg-felt-line/40 aria-pressed:bg-gold aria-pressed:text-gold-foreground aria-pressed:hover:bg-gold/85 sm:flex-none",
+              suggested?.type === "cover" && !covering && "hint-best"
+            )}
           >
             <EyeOff aria-hidden className="size-4" />
-            Esconder carta
+            {words.coverAction}
           </Toggle>
           <span id="esconder-explicacao" className="sr-only">
-            A carta escondida vale menos que todas as outras. Disponível a
-            partir da segunda rodada, na sua vez.
+            {words.coverHelp}
           </span>
         </>
       )}
@@ -252,8 +261,9 @@ export function TrucoHand({
     <section
       aria-label="Sua mão e ações"
       className={cn(
-        "hairline felt-surface flex flex-col gap-2 border-t p-3 shadow-[0_-12px_32px_-18px_rgb(0_0_0/0.6)] lg:col-start-1 lg:row-start-2",
-        acting && "border-t-2 border-t-gold"
+        "hairline felt-surface flex min-w-0 flex-col gap-2 border-t p-3 shadow-[0_-12px_32px_-18px_rgb(0_0_0/0.6)] lg:col-start-1 lg:row-start-2 short:col-start-2 short:row-start-1 short:gap-1.5 short:overflow-y-auto short:border-t-0 short:border-l short:p-2",
+        acting &&
+          "border-t-2 border-t-gold short:border-t-0 short:border-l-2 short:border-l-gold"
       )}
     >
       <div className="min-h-10">
@@ -267,7 +277,7 @@ export function TrucoHand({
             {pace.dealing
               ? "Embaralhando a próxima mão..."
               : covering
-                ? "Carta escondida: toque na carta que vai virada para baixo."
+                ? trucoWords(game.kind).coverPrompt
                 : describeNextStep(game)}
           </p>
         )}
@@ -326,8 +336,12 @@ export function TrucoHand({
                     <HandCard
                       card={card}
                       manilha={isManilha(card, game.manilha)}
-                      suggested={sameAction(suggested, { type: "play", card })}
+                      suggested={
+                        sameAction(suggested, { type: "play", card }) ||
+                        sameAction(suggested, { type: "cover", card })
+                      }
                       covering={covering}
+                      words={trucoWords(game.kind)}
                       disabled={locked}
                       onPlay={canPlay ? () => playCard(card) : undefined}
                     />

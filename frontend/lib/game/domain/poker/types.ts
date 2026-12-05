@@ -78,6 +78,13 @@ export interface HandSummary {
   readonly eliminatedIds: readonly PlayerId[]
 }
 
+export interface BestHand {
+  readonly nickname: string
+  readonly handNumber: number
+  readonly category: HandCategory
+  readonly cards: readonly Card[]
+}
+
 export interface PokerState {
   readonly kind: "poker-texas-holdem"
   readonly hole: readonly Card[]
@@ -99,6 +106,7 @@ export interface PokerState {
   readonly pending: PendingStep | null
   readonly moves: PokerMoves
   readonly lastHand: HandSummary | null
+  readonly bestHand: BestHand | null
   readonly eliminatedIds: readonly PlayerId[]
   readonly winnerId: PlayerId | null
   readonly endReason: PokerEndReason | null

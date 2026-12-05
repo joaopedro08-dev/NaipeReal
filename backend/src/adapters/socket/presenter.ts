@@ -1,6 +1,6 @@
 import type { GameCatalog } from "../../domain/room/game-catalog.js"
 import type { AnyGameRules } from "../../domain/room/game-rules.js"
-import { hostIdOf, startProblemOf, statusOf } from "../../domain/room/room.js"
+import { hostIdOf, startProblemOf, statusOf, turnDurationOf } from "../../domain/room/room.js"
 import type { Room } from "../../domain/room/room.js"
 import { teamsOf } from "../../domain/room/teams.js"
 import type { PlayerId } from "../../domain/shared/seat.js"
@@ -56,13 +56,11 @@ export class RoomPresenter {
       hintsAllowed: room.hintsAllowed,
       matchWins: room.matchWins,
       recentGames: room.recentGames,
-      turnDurationMs:
-        room.turnDurationSeconds === null
-          ? this.turnDurationOverrideMs ?? rules.turnDurationMs
-          : room.turnDurationSeconds * 1000,
+      turnDurationMs: turnDurationOf(room, rules, this.turnDurationOverrideMs),
       turnDurationSeconds: room.turnDurationSeconds,
       turnDeadlineAt: room.turnDeadlineAt,
       matchStartsAt: room.matchStartsAt,
+      matchEndedAt: room.matchEndedAt,
       pausedUntil: room.pausedUntil,
       pausedAt: room.pausedAt,
       pauseEndsAt: room.pauseEndsAt,

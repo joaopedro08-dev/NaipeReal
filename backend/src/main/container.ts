@@ -3,10 +3,11 @@ import { blackjackAdapter } from "../adapters/socket/games/blackjack/adapter.js"
 import { cachetaAdapter } from "../adapters/socket/games/cacheta/adapter.js"
 import { espadasAdapter } from "../adapters/socket/games/espadas/adapter.js"
 import { mauMauAdapter } from "../adapters/socket/games/mau-mau/adapter.js"
+import { pacienciaAdapter } from "../adapters/socket/games/paciencia/adapter.js"
 import { pokerAdapter } from "../adapters/socket/games/poker/adapter.js"
 import { roubaMonteAdapter } from "../adapters/socket/games/rouba-monte/adapter.js"
 import { tresTrincasAdapter } from "../adapters/socket/games/tres-trincas/adapter.js"
-import { trucoAdapter } from "../adapters/socket/games/truco/adapter.js"
+import { trucoAdapter, trucoMineiroAdapter } from "../adapters/socket/games/truco/adapter.js"
 import { createErrorMessages } from "../adapters/socket/messages.js"
 import { RoomPresenter } from "../adapters/socket/presenter.js"
 import { SessionRegistry } from "../adapters/socket/session-registry.js"
@@ -35,10 +36,11 @@ import { blackjackRules } from "../domain/games/blackjack/rules.js"
 import { cachetaRules } from "../domain/games/cacheta/rules.js"
 import { espadasRules } from "../domain/games/espadas/rules.js"
 import { mauMauRules } from "../domain/games/mau-mau/rules.js"
+import { pacienciaRules } from "../domain/games/paciencia/rules.js"
 import { pokerRules } from "../domain/games/poker/rules.js"
 import { roubaMonteRules } from "../domain/games/rouba-monte/rules.js"
 import { tresTrincasRules } from "../domain/games/tres-trincas/rules.js"
-import { trucoRules } from "../domain/games/truco/rules.js"
+import { trucoMineiroRules, trucoRules } from "../domain/games/truco/rules.js"
 import { createGameCatalog } from "../domain/room/game-catalog.js"
 import type { Room, RoomStatus } from "../domain/room/room.js"
 import { cryptoIdentityGenerator, cryptoRandomSource } from "../infrastructure/crypto-identity.js"
@@ -58,6 +60,8 @@ export const gameCatalog = createGameCatalog([
   blackjackRules,
   mauMauRules,
   espadasRules,
+  trucoMineiroRules,
+  pacienciaRules,
 ])
 
 export const gameAdapters = createGameAdapters([
@@ -69,6 +73,8 @@ export const gameAdapters = createGameAdapters([
   blackjackAdapter,
   mauMauAdapter,
   espadasAdapter,
+  trucoMineiroAdapter,
+  pacienciaAdapter,
 ])
 
 export interface Container {

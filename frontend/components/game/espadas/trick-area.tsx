@@ -4,9 +4,11 @@ import { forwardRef } from "react"
 
 import { CardFace } from "@/components/game/cards/card-face"
 import { SuitIcon } from "@/components/game/cards/card-face"
+import { tableLayout } from "@/components/game/espadas/table-layout"
 import {
   currentWinnerId,
   labelOf,
+  seatsFromViewer,
   suitName,
 } from "@/lib/game/domain/espadas/guide"
 import { trickAnchor } from "@/lib/game/domain/espadas/flights"
@@ -16,13 +18,6 @@ import type { PlayerId } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
 
 const SLOT_BOX = "h-[4.5rem] w-14 lg:h-20"
-
-const SLOT_PLACES = [
-  "bottom-0 left-1/2 -translate-x-1/2",
-  "top-1/2 left-0 -translate-y-1/2",
-  "top-0 left-1/2 -translate-x-1/2",
-  "top-1/2 right-0 -translate-y-1/2",
-] as const
 
 function Slot({
   game,
@@ -88,10 +83,8 @@ export const TrickArea = forwardRef<
   { game: EspadasState; viewerId: PlayerId; dropping: boolean }
 >(function TrickArea({ game, viewerId, dropping }, ref) {
   const winnerId = currentWinnerId(game)
-  const order = game.players.findIndex((player) => player.id === viewerId)
-  const seats = [0, 1, 2, 3].map(
-    (offset) => game.players[(Math.max(order, 0) + offset) % 4]
-  )
+  const layout = tableLayout(game.players.length)
+  const seats = seatsFromViewer(game, viewerId)
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div
@@ -99,22 +92,21 @@ export const TrickArea = forwardRef<
         role="group"
         aria-label="Vaza em andamento"
         className={cn(
-          "relative h-44 w-full max-w-[11rem] rounded-2xl transition-shadow duration-200 lg:h-48",
+          "relative rounded-2xl transition-shadow duration-200",
+          layout.trick,
           dropping && "shadow-[0_0_0_3px_var(--gold)]"
         )}
       >
-        {seats.map((seat, index) =>
-          seat ? (
-            <Slot
-              key={seat.id}
-              game={game}
-              playerId={seat.id}
-              place={SLOT_PLACES[index] as string}
-              viewerId={viewerId}
-              winnerId={winnerId}
-            />
-          ) : null
-        )}
+        {seats.map((seat, index) => (
+          <Slot
+            key={seat.id}
+            game={game}
+            playerId={seat.id}
+            place={layout.slots[index] as string}
+            viewerId={viewerId}
+            winnerId={winnerId}
+          />
+        ))}
       </div>
       <p className="flex min-h-5 items-center gap-1.5 text-xs text-felt-muted">
         {game.ledSuit !== null && game.trick.length > 0 ? (

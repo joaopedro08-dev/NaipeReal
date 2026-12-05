@@ -5,7 +5,11 @@ import { m } from "framer-motion"
 import { Check, Skull } from "lucide-react"
 
 import { GameButton } from "@/components/game/game-button"
-import { BIDS, bidBadge } from "@/lib/game/domain/espadas/guide"
+import {
+  bidBadge,
+  bidChoices,
+  describeContractPreview,
+} from "@/lib/game/domain/espadas/guide"
 import type { EspadasState } from "@/lib/game/domain/espadas/types"
 import { plural } from "@/lib/game/domain/cards"
 import type { PlayerId } from "@/lib/game/domain/types"
@@ -14,31 +18,6 @@ import { cn } from "@/lib/utils"
 interface Choice {
   readonly turn: number
   readonly amount: number
-}
-
-const partnerOf = (game: EspadasState, viewerId: PlayerId) =>
-  game.players.find(
-    (player) => player.team === game.viewerTeam && player.id !== viewerId
-  )
-
-const describeContractPreview = (
-  game: EspadasState,
-  viewerId: PlayerId,
-  amount: number
-): string => {
-  const partner = partnerOf(game, viewerId)
-  const partnerBid = partner?.bid ?? null
-  const mineCounts = amount > 0 ? amount : 0
-  if (partnerBid === null) {
-    return amount === 0
-      ? "Zero: faça 0 vazas e ganhe 100 pontos. Com 1 vaza, perde 100."
-      : `Seu parceiro ainda não deu lance. Você pede ${plural(amount, "vaza", "vazas")}.`
-  }
-  const total = mineCounts + Math.max(partnerBid, 0)
-  if (total === 0) return "Os dois no Zero: a dupla fica sem contrato."
-  const partnerText =
-    partnerBid === 0 ? "parceiro no Zero" : `parceiro pediu ${partnerBid}`
-  return `Contrato da dupla: ${total} (${partnerText}).`
 }
 
 export function BidPad({
@@ -61,10 +40,15 @@ export function BidPad({
   return (
     <div className="flex flex-col gap-2">
       <ul
-        aria-label="Lances de 0 a 13"
-        className="grid grid-cols-7 gap-1.5 lg:grid-cols-14"
+        aria-label={`Lances de 0 a ${game.tricksPerHand}`}
+        className={cn(
+          "grid gap-1.5",
+          game.tricksPerHand > 8
+            ? "grid-cols-7 lg:grid-cols-14"
+            : "grid-cols-5 sm:grid-cols-9"
+        )}
       >
-        {BIDS.map((amount) => {
+        {bidChoices(game).map((amount) => {
           const active = picked === amount
           const zero = amount === 0
           return (

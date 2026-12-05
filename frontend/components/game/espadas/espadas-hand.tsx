@@ -192,8 +192,9 @@ export function EspadasHand({
     <section
       aria-label="Sua mão e ações"
       className={cn(
-        "hairline felt-surface flex min-w-0 flex-col gap-2 border-t p-3 pb-5 shadow-[0_-12px_32px_-18px_rgb(0_0_0/0.6)] lg:col-start-1 lg:row-start-2",
-        myTurn && "border-t-2 border-t-gold"
+        "hairline felt-surface flex min-w-0 flex-col gap-2 border-t p-3 pb-5 shadow-[0_-12px_32px_-18px_rgb(0_0_0/0.6)] lg:col-start-1 lg:row-start-2 short:col-start-2 short:row-start-1 short:gap-1.5 short:overflow-y-auto short:border-t-0 short:border-l short:p-2",
+        myTurn &&
+          "border-t-2 border-t-gold short:border-t-0 short:border-l-2 short:border-l-gold"
       )}
     >
       {showsStatus && (
@@ -233,7 +234,7 @@ export function EspadasHand({
         role="group"
         aria-label="Sua mão"
         data-anchor={HAND_ANCHOR}
-        className="flex min-h-[6.5rem] flex-col items-center pt-5"
+        className="flex min-h-[6.5rem] flex-col items-center pt-5 short:min-h-0 short:pt-3"
       >
         <ul className="flex w-full flex-wrap items-end justify-center">
           {rows.flatMap((row, rowIndex) => {

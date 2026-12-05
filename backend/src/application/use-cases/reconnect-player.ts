@@ -1,11 +1,24 @@
 import { markReconnected } from "../../domain/room/room.js"
+import type { Room, RoomPlayer } from "../../domain/room/room.js"
 import { err, ok } from "../../domain/shared/result.js"
 import { sameSecret } from "../../domain/shared/secret.js"
 import type { Result } from "../../domain/shared/result.js"
 import type { ApplicationErrorCode } from "../errors.js"
 import type { Clock } from "../ports.js"
-import type { RoomSession } from "../room-session.js"
+import type { Actor, RoomSession } from "../room-session.js"
 import type { SeatGrant } from "./create-room.js"
+
+export interface SeatClaim {
+  readonly code: string
+  readonly nickname: string
+  readonly reconnectToken: string
+}
+
+const claimedPlayer = (room: Room, claim: SeatClaim): RoomPlayer | undefined =>
+  room.players.find(
+    (seated) =>
+      seated.nickname === claim.nickname && sameSecret(seated.reconnectToken, claim.reconnectToken)
+  )
 
 export class ReconnectPlayer {
   constructor(
@@ -13,19 +26,17 @@ export class ReconnectPlayer {
     private readonly clock: Clock
   ) {}
 
-  execute(input: {
-    code: string
-    nickname: string
-    reconnectToken: string
-  }): Result<SeatGrant, ApplicationErrorCode> {
+  holdsSeat(actor: Actor, claim: SeatClaim): boolean {
+    if (actor.roomCode !== claim.code) return false
+    const room = this.session.load(claim.code)
+    return room.ok && claimedPlayer(room.value, claim)?.id === actor.playerId
+  }
+
+  execute(input: SeatClaim): Result<SeatGrant, ApplicationErrorCode> {
     const room = this.session.load(input.code)
     if (!room.ok) return room
 
-    const player = room.value.players.find(
-      (seated) =>
-        seated.nickname === input.nickname &&
-        sameSecret(seated.reconnectToken, input.reconnectToken)
-    )
+    const player = claimedPlayer(room.value, input)
     if (!player) return err("INVALID_RECONNECT")
 
     const saved = this.session.commit(markReconnected(room.value, player.id, this.clock.now()))

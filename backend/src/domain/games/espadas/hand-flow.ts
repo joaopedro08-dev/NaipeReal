@@ -1,10 +1,10 @@
-import { createFullDeck } from "../../cards/card.js"
+import { widenDeficits } from "../../shared/comeback.js"
 import type { RandomSource } from "../../shared/random.js"
 import { shuffle } from "../../shared/random.js"
-import { sortHand } from "./cards.js"
+import { deckFor, sortHand } from "./cards.js"
 import {
   BAG_LIMIT,
-  HAND_SIZE,
+  handSizeFor,
   IDLE_HAND_LIMIT,
   replacePlayer,
   seatAfter,
@@ -33,14 +33,15 @@ export const dealHand = (
   dealerId: PlayerId,
   random: RandomSource
 ): EspadasGame => {
-  const deck = shuffle(createFullDeck(), random)
+  const deck = shuffle(deckFor(table.players.length), random)
+  const size = handSizeFor(table.players.length)
   const firstBidder = seatAfter(table.players, dealerId)
   return withEvents(
     {
       ...table,
       players: table.players.map((player, seat) => ({
         ...player,
-        hand: sortHand(deck.slice(seat * HAND_SIZE, (seat + 1) * HAND_SIZE)),
+        hand: sortHand(deck.slice(seat * size, (seat + 1) * size)),
         bid: null,
         tricks: 0,
       })),
@@ -92,7 +93,14 @@ const closeHand = (game: EspadasGame): EspadasGame => {
   const scores = scoresAfter(summary)
   const idleHands = game.handActed ? 0 : game.idleHands + 1
   const scored = withEvents(
-    { ...game, scores, bags: bagsAfter(summary), lastHand: summary, idleHands },
+    {
+      ...game,
+      scores,
+      deficits: widenDeficits(game.deficits, scores),
+      bags: bagsAfter(summary),
+      lastHand: summary,
+      idleHands,
+    },
     ...summary.teams.flatMap(teamEvents)
   )
   const winner = winnerOf(scores)
@@ -127,7 +135,7 @@ export const collectTrick = (game: EspadasGame): EspadasGame => {
     },
     { type: "trickWon", playerId: winnerId, number }
   )
-  return number === HAND_SIZE ? closeHand(collected) : collected
+  return number === handSizeFor(game.players.length) ? closeHand(collected) : collected
 }
 
 export const dealNextHand = (game: EspadasGame, random: RandomSource): EspadasGame =>

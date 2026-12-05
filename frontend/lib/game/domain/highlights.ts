@@ -4,11 +4,10 @@ import type { EspadasState } from "@/lib/game/domain/espadas/types"
 import type { MauMauState } from "@/lib/game/domain/mau-mau/types"
 import type { CachetaState } from "@/lib/game/domain/cacheta/types"
 import { HAND_NAMES } from "@/lib/game/domain/poker/guide"
-import { HAND_LADDER } from "@/lib/game/domain/poker/showcase"
 import type { PokerState } from "@/lib/game/domain/poker/types"
 import type { TresTrincasState } from "@/lib/game/domain/tres-trincas/types"
 import type { TrucoState } from "@/lib/game/domain/truco/types"
-import type { GameState } from "@/lib/game/domain/types"
+import type { Comeback, GameState } from "@/lib/game/domain/types"
 
 export interface Highlight {
   readonly label: string
@@ -35,10 +34,21 @@ const biggestBy = <T>(
   return { top, margin: next ? scoreOf(top) - scoreOf(next) : 0 }
 }
 
+const comebackHighlight = (comeback: Comeback | null): Highlight | null =>
+  comeback && {
+    label: "Maior virada",
+    value: `Quem venceu chegou a ficar ${count(comeback.deficit, "ponto", "pontos")} atrás`,
+  }
+
 export const roubaMonteHighlights = (game: GameState): readonly Highlight[] => {
   const best = biggestBy(game.players, (player) => player.pileSize)
   if (!best || best.top.pileSize === 0) return []
+  const { biggestSteal } = game
   return present([
+    biggestSteal && {
+      label: "Maior roubo",
+      value: `${biggestSteal.thief} levou ${count(biggestSteal.count, "carta", "cartas")} de ${biggestSteal.target}`,
+    },
     {
       label: "Maior monte",
       value: `${best.top.nickname}, com ${count(best.top.pileSize, "carta", "cartas")}`,
@@ -55,6 +65,7 @@ export const roubaMonteHighlights = (game: GameState): readonly Highlight[] => {
 export const trucoHighlights = (game: TrucoState): readonly Highlight[] => {
   const [first, second] = game.scores
   return present([
+    comebackHighlight(game.comeback),
     { label: "Mãos jogadas", value: String(game.handNumber) },
     first === second
       ? null
@@ -112,29 +123,19 @@ export const cachetaHighlights = (game: CachetaState): readonly Highlight[] => {
 }
 
 export const pokerHighlights = (game: PokerState): readonly Highlight[] => {
-  const last = game.lastHand
-  const pot = last ? last.pots.reduce((sum, item) => sum + item.amount, 0) : 0
-  const shown = last
-    ? [...last.shown].sort(
-        (a, b) =>
-          HAND_LADDER.indexOf(b.category) - HAND_LADDER.indexOf(a.category)
-      )[0]
-    : undefined
-  const owner = shown
-    ? game.players.find((player) => player.id === shown.playerId)
-    : undefined
+  const pot =
+    game.lastHand?.pots.reduce((sum, item) => sum + item.amount, 0) ?? 0
+  const { bestHand } = game
   return present([
+    bestHand && {
+      label: "Melhor mão da partida",
+      value: `${bestHand.nickname}, com ${HAND_NAMES[bestHand.category]}`,
+    },
     { label: "Mãos jogadas", value: String(game.handNumber) },
     pot > 0
       ? {
           label: "Pote da última mão",
           value: count(pot, "ficha", "fichas"),
-        }
-      : null,
-    shown && owner
-      ? {
-          label: "Melhor jogo mostrado no fim",
-          value: `${owner.nickname}, com ${HAND_NAMES[shown.category]}`,
         }
       : null,
   ])
@@ -171,6 +172,7 @@ export const espadasHighlights = (game: EspadasState): readonly Highlight[] => {
   const [first, second] = game.scores
   const bags = game.bags[0] + game.bags[1]
   return present([
+    comebackHighlight(game.comeback),
     { label: "Mãos jogadas", value: String(game.handNumber) },
     first === second
       ? null

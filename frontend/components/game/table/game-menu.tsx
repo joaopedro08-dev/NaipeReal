@@ -146,7 +146,7 @@ export function GameMenu({
 
             <Separator />
 
-            <div className="lg:hidden">
+            <div className="lg:hidden short:block">
               <MenuSection title="Histórico de jogadas">
                 <HistoryList history={game.history} />
               </MenuSection>

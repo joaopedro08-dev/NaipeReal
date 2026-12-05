@@ -6,6 +6,7 @@ import {
   isHost,
   startProblemOf,
   statusOf,
+  turnDurationOf,
 } from "../domain/room/room.js"
 import type { Room, RoomStatus, StartProblem } from "../domain/room/room.js"
 import type { RandomSource } from "../domain/shared/random.js"
@@ -115,7 +116,12 @@ export class RoomSession {
       : running
   }
 
+  private isTimed(room: Room): boolean {
+    return this.rulesOf(room).turnDurationMs !== null
+  }
+
   pause(room: Room): Result<Room, ApplicationErrorCode> {
+    if (!this.isTimed(room)) return err("GAME_HAS_NO_CLOCK")
     if (room.pausedAt !== null) return err("TABLE_ALREADY_PAUSED")
     const now = this.clock.now()
     return ok({ ...room, pausedAt: now, pauseEndsAt: now + this.settings.pauseLimitMs })
@@ -123,6 +129,7 @@ export class RoomSession {
 
   setTurnDuration(room: Room, seconds: 15 | 30 | 60): Result<Room, ApplicationErrorCode> {
     if (this.statusOf(room) !== "lobby") return err("GAME_ALREADY_STARTED")
+    if (!this.isTimed(room)) return err("GAME_HAS_NO_CLOCK")
     return ok({ ...room, turnDurationSeconds: seconds })
   }
 
@@ -143,18 +150,28 @@ export class RoomSession {
   }
 
   advance(room: Room, game: unknown): Room {
+    const advanced = { ...room, game, ...this.matchResultOf(room, game) }
+    const pause = this.pauseBetween(room, game)
+    return pause > 0 ? { ...advanced, pausedUntil: this.clock.now() + pause } : advanced
+  }
+
+  private matchResultOf(
+    room: Room,
+    game: unknown
+  ): Partial<Pick<Room, "matchWins" | "matchEndedAt">> {
     const rules = this.rulesOf(room)
-    const finished = rules.isFinished(game)
     const wasFinished = room.game !== null && rules.isFinished(room.game)
-    const matchWins =
-      finished && !wasFinished
-        ? this.addMatchWins(room.matchWins, rules.winnerIds?.(game) ?? [])
-        : room.matchWins
-    const ruled = room.game === null ? 0 : (rules.pauseAfter?.(room.game, game) ?? 0)
-    const pause = ruled > 0 ? (this.settings.pauseOverrideMs ?? ruled) : 0
-    return pause > 0
-      ? { ...room, game, matchWins, pausedUntil: this.clock.now() + pause }
-      : { ...room, game, matchWins }
+    if (wasFinished || !rules.isFinished(game)) return {}
+    return {
+      matchWins: this.addMatchWins(room.matchWins, rules.winnerIds?.(game) ?? []),
+      matchEndedAt: this.clock.now(),
+    }
+  }
+
+  private pauseBetween(room: Room, game: unknown): number {
+    if (room.game === null) return 0
+    const ruled = this.rulesOf(room).pauseAfter?.(room.game, game) ?? 0
+    return ruled > 0 ? (this.settings.pauseOverrideMs ?? ruled) : 0
   }
 
   private addMatchWins(
@@ -207,26 +224,28 @@ export class RoomSession {
     return this.commit(dropPlayer(room, playerId, game, this.clock.now()))
   }
 
-  private turnDurationOf(room: Room, rules: AnyGameRules): number {
-    return room.turnDurationSeconds === null
-      ? this.settings.turnDurationOverrideMs ?? rules.turnDurationMs
-      : room.turnDurationSeconds * 1000
-  }
-
-  private turnDelayOf(room: Room, automatic: boolean, rules: AnyGameRules, now: number): number {
+  private turnDelayOf(room: Room, automatic: boolean, durationMs: number, now: number): number {
     if (automatic) return 0
     if (room.timedTurnNumber === null && room.turnDeadlineAt !== null) {
       return Math.max(0, room.turnDeadlineAt - now)
     }
-    return this.turnDurationOf(room, rules)
+    return durationMs
+  }
+
+  private timerDelayOf(room: Room, automatic: boolean, durationMs: number, now: number): number {
+    const waitLeft = Math.max(0, (room.matchStartsAt ?? 0) - now, (room.pausedUntil ?? 0) - now)
+    const resuming = room.timedTurnNumber === null && room.turnDeadlineAt !== null
+    const turnDelay = this.turnDelayOf(room, automatic, durationMs, now)
+    return resuming ? Math.max(waitLeft, turnDelay) : waitLeft + turnDelay
   }
 
   private syncTurnTimer(room: Room): Room {
-    if (room.game === null || this.statusOf(room) !== "playing") {
+    const rules = this.rulesOf(room)
+    const durationMs = turnDurationOf(room, rules, this.settings.turnDurationOverrideMs)
+    if (room.game === null || this.statusOf(room) !== "playing" || durationMs === null) {
       this.scheduler.cancel(room.code)
       return { ...room, timedTurnNumber: null, turnDeadlineAt: null }
     }
-    const rules = this.rulesOf(room)
     if (room.pausedAt !== null) {
       const remaining = Math.max(0, (room.pauseEndsAt ?? 0) - this.clock.now())
       this.scheduler.schedule(room.code, rules.turnOf(room.game).number, remaining)
@@ -235,10 +254,7 @@ export class RoomSession {
     const turn = rules.turnOf(room.game)
     if (room.timedTurnNumber === turn.number) return room
     const now = this.clock.now()
-    const waitLeft = Math.max(0, (room.matchStartsAt ?? 0) - now, (room.pausedUntil ?? 0) - now)
-    const resuming = room.timedTurnNumber === null && room.turnDeadlineAt !== null
-    const turnDelay = this.turnDelayOf(room, turn.automatic ?? false, rules, now)
-    const delay = resuming ? Math.max(waitLeft, turnDelay) : waitLeft + turnDelay
+    const delay = this.timerDelayOf(room, turn.automatic ?? false, durationMs, now)
     this.scheduler.schedule(room.code, turn.number, delay)
     return {
       ...room,

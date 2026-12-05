@@ -16,6 +16,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { useGame } from "@/hooks/use-game"
 import { isMyTurn } from "@/lib/game/domain/espadas/guide"
 import type { GameId, RoomStatus } from "@/lib/game/domain/types"
+import { isTrucoState } from "@/lib/game/domain/truco/variant"
 import { playGameSound } from "@/lib/game/infrastructure/game-sounds"
 import { useReducedMotionPreference } from "@/lib/game/infrastructure/visual-preferences"
 
@@ -131,14 +132,31 @@ const BlackjackEndScreen = dynamic(
   { ssr: false, loading: LoadingTable }
 )
 
+const loadPacienciaScreen = () =>
+  import("@/components/game/paciencia/paciencia-screen")
+const loadPacienciaEndScreen = () =>
+  import("@/components/game/paciencia/paciencia-end-screen")
+
+const PacienciaScreen = dynamic(
+  () => loadPacienciaScreen().then((mod) => mod.PacienciaScreen),
+  { ssr: false, loading: LoadingTable }
+)
+
+const PacienciaEndScreen = dynamic(
+  () => loadPacienciaEndScreen().then((mod) => mod.PacienciaEndScreen),
+  { ssr: false, loading: LoadingTable }
+)
+
 const PRELOADS: Partial<Record<GameId, readonly (() => Promise<unknown>)[]>> = {
   "truco-paulista": [loadTrucoScreen, loadTrucoEndScreen],
+  "truco-mineiro": [loadTrucoScreen, loadTrucoEndScreen],
   "tres-trincas": [loadTrincasScreen, loadTrincasEndScreen],
   "poker-texas-holdem": [loadPokerScreen, loadPokerEndScreen],
   cacheta: [loadCachetaScreen, loadCachetaEndScreen],
   blackjack: [loadBlackjackScreen, loadBlackjackEndScreen],
   "mau-mau": [loadMauMauScreen, loadMauMauEndScreen],
   espadas: [loadEspadasScreen, loadEspadasEndScreen],
+  paciencia: [loadPacienciaScreen, loadPacienciaEndScreen],
 }
 
 function CurrentScreen({ status }: { status: RoomStatus | null }) {
@@ -150,7 +168,7 @@ function CurrentScreen({ status }: { status: RoomStatus | null }) {
     return <LobbyScreen room={room} inviteUrl={inviteUrl} />
   }
   const playing = status === "playing"
-  if (game.kind === "truco-paulista") {
+  if (isTrucoState(game)) {
     return playing ? (
       <TrucoScreen room={room} game={game} />
     ) : (
@@ -192,6 +210,13 @@ function CurrentScreen({ status }: { status: RoomStatus | null }) {
       <EspadasEndScreen room={room} game={game} inviteUrl={inviteUrl} />
     )
   }
+  if (game.kind === "paciencia") {
+    return playing ? (
+      <PacienciaScreen room={room} game={game} />
+    ) : (
+      <PacienciaEndScreen room={room} game={game} inviteUrl={inviteUrl} />
+    )
+  }
   if (game.kind === "cacheta") {
     return playing ? (
       <CachetaScreen room={room} game={game} />
@@ -226,8 +251,10 @@ export default function RoomScreens() {
     if (!room) return
     if (
       previousTurn.current !== null &&
-      room.game?.turnNumber !== previousTurn.current &&
-      room.game?.currentPlayerId === room.viewerId &&
+      room.game &&
+      "currentPlayerId" in room.game &&
+      room.game.turnNumber !== previousTurn.current &&
+      room.game.currentPlayerId === room.viewerId &&
       (room.game.kind !== "espadas" || isMyTurn(room.game))
     ) {
       playGameSound("turn")

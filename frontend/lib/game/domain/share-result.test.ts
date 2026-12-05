@@ -28,6 +28,12 @@ describe("texto para compartilhar", () => {
     )
   })
 
+  it("usa o resumo quando não há classificação", () => {
+    expect(buildShareText("Paciência", [], UNIT, "Parei com 2 cartas.")).toBe(
+      "Resultado de Paciência no Naipe Real\nParei com 2 cartas."
+    )
+  })
+
   it("repete o lugar quando há empate e separa os milhares", () => {
     const text = buildShareText(
       "Poker Texas Hold'em",

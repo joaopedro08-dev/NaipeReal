@@ -5,6 +5,7 @@ import type { BlackjackHintsDto, BlackjackStateDto } from "./games/blackjack/con
 import type { CachetaHintsDto, CachetaStateDto } from "./games/cacheta/contract.js"
 import type { EspadasHintsDto, EspadasStateDto } from "./games/espadas/contract.js"
 import type { MauMauHintsDto, MauMauStateDto } from "./games/mau-mau/contract.js"
+import type { PacienciaHintsDto, PacienciaStateDto } from "./games/paciencia/contract.js"
 import type { PokerHintsDto, PokerStateDto } from "./games/poker/contract.js"
 import type { RoubaMonteHintsDto, RoubaMonteStateDto } from "./games/rouba-monte/contract.js"
 import type { TresTrincasHintsDto, TresTrincasStateDto } from "./games/tres-trincas/contract.js"
@@ -24,6 +25,7 @@ export type GameStateDto =
   | BlackjackStateDto
   | MauMauStateDto
   | EspadasStateDto
+  | PacienciaStateDto
 
 export type HintsDto =
   | RoubaMonteHintsDto
@@ -34,6 +36,7 @@ export type HintsDto =
   | BlackjackHintsDto
   | MauMauHintsDto
   | EspadasHintsDto
+  | PacienciaHintsDto
 
 export interface SeatDto {
   readonly code: string
@@ -63,10 +66,11 @@ export interface RoomStateDto {
   readonly hintsAllowed: boolean
   readonly recentGames: readonly string[]
   readonly matchWins: Readonly<Record<PlayerId, number>>
-  readonly turnDurationMs: number
+  readonly turnDurationMs: number | null
   readonly turnDurationSeconds: 15 | 30 | 60 | null
   readonly turnDeadlineAt: number | null
   readonly matchStartsAt: number | null
+  readonly matchEndedAt: number | null
   readonly pausedUntil: number | null
   readonly pausedAt: number | null
   readonly pauseEndsAt: number | null

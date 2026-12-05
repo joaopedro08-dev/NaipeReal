@@ -1,13 +1,21 @@
 "use client"
 
-import { useRef } from "react"
+import { useState } from "react"
+import dynamic from "next/dynamic"
 import { Check } from "lucide-react"
 
 import { CardBack } from "@/components/game/cards/card-face"
 import { SectionIntro } from "@/components/game/home/section-intro"
-import { gsap, MOTION_OK, useGSAP } from "@/lib/animation/landing-gsap"
 
 const SAMPLE_CODE = "K7Q2MX"
+
+const HowItWorksMotion = dynamic(
+  () =>
+    import("@/components/game/home/how-it-works-motion").then(
+      (mod) => mod.HowItWorksMotion
+    ),
+  { ssr: false }
+)
 
 function CodeArt() {
   return (
@@ -91,85 +99,17 @@ const STEPS = [
   },
 ] as const
 
-const PIECE_MOTIONS: readonly (readonly [string, gsap.TweenVars])[] = [
-  [
-    "flip",
-    {
-      rotateX: -90,
-      opacity: 0,
-      duration: 0.5,
-      ease: "back.out(1.6)",
-      stagger: 0.07,
-    },
-  ],
-  [
-    "pop",
-    {
-      scale: 0.85,
-      y: 10,
-      opacity: 0,
-      duration: 0.45,
-      ease: "back.out(1.8)",
-      stagger: 0.25,
-    },
-  ],
-  [
-    "deal",
-    {
-      y: -36,
-      rotate: -28,
-      opacity: 0,
-      duration: 0.45,
-      ease: "power3.out",
-      stagger: { each: 0.06, grid: [3, 3], axis: "x" },
-    },
-  ],
-]
-
 export function HowItWorks() {
-  const section = useRef<HTMLElement>(null)
-
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia()
-      media.add(MOTION_OK, () => {
-        const list = section.current?.querySelector("ol")
-        gsap.fromTo(
-          "[data-rail]",
-          { scale: 0 },
-          {
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: list,
-              start: "top 78%",
-              end: "bottom 62%",
-              scrub: 0.6,
-            },
-          }
-        )
-        for (const step of gsap.utils.toArray<HTMLElement>("[data-step]")) {
-          const timeline = gsap.timeline({
-            scrollTrigger: { trigger: step, start: "top 82%", once: true },
-          })
-          for (const [kind, motion] of PIECE_MOTIONS) {
-            const pieces = step.querySelectorAll(`[data-piece='${kind}']`)
-            if (pieces.length > 0) timeline.from(pieces, motion, 0)
-          }
-        }
-      })
-      return () => media.revert()
-    },
-    { scope: section }
-  )
+  const [section, setSection] = useState<HTMLElement | null>(null)
 
   return (
     <section
-      ref={section}
+      ref={setSection}
       id="como-funciona"
       aria-labelledby="como-funciona-titulo"
       className="flex scroll-mt-20 flex-col gap-10"
     >
+      {section && <HowItWorksMotion section={section} />}
       <SectionIntro
         id="como-funciona-titulo"
         title="Do convite à primeira carta"

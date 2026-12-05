@@ -3,7 +3,7 @@ import { blackjackRules } from "../../src/domain/games/blackjack/rules.js"
 import { mauMauRules } from "../../src/domain/games/mau-mau/rules.js"
 import { pokerRules } from "../../src/domain/games/poker/rules.js"
 import { roubaMonteRules } from "../../src/domain/games/rouba-monte/rules.js"
-import { trucoRules } from "../../src/domain/games/truco/rules.js"
+import { trucoMineiroRules, trucoRules } from "../../src/domain/games/truco/rules.js"
 import type { AnyGameRules } from "../../src/domain/room/game-rules.js"
 import type { Seat } from "../../src/domain/shared/seat.js"
 import { seededRandom, unwrap } from "../support/game-builder.js"
@@ -12,6 +12,7 @@ import { SIMULATION_RUNS } from "../support/simulation-config.js"
 const GAMES: readonly AnyGameRules[] = [
   roubaMonteRules,
   trucoRules,
+  trucoMineiroRules,
   pokerRules,
   blackjackRules,
   mauMauRules,

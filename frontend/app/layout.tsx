@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { SEAT_BOOT_SCRIPT } from "@/lib/game/infrastructure/local-seat-store"
 import { SITE_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
+import { MotionConfig } from "framer-motion"
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -24,11 +25,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Naipe Real",
   description:
-    "Jogue Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas online com os amigos, no PC ou no celular.",
+    "Jogue Truco Paulista, Truco Mineiro, Rouba Monte, Poker, Espadas, Paciência e outros jogos de baralho online, no PC ou no celular.",
   openGraph: {
     title: "Naipe Real",
     description:
-      "Salas privadas para jogar baralho com os amigos: Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas.",
+      "Salas privadas para jogar baralho com os amigos: Rouba Monte, Truco Paulista, Truco Mineiro, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau, Espadas e Paciência.",
     type: "website",
     locale: "pt_BR",
   },
@@ -64,7 +65,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: SEAT_BOOT_SCRIPT }} />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <MotionConfig reducedMotion={process.env.NODE_ENV === "production" ? "user" : "never"}>
+            {children}
+          </MotionConfig>
+        </ThemeProvider>
       </body>
     </html>
   )

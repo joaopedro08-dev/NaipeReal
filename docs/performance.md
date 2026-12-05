@@ -146,14 +146,24 @@ Uma rodada de partidas às 20:39 teve 10 timeouts de ack e paradas de 5,8 s e 8,
 
 ## Frontend
 
-Medido em 2026-11-04 com a tela do jogo pronta.
+Medido em 2026-12-05 na página inicial do build de produção, com os dez jogos.
 
-| Métrica                                    | Resultado           |
-| ------------------------------------------ | ------------------- |
-| Transferência total                        | 348 KB              |
-| Estimativa em 4G (1,6 Mbps, 150 ms de RTT) | 2,38 s, meta de 3 s |
+| Métrica                                    | Antes  | Depois | Meta |
+| ------------------------------------------ | ------ | ------ | ---- |
+| Transferência total                        | 501 KB | 424 KB |      |
+| Estimativa em 4G (1,6 Mbps, 150 ms de RTT) | 3,16 s | 2,77 s | 3 s  |
 
-A estimativa é um cálculo a partir do tamanho transferido, não uma medição em rede 4G real. As animações ficam em um arquivo de cerca de 137 KB, baixado em segundo plano depois que a página abre.
+A estimativa é um cálculo a partir do tamanho transferido, não uma medição em rede 4G real. As fontes pré-carregadas, com 109 KB, são a maior fatia que sobrou depois do JavaScript.
+
+A queda de 77 KB veio de duas peças que agora são baixadas depois que a página abre: o GSAP das seções da página inicial e o zod, que valida o que passa pelo socket. A entrada do título virou animação em CSS.
+
+O script de medição contava o arquivo marcado com `noModule`, que navegadores atuais não baixam, e deixou de contar. Pela regra antiga, seriam 540 KB e 3,36 s antes, contra 462 KB e 2,97 s depois. Os valores de antes na tabela são essa medição sem o arquivo.
+
+Para repetir, com o build de produção no ar:
+
+```bash
+TARGET_URL=http://localhost:3000 pnpm --dir backend perf:frontend
+```
 
 ## Imagem Docker
 

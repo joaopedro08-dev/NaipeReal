@@ -10,6 +10,7 @@ import {
   chapterIndexAt,
   describeDuration,
   formatTimestamp,
+  videoCaptions,
   videoPoster,
   videoSource,
 } from "@/lib/game/domain/videos"
@@ -70,6 +71,13 @@ export function VideoPlayer({
               className="size-full object-cover"
             >
               <source src={videoSource(video)} type="video/mp4" />
+              <track
+                kind="captions"
+                src={videoCaptions(video)}
+                srcLang="pt-BR"
+                label="Português"
+                default
+              />
             </video>
             <AnimatePresence>
               {!started && (

@@ -2,6 +2,7 @@ import type { Card } from "../../cards/card.js"
 import { movesOf } from "./betting.js"
 import type { PokerMoves } from "./betting.js"
 import { contributionsOf, potTotalOf } from "./hand-flow.js"
+import type { HandCategory } from "./hand-ranking.js"
 import { blindsFor, findPlayer, handsUntilBlindsRise, HOLE_CARDS } from "./model.js"
 import type {
   Blinds,
@@ -26,6 +27,13 @@ export interface PokerPublicPlayer {
   readonly holeCount: number
 }
 
+export interface BestHand {
+  readonly nickname: string
+  readonly handNumber: number
+  readonly category: HandCategory
+  readonly cards: readonly Card[]
+}
+
 export interface PokerView {
   readonly viewerId: PlayerId
   readonly hole: readonly Card[]
@@ -47,6 +55,7 @@ export interface PokerView {
   readonly pending: PendingStep | null
   readonly moves: PokerMoves
   readonly lastHand: HandSummary | null
+  readonly bestHand: BestHand | null
   readonly eliminatedIds: readonly PlayerId[]
   readonly winnerId: PlayerId | null
   readonly endReason: PokerEndReason | null
@@ -55,6 +64,14 @@ export interface PokerView {
 
 export const collectedPotsOf = (game: PokerGame): readonly Pot[] =>
   buildPots(contributionsOf(game, (player) => player.committed - player.bet))
+
+const bestHandOf = ({ bestHand, nicknames }: PokerGame): BestHand | null =>
+  bestHand && {
+    nickname: nicknames[bestHand.playerId] ?? "",
+    handNumber: bestHand.handNumber,
+    category: bestHand.category,
+    cards: bestHand.cards,
+  }
 
 export const toPokerView = (game: PokerGame, viewerId: PlayerId): PokerView => {
   const { deal } = game
@@ -86,6 +103,7 @@ export const toPokerView = (game: PokerGame, viewerId: PlayerId): PokerView => {
     pending: game.pending,
     moves: movesOf(game, viewerId),
     lastHand: game.lastHand,
+    bestHand: bestHandOf(game),
     eliminatedIds: game.eliminatedIds,
     winnerId: game.winnerId,
     endReason: game.endReason,

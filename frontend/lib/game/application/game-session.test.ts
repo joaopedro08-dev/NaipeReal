@@ -131,19 +131,57 @@ describe("sessão do jogo", () => {
     })
   })
 
-  it("com ALREADY_IN_ROOM antes de qualquer sala recebida, sai do modo de volta sem sala nem apagar o lugar", async () => {
-    const { session, send, seats, server } = setup({ stored: SEAT })
-    send.mockResolvedValue(refused("ALREADY_IN_ROOM"))
+  it("com ALREADY_IN_ROOM antes de qualquer sala recebida, volta em uma conexão nova", async () => {
+    const { session, send, seats, gateway, server } = setup({ stored: SEAT })
+    send
+      .mockResolvedValueOnce(refused("ALREADY_IN_ROOM"))
+      .mockResolvedValueOnce({ ok: true, data: grantedSeat })
+    vi.mocked(gateway.restart).mockImplementation(() =>
+      server().onDisconnected("lost")
+    )
     session.start()
     server().onConnected()
     await vi.advanceTimersByTimeAsync(0)
 
+    expect(gateway.restart).toHaveBeenCalledTimes(1)
     expect(seats.forget).not.toHaveBeenCalled()
+    expect(session.getState()).toMatchObject({ seat: SEAT, restoring: true })
+
+    server().onConnected()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(send).toHaveBeenCalledTimes(2)
     expect(session.getState()).toMatchObject({
-      seat: SEAT,
-      room: null,
+      connection: "online",
       restoring: false,
     })
+  })
+
+  it("não reinicia a conexão em laço se a recusa se repetir", async () => {
+    const { session, send, seats, gateway, server } = setup({ stored: SEAT })
+    send.mockResolvedValue(refused("ALREADY_IN_ROOM"))
+    session.start()
+    server().onConnected()
+    await vi.advanceTimersByTimeAsync(0)
+    server().onConnected()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(gateway.restart).toHaveBeenCalledTimes(1)
+    expect(seats.forget).not.toHaveBeenCalled()
+    expect(session.getState()).toMatchObject({ seat: SEAT, restoring: false })
+  })
+
+  it("com a sala já na tela, ALREADY_IN_ROOM só encerra a volta", async () => {
+    const { session, send, gateway, server } = setup({ stored: SEAT })
+    send.mockResolvedValue(refused("ALREADY_IN_ROOM"))
+    session.start()
+    server().onRoomState(buildRoom())
+    server().onConnected()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(gateway.restart).not.toHaveBeenCalled()
+    expect(session.getState().restoring).toBe(false)
+    expect(session.getState().room).not.toBeNull()
   })
 
   it("mantém o código no formulário quando o prazo de volta acabou", async () => {
@@ -176,6 +214,7 @@ describe("sessão do jogo", () => {
       .mockResolvedValueOnce(refused("TIMEOUT"))
       .mockResolvedValueOnce(refused("ALREADY_IN_ROOM"))
     session.start()
+    server().onRoomState(buildRoom())
     server().onConnected()
     await vi.advanceTimersByTimeAsync(RESTORE_RETRY_MS * 3)
 

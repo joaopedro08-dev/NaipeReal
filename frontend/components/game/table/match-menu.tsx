@@ -49,8 +49,8 @@ export function MatchMenu({
   hintsReady: boolean
   hintsContent: React.ReactNode
   rules: readonly RuleSection[]
-  history: readonly string[]
-  historyTitle: string
+  history?: readonly string[]
+  historyTitle?: string
   leaveNotice: string
 }) {
   return (
@@ -102,9 +102,12 @@ export function MatchMenu({
 
             <Separator />
 
-            <PauseToggle room={room} />
-
-            <Separator />
+            {room.turnDurationMs !== null && (
+              <>
+                <PauseToggle room={room} />
+                <Separator />
+              </>
+            )}
 
             <PreferencesPanel />
 
@@ -133,14 +136,16 @@ export function MatchMenu({
 
             <Separator />
 
-            <div className="lg:hidden">
-              <section className="flex flex-col gap-2">
-                <h3 className="font-heading text-sm font-semibold">
-                  {historyTitle}
-                </h3>
-                <HistoryList history={history} />
-              </section>
-            </div>
+            {history && (
+              <div className="lg:hidden short:block">
+                <section className="flex flex-col gap-2">
+                  <h3 className="font-heading text-sm font-semibold">
+                    {historyTitle}
+                  </h3>
+                  <HistoryList history={history} />
+                </section>
+              </div>
+            )}
 
             <LeaveMatchButton className="w-full" notice={leaveNotice} />
           </div>

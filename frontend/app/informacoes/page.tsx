@@ -29,7 +29,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { describePlayerCounts, GAMES } from "@/lib/game/domain/catalog"
+import {
+  describePlayerCounts,
+  describeTurnSetting,
+  GAMES,
+} from "@/lib/game/domain/catalog"
 import type { GameInfo } from "@/lib/game/domain/catalog"
 import { rankOf, suitOf } from "@/lib/game/domain/cards"
 import { RULE_SECTIONS } from "@/lib/game/domain/how-to-play"
@@ -37,9 +41,13 @@ import { BLACKJACK_RULE_SECTIONS } from "@/lib/game/domain/blackjack/how-to-play
 import { CACHETA_RULE_SECTIONS } from "@/lib/game/domain/cacheta/how-to-play"
 import { ESPADAS_RULE_SECTIONS } from "@/lib/game/domain/espadas/how-to-play"
 import { MAU_MAU_RULE_SECTIONS } from "@/lib/game/domain/mau-mau/how-to-play"
+import { PACIENCIA_RULE_SECTIONS } from "@/lib/game/domain/paciencia/how-to-play"
 import { POKER_RULE_SECTIONS } from "@/lib/game/domain/poker/how-to-play"
 import { TRES_TRINCAS_RULE_SECTIONS } from "@/lib/game/domain/tres-trincas/how-to-play"
-import { TRUCO_RULE_SECTIONS } from "@/lib/game/domain/truco/how-to-play"
+import {
+  TRUCO_MINEIRO_RULE_SECTIONS,
+  TRUCO_RULE_SECTIONS,
+} from "@/lib/game/domain/truco/how-to-play"
 import type { GameId } from "@/lib/game/domain/types"
 import { SITE_VIDEO, videoOf } from "@/lib/game/domain/videos"
 import { cn } from "@/lib/utils"
@@ -47,7 +55,7 @@ import { cn } from "@/lib/utils"
 export const metadata: Metadata = {
   title: "Regras e informações · Naipe Real",
   description:
-    "Como jogar Rouba Monte, Truco Paulista, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau e Espadas, o que você precisa para começar e como o sistema funciona.",
+    "Como jogar Rouba Monte, Truco Paulista, Truco Mineiro, Três Trincas, Poker, Cacheta, Blackjack, Mau-Mau, Espadas e Paciência, o que você precisa para começar e como o sistema funciona.",
 }
 
 type RuleItem = { readonly title: string; readonly text: string }
@@ -55,12 +63,14 @@ type RuleItem = { readonly title: string; readonly text: string }
 const RULES: Readonly<Record<GameId, readonly RuleItem[]>> = {
   "rouba-monte": RULE_SECTIONS,
   "truco-paulista": TRUCO_RULE_SECTIONS,
+  "truco-mineiro": TRUCO_MINEIRO_RULE_SECTIONS,
   "tres-trincas": TRES_TRINCAS_RULE_SECTIONS,
   "poker-texas-holdem": POKER_RULE_SECTIONS,
   cacheta: CACHETA_RULE_SECTIONS,
   blackjack: BLACKJACK_RULE_SECTIONS,
   "mau-mau": MAU_MAU_RULE_SECTIONS,
   espadas: ESPADAS_RULE_SECTIONS,
+  paciencia: PACIENCIA_RULE_SECTIONS,
 }
 
 const HEADER_LINKS: readonly HeaderLink[] = [
@@ -91,12 +101,12 @@ const GENERAL_STEPS = [
   {
     icon: Share2,
     title: "Chame os amigos",
-    text: "Mande o código ou o link. No Truco e no Espadas, quem criou a sala também forma as duplas ou sorteia.",
+    text: "Mande o código ou o link. No Truco e no Espadas, quem criou a sala também monta os times ou sorteia. A Paciência você joga sem convidar ninguém.",
   },
   {
     icon: DoorOpen,
     title: "Comece a partida",
-    text: "Antes de iniciar, o anfitrião pode sortear o jogo, escolher 15, 30 ou 60 s por vez e ligar ou desligar as dicas. Cada pessoa joga pelo próprio aparelho.",
+    text: "Antes de iniciar, o anfitrião pode sortear o jogo, escolher 15, 30 ou 60 s por vez e ligar ou desligar as dicas. Cada pessoa joga pelo próprio aparelho. Só a Paciência não tem tempo por jogada.",
   },
 ] as const
 
@@ -114,7 +124,7 @@ const SYSTEM_INFO = [
   {
     icon: Lightbulb,
     title: "Dicas",
-    text: "No Rouba Monte, o jogo destaca a melhor jogada e as outras possíveis. No Truco, mostra a força das suas cartas e sugere o que jogar ou responder. No Três Trincas, organiza a mão por valor, destaca as trincas prontas e marca as cartas mortas. No Poker, mostra o seu jogo atual e quantas cartas ainda o melhoram. Na Cacheta, junta os jogos prontos na mão, avisa quando dá para bater e sugere o descarte. No Blackjack, sugere pedir, parar, dobrar ou dividir pela estratégia básica. No Mau-Mau, indica a carta para jogar ou a compra, o naipe a pedir com o Valete e avisa quando alguém está com uma carta só. No Espadas, sugere o lance pela sua mão, destaca as cartas jogáveis, conta as espadas que ainda estão em jogo e avisa quando um Zero está em risco. Você pode desligar as dicas no menu da partida, e o anfitrião pode desligá-las para a sala toda.",
+    text: "No Rouba Monte, o jogo destaca a melhor jogada e as outras possíveis. No Truco, mostra a força das suas cartas e sugere o que jogar ou responder. No Três Trincas, organiza a mão por valor, destaca as trincas prontas e marca as cartas mortas. No Poker, mostra o seu jogo atual e quantas cartas ainda o melhoram. Na Cacheta, junta os jogos prontos na mão, avisa quando dá para bater e sugere o descarte. No Blackjack, sugere pedir, parar, dobrar ou dividir pela estratégia básica. No Mau-Mau, indica a carta para jogar ou a compra, o naipe a pedir com o Valete e avisa quando alguém está com uma carta só. No Espadas, sugere o lance pela sua mão, destaca as cartas jogáveis, conta as espadas que ainda estão em jogo e avisa quando um Zero está em risco. Na Paciência, o botão Dica mostra o próximo movimento, e o jogo avisa quando nada mais muda a mesa. Você pode desligar as dicas no menu da partida, e o anfitrião pode desligá-las para a sala toda.",
   },
   {
     icon: ShieldCheck,
@@ -195,7 +205,7 @@ function GameFacts({ game }: { game: GameInfo }) {
     { label: "Jogadores", value: describePlayerCounts(game) },
     { label: "Formato", value: game.mode },
     { label: "Baralho", value: game.deck },
-    { label: "Tempo da vez", value: `${game.turnSeconds} s, ajustável` },
+    { label: "Tempo da vez", value: describeTurnSetting(game) },
   ]
   return (
     <dl className="hairline grid grid-cols-2 gap-x-6 gap-y-3 border-y py-4">
@@ -211,6 +221,7 @@ function GameFacts({ game }: { game: GameInfo }) {
 
 function GameRules({ game }: { game: GameInfo }) {
   const { suit } = GAME_IDENTITY[game.id]
+  const video = videoOf(game.id)
   const headingId = `${game.rulesAnchor}-titulo`
   return (
     <section
@@ -253,7 +264,12 @@ function GameRules({ game }: { game: GameInfo }) {
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start lg:gap-10">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-8 lg:items-start lg:gap-10",
+          video && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
+        )}
+      >
         <div className="flex flex-col gap-6">
           <GameFacts game={game} />
           <ul className="flex flex-col gap-2 text-[0.95rem]/relaxed">
@@ -268,12 +284,14 @@ function GameRules({ game }: { game: GameInfo }) {
             ))}
           </ul>
         </div>
-        <VideoBlock
-          video={videoOf(game.id)}
-          suit={suit}
-          sizes="(min-width: 1152px) 40vw, 100vw"
-          className="order-first lg:order-none"
-        />
+        {video && (
+          <VideoBlock
+            video={video}
+            suit={suit}
+            sizes="(min-width: 1152px) 40vw, 100vw"
+            className="order-first lg:order-none"
+          />
+        )}
       </div>
 
       <dl className="grid gap-x-10 md:grid-cols-2">
@@ -358,13 +376,13 @@ export default function InformationPage() {
               </h1>
               <p className="max-w-[60ch] text-lg/relaxed text-felt-muted">
                 Como começar, as regras de cada jogo do jeito que o Naipe Real
-                aplica e o que acontece por trás de cada partida. Todo jogo tem
-                um vídeo de 2 a 3 minutos. Escolha uma carta para ir direto às
-                regras.
+                aplica e o que acontece por trás de cada partida. A maioria dos
+                jogos já tem um vídeo de 2 a 4 minutos. Escolha uma carta para
+                ir direto às regras.
               </p>
             </div>
             <nav aria-label="Ir para as regras de um jogo">
-              <ul className="grid grid-cols-4 gap-2.5 sm:gap-4 lg:grid-cols-8 lg:gap-3">
+              <ul className="grid grid-cols-4 gap-2.5 sm:grid-cols-5 sm:gap-4 xl:grid-cols-10 xl:gap-2.5">
                 {GAMES.map((game, index) => (
                   <li key={game.id} className="flex">
                     <DeckLink game={game} index={index} />

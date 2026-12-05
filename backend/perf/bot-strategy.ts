@@ -52,10 +52,13 @@ const blackjackAction = (
 }
 
 const trucoAction = (
-  game: Extract<GameStateDto, { kind: "truco-paulista" }>,
+  game: Extract<GameStateDto, { kind: "truco-paulista" | "truco-mineiro" }>,
   hints: HintsDto | null
 ): BotAction | null => {
-  const suggested = hints?.kind === "truco-paulista" ? hints.suggestions[0]?.action : undefined
+  const suggested =
+    hints?.kind === "truco-paulista" || hints?.kind === "truco-mineiro"
+      ? hints.suggestions[0]?.action
+      : undefined
   if (suggested) return suggested
   const { moves, hand } = game
   if (moves.answer || moves.decideEleven) return { type: "accept" }
@@ -116,6 +119,17 @@ const espadasAction = (
   return card ? { type: "play", card } : null
 }
 
+const pacienciaAction = (
+  game: Extract<GameStateDto, { kind: "paciencia" }>,
+  hints: HintsDto | null
+): BotAction | null => {
+  if (!game.moves.giveUp) return null
+  if (game.moves.complete) return { type: "complete" }
+  const suggested = hints?.kind === "paciencia" ? hints.suggestion?.action : undefined
+  if (suggested) return suggested
+  return { type: "giveUp" }
+}
+
 const chooseLaterGameAction = (
   game: GameStateDto | null,
   hints: HintsDto | null
@@ -129,6 +143,8 @@ const chooseLaterGameAction = (
       return mauMauAction(game, hints)
     case "espadas":
       return espadasAction(game, hints)
+    case "paciencia":
+      return pacienciaAction(game, hints)
     default:
       return null
   }
@@ -142,6 +158,7 @@ export const chooseBotAction = (
     case "rouba-monte":
       return hints?.kind === "rouba-monte" ? (hints.plays[0]?.action ?? null) : null
     case "truco-paulista":
+    case "truco-mineiro":
       return trucoAction(game, hints)
     case "tres-trincas":
       return trincasAction(game, hints)

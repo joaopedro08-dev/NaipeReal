@@ -7,11 +7,7 @@ import type { EspadasGame, PlayerId } from "../../../../domain/games/espadas/mod
 import { toEspadasView } from "../../../../domain/games/espadas/player-view.js"
 import type { GameAdapter } from "../../game-adapter.js"
 import type { EspadasHintsDto, EspadasStateDto } from "./contract.js"
-import {
-  describeEspadasHistory,
-  describeEspadasSuggestion,
-  ESPADAS_ERRORS,
-} from "./messages.js"
+import { describeEspadasHistory, describeEspadasSuggestion, ESPADAS_ERRORS } from "./messages.js"
 
 const HISTORY_LIMIT = 60
 

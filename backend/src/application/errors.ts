@@ -12,6 +12,7 @@ export type PlatformErrorCode =
   | "TABLE_PAUSED"
   | "TABLE_ALREADY_PAUSED"
   | "TABLE_NOT_PAUSED"
+  | "GAME_HAS_NO_CLOCK"
   | "NO_OTHER_GAME"
 
 export type ApplicationErrorCode<GameCode extends string = never> = PlatformErrorCode | GameCode

@@ -1,5 +1,7 @@
 import type { Card, PlayerId, Rank, Suit } from "@/lib/game/domain/types"
+import type { Comeback } from "@/lib/game/domain/types"
 
+export type TrucoKind = "truco-paulista" | "truco-mineiro"
 export type TeamIndex = 0 | 1
 export type Stake = 1 | 3 | 6 | 9 | 12
 export type HandMode = "normal" | "eleven" | "iron"
@@ -69,7 +71,7 @@ export interface HandSummary {
 }
 
 export interface TrucoState {
-  readonly kind: "truco-paulista"
+  readonly kind: TrucoKind
   readonly viewerTeam: TeamIndex | null
   readonly hand: readonly Card[]
   readonly handSize: number
@@ -82,8 +84,8 @@ export interface TrucoState {
   readonly scores: readonly [number, number]
   readonly handNumber: number
   readonly mode: HandMode
-  readonly vira: Card
-  readonly manilha: Rank
+  readonly vira: Card | null
+  readonly manilha: Rank | null
   readonly stake: Stake
   readonly table: readonly PlayedCard[]
   readonly rounds: readonly RoundResult[]
@@ -97,15 +99,17 @@ export interface TrucoState {
   readonly canShowHand: boolean
   readonly winnerTeam: TeamIndex | null
   readonly endReason: TrucoEndReason | null
+  readonly comeback: Comeback | null
   readonly turnNumber: number
   readonly history: readonly string[]
 }
 
 export interface TrucoHints {
-  readonly kind: "truco-paulista"
+  readonly kind: TrucoKind
   readonly order: readonly Rank[]
-  readonly manilha: Rank
+  readonly manilha: Rank | null
   readonly manilhaSuits: readonly Suit[]
+  readonly manilhas: readonly Card[]
   readonly hand: readonly {
     readonly card: Card
     readonly position: number

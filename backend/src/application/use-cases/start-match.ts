@@ -41,6 +41,7 @@ export class StartMatch {
       game: game.value,
       lastStarterId: starterId,
       matchStartsAt: this.session.countdownEnd(),
+      matchEndedAt: null,
       pausedUntil: null,
       pausedAt: null,
       pauseEndsAt: null,

@@ -18,10 +18,17 @@ export const GAME_IDENTITY: Readonly<Record<GameId, GameIdentity>> = {
   },
   "truco-paulista": {
     suit: "H",
-    short: "Truco",
+    short: "Truco Paulista",
     accent: "text-rose-300",
     glow: "from-rose-500/30",
     ring: "ring-rose-300/60",
+  },
+  "truco-mineiro": {
+    suit: "C",
+    short: "Truco Mineiro",
+    accent: "text-orange-300",
+    glow: "from-orange-500/30",
+    ring: "ring-orange-300/60",
   },
   "tres-trincas": {
     suit: "D",
@@ -57,6 +64,13 @@ export const GAME_IDENTITY: Readonly<Record<GameId, GameIdentity>> = {
     accent: "text-slate-200",
     glow: "from-slate-300/30",
     ring: "ring-slate-300/60",
+  },
+  paciencia: {
+    suit: "D",
+    short: "Paciência",
+    accent: "text-teal-300",
+    glow: "from-teal-500/30",
+    ring: "ring-teal-300/60",
   },
   blackjack: {
     suit: "S",

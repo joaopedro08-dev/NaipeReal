@@ -24,7 +24,21 @@ describe("ES-RF-10 sugestão de lance só com a própria mão", () => {
   })
 
   it("nunca sugere mais de 13", () => {
-    const hand = ["AS", "KS", "QS", "JS", "10S", "9S", "8S", "7S", "6S", "5S", "4S", "3S", "2S"] as const
+    const hand = [
+      "AS",
+      "KS",
+      "QS",
+      "JS",
+      "10S",
+      "9S",
+      "8S",
+      "7S",
+      "6S",
+      "5S",
+      "4S",
+      "3S",
+      "2S",
+    ] as const
     expect(suggestBid(hand)).toBeLessThanOrEqual(13)
   })
 

@@ -1,11 +1,11 @@
 export const ESPADAS_RULE_SECTIONS = [
   {
     title: "Objetivo",
-    text: "Jogam 4 pessoas em 2 duplas, com os parceiros sentados frente a frente. A primeira dupla a chegar a 300 pontos no fim de uma mão vence. Se as duas passarem de 300, vence a de maior pontuação.",
+    text: "Jogam 2, 4 ou 6 pessoas em 2 times: um contra um, duplas ou trios, sentados alternados. O primeiro time a chegar a 300 pontos no fim de uma mão vence. Se os dois passarem de 300, vence o de maior pontuação.",
   },
   {
     title: "Lances",
-    text: "Cada um recebe 13 cartas e, vendo só as suas, diz quantas vazas acha que faz: de 1 a 13. O contrato da dupla é a soma dos lances dos dois parceiros. Quem dá 0 está apostando o Zero: não fazer nenhuma vaza.",
+    text: "Cada um recebe 13 cartas, ou 8 nos trios, que jogam sem os quatro 2. No um contra um, 26 cartas ficam de fora. Vendo só as suas, cada um diz quantas vazas acha que faz. O contrato do time é a soma dos lances dos seus jogadores. Quem dá 0 está apostando o Zero: não fazer nenhuma vaza.",
   },
   {
     title: "Jogando as vazas",
@@ -21,18 +21,18 @@ export const ESPADAS_RULE_SECTIONS = [
   },
   {
     title: "Sacos",
-    text: "Os sacos acumulam de uma mão para a outra. Ao chegar a 10, a dupla perde 100 pontos e os sacos descem 10. A pontuação pode ficar negativa.",
+    text: "Os sacos acumulam de uma mão para a outra. Ao chegar a 10, o time perde 100 pontos e os sacos descem 10. A pontuação pode ficar negativa.",
   },
   {
     title: "Tempo e saída",
-    text: "Cada vez tem 30 segundos. Se o tempo acabar, o sistema dá lance 1 ou joga a menor carta permitida, de preferência fora de espadas. A vaza completa fica um instante na mesa e o resultado da mão aparece por 6 segundos antes da próxima. Quem sai encerra a partida, e a dupla que ficou vence. Se ninguém jogar por três mãos seguidas, a partida termina e vence a dupla com mais pontos.",
+    text: "Cada vez tem 30 segundos. Se o tempo acabar, o sistema dá lance 1 ou joga a menor carta permitida, de preferência fora de espadas. A vaza completa fica um instante na mesa e o resultado da mão aparece por 6 segundos antes da próxima. Quem sai encerra a partida, e o time que ficou vence. Se ninguém jogar por três mãos seguidas, a partida termina e vence o time com mais pontos.",
   },
 ] as const
 
 export const ESPADAS_GLOSSARY = [
   {
     term: "Vaza",
-    text: "Uma rodada de 4 cartas, uma de cada jogador. Cada mão tem 13.",
+    text: "Uma rodada com uma carta de cada jogador. Cada mão tem 13 vazas, ou 8 nos trios.",
   },
   {
     term: "Lance",
@@ -44,6 +44,6 @@ export const ESPADAS_GLOSSARY = [
   },
   {
     term: "Saco",
-    text: "Vaza além do contrato. A cada 10 sacos a dupla perde 100 pontos.",
+    text: "Vaza além do contrato. A cada 10 sacos o time perde 100 pontos.",
   },
 ] as const

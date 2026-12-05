@@ -1,7 +1,7 @@
 import { io } from "socket.io-client"
 import type { Socket } from "socket.io-client"
 
-const BACKEND_URL = "http://localhost:4100"
+export const BACKEND_URL = "http://localhost:4100"
 
 interface Seat {
   readonly playerId: string
@@ -29,19 +29,13 @@ export class TableBot {
     return bot
   }
 
-  async leave(): Promise<void> {
-    await this.send("room:leave")
-    this.socket.disconnect()
-  }
-
   close(): void {
     this.socket.disconnect()
   }
 
-  private async send<T>(event: string, payload?: unknown): Promise<T> {
+  private async send<T>(event: string, payload: unknown): Promise<T> {
     const ack = await new Promise<Ack<T>>((resolve) => {
-      if (payload === undefined) this.socket.emit(event, resolve)
-      else this.socket.emit(event, payload, resolve)
+      this.socket.emit(event, payload, resolve)
     })
     if (!ack.ok) throw new Error(`${event}: ${ack.error.code}`)
     return ack.data

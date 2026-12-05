@@ -7,10 +7,8 @@ import type {
   EspadasState,
 } from "@/lib/game/domain/espadas/types"
 import { nicknameOf } from "@/lib/game/domain/espadas/guide"
+import { sideKind, sideWords } from "@/lib/game/domain/espadas/sides"
 import type { RoomState } from "@/lib/game/domain/types"
-
-const LEAVE_NOTICE =
-  "Se você sair agora, a partida termina e a dupla adversária vence."
 
 export function EspadasMenu({
   room,
@@ -43,7 +41,10 @@ export function EspadasMenu({
               ))}
             </ol>
             <p className="text-sm">
-              Espadas ainda em jogo: <b>{hints.spadesLeft}</b>
+              {sideKind(game) === "solo"
+                ? "Espadas que você ainda não viu: "
+                : "Espadas ainda em jogo: "}
+              <b>{hints.spadesLeft}</b>
               {hints.spadesBroken ? "" : " (ainda não quebradas)"}.
             </p>
             {hints.nilAtRiskId && (
@@ -61,7 +62,7 @@ export function EspadasMenu({
       rules={ESPADAS_RULE_SECTIONS}
       history={game.history}
       historyTitle="Histórico da partida"
-      leaveNotice={LEAVE_NOTICE}
+      leaveNotice={sideWords(game).leaveNotice}
     />
   )
 }

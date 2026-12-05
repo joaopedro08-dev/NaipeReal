@@ -54,6 +54,10 @@ export const teamOf = (room: RoomState, playerId: PlayerId): number | null => {
   return team === undefined || team < 0 ? null : team
 }
 
+export const needsMorePlayers = (room: RoomState): boolean =>
+  room.startProblem === "NOT_ENOUGH_PLAYERS" &&
+  room.players.length < maxPlayersOf(gameInfo(room.gameId))
+
 export const minimumPlayers = (room: RoomState): number =>
   gameInfo(room.gameId).playerCounts[0] ?? 2
 

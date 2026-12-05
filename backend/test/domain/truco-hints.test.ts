@@ -66,6 +66,16 @@ describe("TR-RF-14 e RF-20 sugestões com a própria mão", () => {
     })
   })
 
+  it("empata quando o empate segura a mão e descarta quando não adianta", () => {
+    const answering = (first: 0 | 1 | "tie") => {
+      const opened = duel(["3H", "QC"], ["3D", "4C"], { rounds: [first] })
+      return hintsOf(act(opened, "a", { type: "play", card: "3H" }), "b").suggestions[0]
+    }
+    expect(answering(1)).toMatchObject({ advice: "tieRound", action: { card: "3D" } })
+    expect(answering("tie")).toMatchObject({ advice: "tieRound", action: { card: "3D" } })
+    expect(answering(0)).toMatchObject({ advice: "cannotBeat", action: { card: "4C" } })
+  })
+
   it("guarda as cartas fortes quando o parceiro já ganha", () => {
     let game = foursome([["3H"], ["4C"], ["2C", "KD"], ["7C"]])
     game = act(act(game, "a", { type: "play", card: "3H" }), "b", { type: "play", card: "4C" })
@@ -153,6 +163,7 @@ describe("TR-RF-12 frases do histórico e das dicas", () => {
       "leadStrongest",
       "partnerWinning",
       "cannotBeat",
+      "tieRound",
       "blindPick",
       "raise",
       "accept",

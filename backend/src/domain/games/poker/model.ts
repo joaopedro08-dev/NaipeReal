@@ -1,6 +1,6 @@
 import type { Card } from "../../cards/card.js"
 import type { PlayerId } from "../../shared/seat.js"
-import type { HandCategory } from "./hand-ranking.js"
+import type { HandCategory, RankedHand } from "./hand-ranking.js"
 
 export type { PlayerId }
 
@@ -82,6 +82,11 @@ export interface HandSummary {
   readonly eliminatedIds: readonly PlayerId[]
 }
 
+export interface BestHandRecord extends RankedHand {
+  readonly playerId: PlayerId
+  readonly handNumber: number
+}
+
 export type BettingMove = "fold" | "check" | "call" | "bet" | "raise"
 
 export type PokerEvent =
@@ -128,6 +133,7 @@ export interface PokerGame {
   readonly pending: PendingStep | null
   readonly events: readonly PokerEvent[]
   readonly lastHand: HandSummary | null
+  readonly bestHand: BestHandRecord | null
   readonly eliminatedIds: readonly PlayerId[]
   readonly winnerId: PlayerId | null
   readonly endReason: PokerEndReason | null

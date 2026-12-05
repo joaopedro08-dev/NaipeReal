@@ -7,7 +7,7 @@ import {
 } from "../../src/domain/games/espadas/actions.js"
 import type { EspadasAction } from "../../src/domain/games/espadas/actions.js"
 import { computeEspadasHints } from "../../src/domain/games/espadas/hints.js"
-import { isFinished } from "../../src/domain/games/espadas/model.js"
+import { handSizeFor, isFinished } from "../../src/domain/games/espadas/model.js"
 import type { EspadasGame } from "../../src/domain/games/espadas/model.js"
 import { toEspadasView } from "../../src/domain/games/espadas/player-view.js"
 import { espadasRules } from "../../src/domain/games/espadas/rules.js"
@@ -20,27 +20,31 @@ import { SIMULATION_RUNS } from "../support/simulation-config.js"
 const MAX_STEPS = 40_000
 const SIMULATION_TIMEOUT_MS = 60_000
 
-const seats = Array.from({ length: 4 }, (_, index) => ({
-  id: `p${index}`,
-  nickname: `P${index}`,
-  team: index % 2,
-}))
+const FORMATS = [2, 4, 6] as const
+
+const seatsFor = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `p${index}`,
+    nickname: `P${index}`,
+    team: index % 2,
+  }))
 
 const assertConserved = (game: EspadasGame) => {
   if (isFinished(game) && game.endReason === "abandoned") return
   const cards = allEspadasCards(game)
-  expect(cards).toHaveLength(52)
-  expect(new Set(cards).size).toBe(52)
+  const size = handSizeFor(game.players.length)
+  expect(cards).toHaveLength(size * game.players.length)
+  expect(new Set(cards).size).toBe(cards.length)
   const tricks = game.players.reduce((total, player) => total + player.tricks, 0)
-  expect(tricks).toBeLessThanOrEqual(13)
-  expect(game.played.length).toBe(tricks * 4 + game.trick.length)
+  expect(tricks).toBeLessThanOrEqual(size)
+  expect(game.played.length).toBe(tricks * game.players.length + game.trick.length)
 }
 
 const decide = (game: EspadasGame, random: RandomSource): EspadasAction => {
   const view = toEspadasView(game, game.currentPlayerId)
   const [best] = computeEspadasHints(view).suggestions
   if (best) return best.action
-  if (view.moves.bid) return { type: "bid", amount: random.nextInt(14) }
+  if (view.moves.bid) return { type: "bid", amount: random.nextInt(view.tricksPerHand + 1) }
   const card = view.moves.play[random.nextInt(view.moves.play.length)] as Card
   return { type: "play", card }
 }
@@ -49,6 +53,7 @@ const AFK_SEATS: ReadonlySet<string> = new Set(["p1", "p3"])
 
 const playOut = (seed: number, mode: "bots" | "partlyIdle" | "abandonedTable") => {
   const random = seededRandom(seed)
+  const seats = seatsFor(FORMATS[seed % FORMATS.length] as number)
   let game = unwrap(startGame(seats, "p0", random))
   let steps = 0
   while (!isFinished(game) && steps < MAX_STEPS) {
@@ -72,7 +77,7 @@ const seeds = Array.from({ length: SIMULATION_RUNS }, (_, seed) => seed + 1)
 
 describe("simulação de partidas de Espadas (ES-RNF-07, ES-RNF-08)", () => {
   it.each(seeds)(
-    "a semente %i termina conservando as 52 cartas",
+    "a semente %i termina conservando as cartas dadas",
     (seed) => {
       const { game, steps } = playOut(seed, "bots")
       expect(isFinished(game)).toBe(true)
@@ -105,7 +110,7 @@ describe("simulação de partidas de Espadas (ES-RNF-07, ES-RNF-08)", () => {
 
   it("cada mão distribui 13 cartas e fecha com 13 vazas", () => {
     const random = seededRandom(99)
-    let game = unwrap(startGame(seats, "p0", random))
+    let game = unwrap(startGame(seatsFor(4), "p0", random))
     let handsClosed = 0
     while (!isFinished(game) && handsClosed < 3) {
       const before = game.handNumber

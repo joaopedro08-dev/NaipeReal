@@ -113,7 +113,11 @@ export const useVictoryShow = (viewerWon: boolean) => {
         if (card.parentElement) {
           show.from(card.parentElement, { autoAlpha: 0, duration: 0.2 }, "<")
         }
-        show.to(card, { rotationY: 0, duration: 0.45, ease: "back.out(1.7)" }, ">-0.1")
+        show.to(
+          card,
+          { rotationY: 0, duration: 0.45, ease: "back.out(1.7)" },
+          ">-0.1"
+        )
       })
       show.addLabel("placar")
       for (const counter of counters) {

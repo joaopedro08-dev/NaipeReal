@@ -79,7 +79,8 @@ type Outcome = Result<unknown, ErrorCode>
 type SeatedRegistrar = (
   command: ClientCommand,
   schema: z.ZodType,
-  run: (input: never) => Result<SeatGrant, ErrorCode>
+  run: (input: never) => Result<SeatGrant, ErrorCode>,
+  repeatsSeat?: (actor: Actor, input: never) => boolean
 ) => void
 
 type MemberRegistrar = (
@@ -117,9 +118,11 @@ export class SocketController {
     const bucket = new TokenBucket(RATE_LIMIT_BURST, RATE_LIMIT_PER_SECOND, this.clock)
     this.metrics.connectionOpened()
 
-    const seated: SeatedRegistrar = (command, schema, run) =>
+    const seated: SeatedRegistrar = (command, schema, run, repeatsSeat) =>
       this.register(connection, bucket, command, schema, (input) => {
-        if (session.actor) return err("ALREADY_IN_ROOM")
+        if (session.actor && !repeatsSeat?.(session.actor, input as never)) {
+          return err("ALREADY_IN_ROOM")
+        }
         const grant = run(input as never)
         return grant.ok ? ok(this.grantSeat(session, grant.value)) : grant
       })
@@ -150,8 +153,13 @@ export class SocketController {
     seated("room:join", joinRoomSchema, (input: ClientCommands["room:join"]["input"]) =>
       entering(() => joinRoom.execute(input))
     )
-    seated("room:reconnect", reconnectSchema, (input: ClientCommands["room:reconnect"]["input"]) =>
-      entering(() => reconnectPlayer.execute(input))
+    seated(
+      "room:reconnect",
+      reconnectSchema,
+      (input: ClientCommands["room:reconnect"]["input"]) =>
+        entering(() => reconnectPlayer.execute(input)),
+      (actor, input: ClientCommands["room:reconnect"]["input"]) =>
+        reconnectPlayer.holdsSeat(actor, input)
     )
   }
 
@@ -165,8 +173,7 @@ export class SocketController {
       changeHints,
       changePause,
       changeTurnDuration,
-    } =
-      this.useCases
+    } = this.useCases
     member("room:leave", emptySchema, (actor) => {
       const left = leaveRoom.execute(actor)
       if (left.ok) this.registry.unbind(session)

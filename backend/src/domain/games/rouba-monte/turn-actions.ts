@@ -4,7 +4,7 @@ import { err, ok } from "../../shared/result.js"
 import type { Result } from "../../shared/result.js"
 import type { GameErrorCode } from "./errors.js"
 import { appendEvents, findPlayer, getPlayer, isFinished, replacePlayer, topOf } from "./model.js"
-import type { Game, GameEvent, GamePlayer, PlayerId } from "./model.js"
+import type { Game, GameEvent, GamePlayer, PlayerId, StealRecord } from "./model.js"
 
 export type CardPlay =
   | { readonly type: "capture"; readonly card: Card; readonly tableCards: readonly Card[] }
@@ -127,13 +127,23 @@ const execute = (
   }
 }
 
+const biggerSteal = (current: StealRecord | null, event: GameEvent): StealRecord | null => {
+  if (event.type !== "stole" || event.stolenCount <= (current?.count ?? 0)) return current
+  return { thiefId: event.playerId, targetId: event.targetId, count: event.stolenCount }
+}
+
 const playCard = (game: Game, actor: GamePlayer, action: CardPlay): Result<Game, GameErrorCode> => {
   const hand = withoutCards(actor.hand, [action.card])
   if (!hand) return err("CARD_NOT_IN_HAND")
   const mutation = execute(game, actor, hand, action)
   if (!mutation.ok) return mutation
   const { event, ...changes } = mutation.value
-  return ok({ ...game, ...changes, events: appendEvents(game.events, event) })
+  return ok({
+    ...game,
+    ...changes,
+    biggestSteal: biggerSteal(game.biggestSteal, event),
+    events: appendEvents(game.events, event),
+  })
 }
 
 const drawCard = (game: Game, actor: GamePlayer): Game => {

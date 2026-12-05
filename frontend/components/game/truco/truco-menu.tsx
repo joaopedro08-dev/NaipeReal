@@ -2,8 +2,16 @@
 
 import { MatchMenu } from "@/components/game/table/match-menu"
 import { cardName, rankName } from "@/lib/game/domain/cards"
-import { TRUCO_RULE_SECTIONS } from "@/lib/game/domain/truco/how-to-play"
-import type { TrucoHints, TrucoState } from "@/lib/game/domain/truco/types"
+import { gameInfo } from "@/lib/game/domain/catalog"
+import {
+  TRUCO_MINEIRO_RULE_SECTIONS,
+  TRUCO_RULE_SECTIONS,
+} from "@/lib/game/domain/truco/how-to-play"
+import type {
+  TrucoHints,
+  TrucoKind,
+  TrucoState,
+} from "@/lib/game/domain/truco/types"
 import type { RoomState, Suit } from "@/lib/game/domain/types"
 
 const LEAVE_NOTICE =
@@ -16,7 +24,43 @@ const SUIT_LABELS: Readonly<Record<Suit, string>> = {
   D: "ouros",
 }
 
+const RULES: Readonly<
+  Record<
+    TrucoKind,
+    typeof TRUCO_RULE_SECTIONS | typeof TRUCO_MINEIRO_RULE_SECTIONS
+  >
+> = {
+  "truco-paulista": TRUCO_RULE_SECTIONS,
+  "truco-mineiro": TRUCO_MINEIRO_RULE_SECTIONS,
+}
+
+function TopManilhas({ hints }: { hints: TrucoHints }) {
+  if (hints.manilha === null) {
+    return (
+      <>
+        , e no topo as manilhas fixas{" "}
+        <span className="font-semibold text-gold">
+          {hints.manilhas.map(cardName).join(", ")}
+        </span>
+        .
+      </>
+    )
+  }
+  return (
+    <>
+      , e no topo a manilha{" "}
+      <span className="font-semibold">{rankName(hints.manilha)}</span> (
+      {[...hints.manilhaSuits]
+        .reverse()
+        .map((suit) => SUIT_LABELS[suit])
+        .join(", ")}
+      ).
+    </>
+  )
+}
+
 function StrengthRuler({ hints }: { hints: TrucoHints }) {
+  const levels = hints.order.length + hints.manilhas.length
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p>
@@ -24,13 +68,7 @@ function StrengthRuler({ hints }: { hints: TrucoHints }) {
         <span className="font-semibold">
           {hints.order.map(rankName).join(", ")}
         </span>
-        , e no topo a manilha{" "}
-        <span className="font-semibold">{rankName(hints.manilha)}</span> (
-        {[...hints.manilhaSuits]
-          .reverse()
-          .map((suit) => SUIT_LABELS[suit])
-          .join(", ")}
-        ).
+        <TopManilhas hints={hints} />
       </p>
       {hints.hand.length > 0 && (
         <ul className="flex flex-col gap-1">
@@ -41,7 +79,7 @@ function StrengthRuler({ hints }: { hints: TrucoHints }) {
                 {entry.manilha && " (manilha)"}
               </span>
               <span className="text-muted-foreground tabular-nums">
-                força {entry.position} de 13
+                força {entry.position} de {levels}
               </span>
             </li>
           ))}
@@ -67,8 +105,8 @@ export function TrucoMenu({
   return (
     <MatchMenu
       room={room}
-      gameId="truco-paulista"
-      gameName="Truco Paulista"
+      gameId={game.kind}
+      gameName={gameInfo(game.kind).name}
       subtitle={`mão ${game.handNumber}`}
       hintsEnabled={hintsEnabled}
       onHintsChange={onHintsChange}
@@ -87,7 +125,7 @@ export function TrucoMenu({
           </>
         )
       }
-      rules={TRUCO_RULE_SECTIONS}
+      rules={RULES[game.kind]}
       history={game.history}
       historyTitle="Histórico da mão"
       leaveNotice={LEAVE_NOTICE}

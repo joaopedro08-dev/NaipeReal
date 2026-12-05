@@ -24,12 +24,12 @@ describe("filterGames", () => {
   })
 
   it("filtra pelo número de jogadores", () => {
-    expect(names("", 1)).toEqual(["Blackjack"])
+    expect(names("", 1)).toEqual(["Blackjack", "Paciência"])
     expect(names("", 6)).not.toContain("Três Trincas")
   })
 
   it("combina busca e número de jogadores", () => {
-    expect(names("truco", 4)).toEqual(["Truco Paulista"])
+    expect(names("truco", 4)).toEqual(["Truco Paulista", "Truco Mineiro"])
     expect(names("truco", 3)).toEqual([])
   })
 })

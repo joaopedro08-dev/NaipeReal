@@ -5,6 +5,7 @@ import { AnimatePresence } from "framer-motion"
 import { HandResult } from "@/components/game/espadas/hand-result"
 import { SeatPanel } from "@/components/game/espadas/seat-panel"
 import { SpadeSeal } from "@/components/game/espadas/spade-seal"
+import { tableLayout } from "@/components/game/espadas/table-layout"
 import { TrickArea } from "@/components/game/espadas/trick-area"
 import {
   labelOf,
@@ -12,17 +13,11 @@ import {
   seatsFromViewer,
   showsHandResult,
 } from "@/lib/game/domain/espadas/guide"
+import { sideWords } from "@/lib/game/domain/espadas/sides"
 import type { EspadasState } from "@/lib/game/domain/espadas/types"
 import { DECK_ANCHOR } from "@/lib/game/domain/table-changes"
 import type { RoomState } from "@/lib/game/domain/types"
 import { cn } from "@/lib/utils"
-
-const AREAS = [
-  "col-start-2 row-start-3 self-end",
-  "col-start-1 row-start-2 self-center",
-  "col-start-2 row-start-1 self-start",
-  "col-start-3 row-start-2 self-center",
-] as const
 
 export function EspadasTable({
   room,
@@ -39,6 +34,12 @@ export function EspadasTable({
   const summary = showsHandResult(game) ? game.lastHand : null
   const last = game.lastTrick
   const bidding = game.phase === "bidding"
+  const layout = tableLayout(game.players.length)
+  const lastWinner = last && game.trick.length === 0 && !summary && (
+    <p className="text-[0.7rem] leading-tight text-felt-muted">
+      Última vaza: {labelOf(game, last.winnerId, room.viewerId)} levou
+    </p>
+  )
   return (
     <section
       aria-label="Mesa"
@@ -47,9 +48,11 @@ export function EspadasTable({
         bidding ? "min-h-[16rem]" : "min-h-[26rem]"
       )}
     >
-      <div className="col-start-1 row-start-1 flex items-start justify-center">
-        <SpadeSeal broken={game.spadesBroken} />
-      </div>
+      {layout.cornerNotes && (
+        <div className="col-start-1 row-start-1 flex items-start justify-center">
+          <SpadeSeal broken={game.spadesBroken} />
+        </div>
+      )}
       <ul aria-label="Jogadores" className="contents">
         {seats.map((player, index) => (
           <SeatPanel
@@ -61,11 +64,21 @@ export function EspadasTable({
               room.players.find((seated) => seated.id === player.id)
                 ?.connected ?? false
             }
-            className={AREAS[index]}
+            className={layout.seats[index]}
           />
         ))}
       </ul>
-      <div className="relative col-start-2 row-start-2 flex items-center justify-center">
+      <div
+        className={cn(
+          "relative flex items-center justify-center",
+          layout.center
+        )}
+      >
+        {!layout.cornerNotes && !bidding && (
+          <div className="absolute top-1/2 left-0 -translate-y-1/2">
+            <SpadeSeal broken={game.spadesBroken} compact />
+          </div>
+        )}
         <span
           aria-hidden
           data-anchor={DECK_ANCHOR}
@@ -73,8 +86,8 @@ export function EspadasTable({
         />
         {bidding ? (
           <p className="text-center text-xs leading-snug text-felt-muted">
-            Fase de lances da mão {game.handNumber}. O contrato da dupla soma os
-            lances dos dois parceiros.
+            Fase de lances da mão {game.handNumber}.{" "}
+            {sideWords(game).contractNote}
           </p>
         ) : (
           <TrickArea
@@ -85,13 +98,11 @@ export function EspadasTable({
           />
         )}
       </div>
-      <div className="col-start-3 row-start-1 flex items-start justify-center text-center">
-        {last && game.trick.length === 0 && !summary && (
-          <p className="text-[0.7rem] leading-tight text-felt-muted">
-            Última vaza: {labelOf(game, last.winnerId, room.viewerId)} levou
-          </p>
-        )}
-      </div>
+      {layout.cornerNotes && (
+        <div className="col-start-3 row-start-1 flex items-start justify-center text-center">
+          {lastWinner}
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">
         {last
           ? `${nicknameOf(game, last.winnerId)} levou a vaza ${last.number}.`

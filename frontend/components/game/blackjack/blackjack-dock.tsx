@@ -43,8 +43,9 @@ export function BlackjackDock({
     <section
       aria-label="Sua mão e ações"
       className={cn(
-        "hairline felt-surface flex flex-col gap-3 overflow-x-clip border-t p-3 shadow-[0_-12px_32px_-18px_rgb(0_0_0/0.6)] lg:col-start-1 lg:row-start-2",
-        acting && "border-t-2 border-t-gold"
+        "hairline felt-surface flex flex-col gap-3 overflow-x-clip border-t p-3 shadow-[0_-12px_32px_-18px_rgb(0_0_0/0.6)] lg:col-start-1 lg:row-start-2 short:col-start-2 short:row-start-1 short:min-w-0 short:overflow-y-auto short:border-t-0 short:border-l",
+        acting &&
+          "border-t-2 border-t-gold short:border-t-0 short:border-l-2 short:border-l-gold"
       )}
     >
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">

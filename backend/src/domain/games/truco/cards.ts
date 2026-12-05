@@ -1,4 +1,4 @@
-import { rankOf, suitOf } from "../../cards/card.js"
+import { rankOf } from "../../cards/card.js"
 import type { Card, Rank, Suit } from "../../cards/card.js"
 
 export const TRUCO_RANKS = [
@@ -18,6 +18,8 @@ export const MANILHA_SUITS = ["D", "S", "H", "C"] as const satisfies readonly Su
 export type TrucoRank = (typeof TRUCO_RANKS)[number]
 export type ManilhaSuit = (typeof MANILHA_SUITS)[number]
 
+export const FIXED_MANILHAS = ["7D", "AS", "7H", "4C"] as const satisfies readonly Card[]
+
 const MANILHA_BASE = TRUCO_RANKS.length
 
 export const createTrucoDeck = (): readonly Card[] =>
@@ -33,11 +35,15 @@ export const manilhaOf = (vira: Card): TrucoRank => {
   return TRUCO_RANKS[(position + 1) % TRUCO_RANKS.length] as TrucoRank
 }
 
-export const isManilha = (card: Card, manilha: TrucoRank): boolean => trucoRankOf(card) === manilha
+export const manilhasOf = (manilha: TrucoRank | null): readonly Card[] =>
+  manilha === null ? FIXED_MANILHAS : MANILHA_SUITS.map((suit): Card => `${manilha}${suit}`)
 
-export const strengthOf = (card: Card, manilha: TrucoRank): number =>
-  isManilha(card, manilha)
-    ? MANILHA_BASE + MANILHA_SUITS.indexOf(suitOf(card) as ManilhaSuit)
-    : TRUCO_RANKS.indexOf(trucoRankOf(card))
+export const isManilha = (card: Card, manilha: TrucoRank | null): boolean =>
+  manilhasOf(manilha).includes(card)
+
+export const strengthOf = (card: Card, manilha: TrucoRank | null): number => {
+  const top = manilhasOf(manilha).indexOf(card)
+  return top >= 0 ? MANILHA_BASE + top : TRUCO_RANKS.indexOf(trucoRankOf(card))
+}
 
 export const MAX_STRENGTH = MANILHA_BASE + MANILHA_SUITS.length - 1

@@ -17,6 +17,7 @@ import { useVictoryShow } from "@/components/game/room/use-victory-show"
 import { Card, CardContent } from "@/components/ui/card"
 import { describeStartProblem, gameInfo } from "@/lib/game/domain/catalog"
 import type { Highlight } from "@/lib/game/domain/highlights"
+import { needsMorePlayers } from "@/lib/game/domain/lobby"
 import type { PodiumEntry, ScoreUnit } from "@/lib/game/domain/podium"
 import { buildShareText } from "@/lib/game/domain/share-result"
 import type { RoomState } from "@/lib/game/domain/types"
@@ -133,7 +134,8 @@ export function MatchEnd({
                   text={buildShareText(
                     gameInfo(room.gameId).name,
                     podium,
-                    unit
+                    unit,
+                    subtitle
                   )}
                 />
               )}
@@ -218,7 +220,7 @@ export function RematchControls({
 
       {roster}
 
-      {room.startProblem === "NOT_ENOUGH_PLAYERS" && inviteUrl && (
+      {needsMorePlayers(room) && inviteUrl && (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium">Chame alguém para jogar de novo</p>
           <InviteLink url={inviteUrl} />

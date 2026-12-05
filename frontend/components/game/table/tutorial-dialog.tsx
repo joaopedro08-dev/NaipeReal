@@ -69,7 +69,8 @@ export function TutorialDialog({
         <DialogHeader>
           <DialogTitle>Como jogar {gameName}</DialogTitle>
           <DialogDescription>
-            Um resumo rápido. Você pode fechar e rever pelo menu a qualquer momento.
+            Um resumo rápido. Você pode fechar e rever pelo menu a qualquer
+            momento.
           </DialogDescription>
         </DialogHeader>
         <HowToPlay sections={sections} />

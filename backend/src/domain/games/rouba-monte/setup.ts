@@ -30,6 +30,7 @@ export const startGame = (
     deck: deck.slice(dealt + TABLE_SIZE),
     turn: { number: 1, playerId: startingPlayerId, drew: false },
     events: [],
+    biggestSteal: null,
     endReason: null,
     winnerIds: [],
   })

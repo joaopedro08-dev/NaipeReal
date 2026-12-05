@@ -12,6 +12,7 @@ import {
   teamNames,
   TEAMS,
 } from "@/lib/game/domain/espadas/guide"
+import { sideWords } from "@/lib/game/domain/espadas/sides"
 import type { EspadasState } from "@/lib/game/domain/espadas/types"
 import { espadasHighlights } from "@/lib/game/domain/highlights"
 import { placesByScore } from "@/lib/game/domain/podium"
@@ -23,7 +24,7 @@ const UNIT = { one: "ponto", many: "pontos" } as const
 
 const podiumOf = (game: EspadasState): readonly PodiumEntry[] =>
   placesByScore(TEAMS, (team) => game.scores[team]).map(({ item, place }) => ({
-    id: `dupla-${item}`,
+    id: `time-${item}`,
     name: sideLabel(game, item),
     score: game.scores[item],
     place,
@@ -84,7 +85,7 @@ export function EspadasEndScreen({
                 </span>
                 {team === game.winnerTeam && (
                   <Trophy
-                    aria-label="Dupla vencedora"
+                    aria-label={sideWords(game).winnerLabel}
                     className="size-4 fill-gold/30 text-gold"
                   />
                 )}

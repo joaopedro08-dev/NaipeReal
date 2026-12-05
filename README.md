@@ -6,14 +6,16 @@ Site para jogar baralho online com os amigos, no PC ou no celular. Não há cada
 | ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Rouba Monte         | 2 a 6                    | Capture cartas da mesa e roube o monte dos adversários. Vence o maior monte. Turno de 60 s                                                                                                                   |
 | Truco Paulista      | 2, 4 ou 6, em times      | 40 cartas, manilha pela vira, truco, seis, nove e doze. Vence quem chega a 12 pontos. Jogada de 30 s                                                                                                         |
+| Truco Mineiro       | 2, 4 ou 6, em times      | 40 cartas, manilhas fixas, truco, seis, nove e doze, carta encoberta. Com 10 pontos há a mão de dez. Vence quem chega a 12 pontos. Jogada de 30 s                                                            |
 | Três Trincas        | 2 a 4                    | 52 cartas, 2 como coringa e o valor do vira morto. Compre, descarte e vença baixando 3 trincas primeiro. Vez de 30 s                                                                                         |
 | Poker Texas Hold'em | 2 a 6                    | 52 cartas e 1000 fichas de mentira, sem limite de aposta e com potes paralelos. Blinds dobram a cada 10 mãos e vence quem ficar com todas as fichas. Vez de 30 s                                             |
 | Cacheta             | 2 a 4                    | 2 baralhos (104 cartas), coringa pelo vira. Feche 9 cartas em trincas e sequências e bata: os outros perdem 1 ponto, ou 2 se for limpo. Vence o último com pontos. Vez de 30 s                               |
 | Blackjack           | 1 a 6, inclusive sozinho | 52 cartas e 1000 fichas de mentira, todos contra a banca. Peça, pare, dobre ou divida; blackjack paga 3 para 2. Vence quem tiver mais fichas depois de 10 rodadas. Vez de 30 s                               |
 | Mau-Mau             | 2 a 5                    | 52 cartas, 5 para cada um, uma única rodada. 7 faz comprar 2 (e acumula), 8 pula, Valete escolhe o naipe, Ás joga de novo. Avise "Mau" ao ficar com 1 carta. Vence quem esvaziar a mão primeiro. Vez de 30 s |
-| Espadas             | 4, em duplas             | 52 cartas, espadas são trunfo. Cada um dá um lance de 0 a 13 e a dupla soma o contrato. Zero vale 100 pontos e 10 sacos custam 100. Vence a dupla que chegar a 300. Vez de 30 s                              |
+| Espadas             | 2, 4 ou 6, em times      | 52 cartas (48 nos trios, sem os 2), espadas são trunfo. Cada um dá um lance e o time soma o contrato. Zero vale 100 pontos e 10 sacos custam 100. Vence o time que chegar a 300. Vez de 30 s                 |
+| Paciência           | 1                        | Paciência clássica (Klondike): 7 colunas, monte e 4 fundações. Desfazer, dica e completar sozinho. Sem tempo por jogada                                                                                      |
 
-O tempo da vez mostrado na tabela é o padrão de cada jogo. No saguão, o anfitrião pode trocá-lo para 15, 30 ou 60 s, ligar ou desligar as dicas, sortear o jogo e montar os times.
+A Paciência é jogada por uma pessoa só e não tem relógio. Nos outros jogos, o tempo da vez mostrado na tabela é o padrão. No saguão, o anfitrião pode trocá-lo para 15, 30 ou 60 s, ligar ou desligar as dicas, sortear o jogo e montar os times.
 
 Cada jogo é um módulo registrado num catálogo; a sala, o tempo real e o relógio são comuns. As regras completas ficam na página `/informacoes`.
 
@@ -77,7 +79,8 @@ pnpm --dir frontend dev
 
 Os comandos do backend abaixo verificam os oito motores. Troque `backend` por
 `frontend` para verificar o typecheck, lint e testes do frontend. A CI do GitHub roda
-os mesmos passos nas duas pastas a cada push na `main` e em cada pull request:
+os mesmos passos nas duas pastas, mais os testes de ponta a ponta, a cada push na
+`main` e em cada pull request:
 
 ```bash
 pnpm --dir backend typecheck

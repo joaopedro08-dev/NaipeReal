@@ -14,6 +14,7 @@ export const withLocalDeadline = (
     })),
     turnDeadlineAt: toLocal(room.turnDeadlineAt),
     matchStartsAt: toLocal(room.matchStartsAt),
+    matchEndedAt: toLocal(room.matchEndedAt),
     pausedUntil: toLocal(room.pausedUntil),
     pausedAt: toLocal(room.pausedAt),
     pauseEndsAt: toLocal(room.pauseEndsAt ?? null),
@@ -30,6 +31,7 @@ export const keepLocalClock = (
     field:
       | "turnDeadlineAt"
       | "matchStartsAt"
+      | "matchEndedAt"
       | "pausedUntil"
       | "pausedAt"
       | "pauseEndsAt"
@@ -41,6 +43,7 @@ export const keepLocalClock = (
     ...nextLocal,
     turnDeadlineAt: keep("turnDeadlineAt"),
     matchStartsAt: keep("matchStartsAt"),
+    matchEndedAt: keep("matchEndedAt"),
     pausedUntil: keep("pausedUntil"),
     pausedAt: keep("pausedAt"),
     pauseEndsAt: keep("pauseEndsAt"),
