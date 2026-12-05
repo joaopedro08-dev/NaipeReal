@@ -68,7 +68,7 @@ O Fraunces carrega só o eixo SOFT (os títulos usam `font-variation-settings: S
 pnpm e2e
 ```
 
-O Playwright sobe o servidor (porta 4100), compila a tela e a serve em modo de produção (porta 3100). Para cada um dos 10 jogos, ele cria uma sala pela interface, põe bots no saguão, inicia a partida e confere que a mesa não tem rolagem horizontal, em 360 e 1440 px. Depois o navegador sai da sala, o script `backend/perf/play-table.ts` assume o lugar dele e joga todos os lugares até o fim, e o teste volta para a sala para conferir a tela final com os destaques. A Paciência termina pela desistência. Fora da CI, o que já estiver nas portas 3100 e 4100 é reaproveitado, então encerre um build antigo antes de rodar. Na primeira vez, instale o navegador com `pnpm exec playwright install chromium`.
+O Playwright sobe o servidor (porta 4100), compila a tela e a serve em modo de produção (porta 3100). Para cada um dos 10 jogos, ele cria uma sala pela interface, põe bots no saguão, inicia a partida e confere que a mesa não tem rolagem horizontal, em 360 e 1440 px. Depois o navegador sai da sala, o script `backend/perf/play-table.ts` assume o lugar dele e joga todos os lugares até o fim, e o teste volta para a sala para conferir a tela final com os destaques. A Paciência termina pela desistência. Outro teste abre a sala em uma segunda aba e confere que o botão Usar aqui passa o lugar de uma aba para a outra, no saguão e com a partida em andamento. Fora da CI, o que já estiver nas portas 3100 e 4100 é reaproveitado, então encerre um build antigo antes de rodar. Na primeira vez, instale o navegador com `pnpm exec playwright install chromium`.
 
 ## Verificação
 
